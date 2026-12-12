@@ -19,4 +19,4 @@ TEAM_DOMAIN = "SUA-EQUIPE.cloudflareaccess.com"
 # "Application Audience (AUD) Tag" do aplicativo no Access
 POLICY_AUD = "COLE-AQUI-A-AUD-TAG"
 # E-mail(s) do primeiro gestor, separados por vírgula. Só vale enquanto o e-mail ainda não existe na tabela.
-GESTOR_INICIAL = "voce@exemplo.com"
+GESTOR_INICIAL = "ednaldo.augusto@gmail.com"
