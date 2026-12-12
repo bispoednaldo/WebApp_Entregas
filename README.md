@@ -1,4 +1,4 @@
-# Entregas Gerencial — Cloudflare Workers + D1 + Zero Trust
+# Entregas Gerencial — Cloudflare Pages + D1 + Zero Trust
 
 Versão **gestor** e versão **motorista** no mesmo app. O Zero Trust (Access) só **autentica** (confirma o e-mail de quem entra).
 **Quem pode usar o app, e com qual perfil, é controlado dentro do app**, em *Configurações › Usuários* (você não precisa incluir ninguém na equipe do Zero Trust).
@@ -34,25 +34,20 @@ Se o banco `entregas` já foi criado com as tabelas e o `database_id` já está 
 npx wrangler d1 execute entregas --remote --file=schema.sql
 ```
 
-### 2. Publicar como Worker (com os arquivos do app)
-O projeto roda como **Worker com arquivos estáticos** (é o que o botão "Connect to Git" do painel cria e roda `npx wrangler deploy`).
-Em `wrangler.toml`, `name` deve ser igual ao nome do Worker no painel (`webapp-entregas`) e `GESTOR_INICIAL` deve ser **o seu e-mail**
-(o primeiro acesso com ele vira gestor automaticamente). Deixe `TEAM_DOMAIN` e `POLICY_AUD` como estão por enquanto.
+### 2. Publicar no Cloudflare Pages
+Em `wrangler.toml`, `GESTOR_INICIAL` deve ser **o seu e-mail** (o primeiro acesso com ele vira gestor automaticamente). Deixe `TEAM_DOMAIN` e `POLICY_AUD` como estão por enquanto.
 
-- **Pelo Git (recomendado):** *Workers & Pages › o Worker › Settings › Build*: comando de build vazio, comando de deploy `npx wrangler deploy`, e o branch que contém estes arquivos. Cada push publica sozinho.
-- **Pelo computador:** `npx wrangler login` e depois `npx wrangler deploy`.
-
-O endereço sai como `https://webapp-entregas.SEU-SUBDOMINIO.workers.dev`.
+- **Pelo Git (recomendado):** *Workers & Pages › Create › Pages › Connect to Git*. Comando de build vazio e pasta de saída `public`. O Pages lê o `wrangler.toml` (banco D1 e variáveis) e a pasta `functions/` (a API). Cada push publica sozinho.
+  Se aparecer "Wrangler configuration ... not valid", confira se o `wrangler.toml` tem a linha `pages_build_output_dir = "public"`.
+- **Pelo computador:** `npx wrangler login`, `npx wrangler pages project create entregas-gerencial --production-branch main` e `npx wrangler pages deploy`.
 
 ### 3. Zero Trust (Access) — só para autenticar
 1. Painel Cloudflare › **Zero Trust › Settings › Authentication**: deixe ativo o método **One-time PIN**.
-2. No Worker: **Settings › Domains & Routes › workers.dev › Enable Cloudflare Access** (protege o endereço do Worker e os de preview).
-   Isso cria a aplicação no Access. Abra **Zero Trust › Access › Applications**, edite-a e use a política **Action = Allow**, regra **Include = Everyone**:
-   qualquer pessoa consegue *entrar com o e-mail dela*, e o app decide quem tem acesso pela lista de usuários. Não cadastre ninguém na equipe do Zero Trust.
-   (Se preferir criar à mão: *Add an application › Self-hosted*, com o domínio do Worker. Para domínio próprio, adicione-o também.)
-3. Em **Session duration** escolha algo longo (1 mês) para o motorista não entrar toda hora no celular.
-4. Na aplicação, copie a **Application Audience (AUD) Tag**. O **Team domain** é `SUA-EQUIPE.cloudflareaccess.com`.
-5. Preencha em `wrangler.toml` `TEAM_DOMAIN` e `POLICY_AUD` e publique de novo (novo commit ou `npx wrangler deploy`).
+2. **Access › Applications › Add an application › Self-hosted**. Domínio: o endereço do Pages (`NOME.pages.dev`). Para proteger também as versões de teste, adicione `*.NOME.pages.dev`. Se usar domínio próprio, adicione-o também.
+3. Política: **Action = Allow**, regra **Include = Everyone**: qualquer pessoa consegue *entrar com o e-mail dela*, e o app decide quem tem acesso pela lista de usuários. Não cadastre ninguém na equipe do Zero Trust.
+4. Em **Session duration** escolha algo longo (1 mês) para o motorista não entrar toda hora no celular.
+5. Copie a **Application Audience (AUD) Tag** da aplicação. O **Team domain** é `SUA-EQUIPE.cloudflareaccess.com`.
+6. Preencha `TEAM_DOMAIN` e `POLICY_AUD` no `wrangler.toml` e publique de novo (novo commit ou `npx wrangler pages deploy`).
 
 ### 4. Primeiro uso
 1. Abra o endereço, digite o e-mail de `GESTOR_INICIAL` e o código que chegar por e-mail.
@@ -81,7 +76,7 @@ npx wrangler dev
 ## Arquivos
 ```
 public/            app (index.html, sw.js, manifest, ícones, bibliotecas de PDF/Excel)
-server/worker.js   entrada do Worker (/api/* → API, resto → arquivos)
+functions/api/     entrada da API (Pages Functions)
 server/api.js      regras da API: validação do token, perfis, usuários, dias, backup
 schema.sql         tabelas do D1
 wrangler.toml      bindings e variáveis
