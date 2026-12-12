@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entregas Gerencial</title>
+<meta name="theme-color" content="#ee4d2d">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#6b7380;--bd:#e4e7ec;--ac:#ee4d2d;--ok:#12a150;--bad:#d92d20;--blue:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:19px;margin:4px 0 12px}
+.row{display:flex;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi .l{font-size:12px;color:var(--mut)}
+.kpi .v{font-size:21px;font-weight:700;margin-top:2px}
+.kpi .s{font-size:11.5px;color:var(--mut)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:var(--card);padding:8px 12px;border-radius:10px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button.g{border:0;background:none;color:var(--mut);padding:4px 8px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fab{position:fixed;right:16px;bottom:18px;box-shadow:0 4px 14px #0004;border-radius:30px;padding:13px 20px}
+dialog{border:0;border-radius:16px;padding:16px;width:min(94vw,460px);max-height:92vh;overflow:auto;background:var(--card);color:var(--tx)}
+dialog::backdrop{background:#0008}
+.bars{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:8px}
+.bars div{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}
+.bars div.z{background:var(--bd)}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px}
+.it{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--bd);cursor:pointer}
+.it:first-child{border-top:0}
+.it b{font-weight:600}.mut{color:var(--mut);font-size:12.5px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.prog{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--ok)}
+#st{font-size:11.5px;color:var(--mut)}
+.hd{position:relative;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hd h1{margin:0}
+#hb{font-size:22px;line-height:1;padding:8px 12px}
+#menu{position:absolute;right:0;top:48px;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px #0003;min-width:200px;padding:6px;z-index:20}
+#menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:8px}
+#menu button.on{background:var(--bg);color:var(--ac);font-weight:700}
+h2{font-size:16px;margin:4px 0 12px;text-transform:capitalize}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tabs.s2 button,.tabs.s3 button{padding:7px 6px;font-size:13px}
+.tabs.s3 button{border-radius:20px}
+.tabs.t1 button{padding:8px 4px;font-size:13.5px}
+.sub{margin:0 0 12px;padding-left:10px;border-left:3px solid var(--bd)}
+.cmsg{min-height:1.2em}
+#gate{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+#gate[hidden],#toast[hidden]{display:none}
+#toast{position:fixed;left:12px;right:12px;bottom:80px;background:#14181f;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:60;text-align:center}
+</style>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div><h1>📦 Entregas Gerencial</h1><span id="st">carregando…</span></div>
+    <button id="hb" aria-label="Menu">☰</button>
+    <nav id="menu" hidden>
+      <button data-v="res">Resumo</button>
+      <button data-v="dias">Dias</button>
+      <button data-v="rel">Relatórios</button>
+      <button data-v="cfg">Configurações</button>
+      <button data-v="conta">Conta</button>
+    </nav>
+  </div>
+
+  <section id="v-res"></section>
+
+  <section id="v-dias" hidden>
+    <h2>Dias</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button id="prev">‹</button>
+      <select id="mes"></select>
+      <button id="next">›</button>
+    </div>
+    <div id="dias-list"></div>
+  </section>
+
+  <section id="v-rel" hidden>
+    <h2>Relatórios</h2>
+    <div class="card">
+      <label>1. Escolha o mês</label>
+      <select id="rmes"></select>
+      <label style="margin-top:14px">2. Escolha o período</label>
+      <div class="tabs" style="margin-bottom:8px"><button data-rt="q">Quinzena</button><button data-rt="m">Mês completo</button></div>
+      <div id="rqwrap"><select id="qz"><option value="q1">1ª quinzena (dias 1 a 15)</option><option value="q2">2ª quinzena (dia 16 ao fim)</option></select></div>
+      <label style="margin-top:14px">3. Tipo de relatório</label>
+      <div class="tabs" style="margin-bottom:8px"><button data-rs="g">Geral</button><button data-rs="m">Por motorista</button><button data-rs="e">Por empresa</button></div>
+      <div id="rwwrap" hidden><select id="rwho"></select></div>
+      <label style="margin-top:14px">4. Exportar</label>
+      <div class="row"><button class="p" data-r="pdf">Salvar em PDF</button><button data-r="xls">Exportar para Excel</button></div>
+      <div class="row" style="margin-top:8px"><button data-r="tsv">Copiar dados para planilha</button></div>
+      <div class="mut" id="rmsg" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="v-conta" hidden></section>
+
+  <section id="v-cfg" hidden>
+    <h2>Configurações</h2>
+    <div class="tabs t1"><button data-ct="emp">Empresas</button><button data-ct="mot">Usuários</button><button data-ct="bkp">Backup</button></div>
+
+    <div id="cp-emp">
+      <div id="ep-list">
+        <div class="mut" style="margin-bottom:10px">Cadastre as empresas para as quais você faz rotas. Toque em <b>Editar</b> para definir metas, bonificação e valores de cada uma. Para uma empresa aparecer nas rotas, libere-a a um motorista na aba Usuários.</div>
+        <div id="l-emp"></div>
+        <button type="button" id="eadd" style="width:100%;margin-bottom:12px">+ Adicionar empresa</button>
+        <div class="card" style="margin-bottom:12px"><b>Metas gerais do mês</b>
+          <div class="f2" style="margin:8px 0">
+            <div><label>Ganhos líquidos (R$)</label><input type="number" id="m_gan" inputmode="decimal"></div>
+            <div><label>Taxa de sucesso (%)</label><input type="number" id="m_suc" value="98" inputmode="decimal"></div>
+          </div>
+          <div class="mut">Valem para todos os motoristas e empresas somados e aparecem no Resumo do gestor. A meta de cada empresa fica em Editar › Metas.</div>
+        </div>
+        <button type="button" class="p csave">Salvar</button>
+        <p class="mut cmsg"></p>
+      </div>
+
+      <div id="ep-edit" hidden>
+        <div class="row sp" style="margin-bottom:10px"><button type="button" id="eback" class="g">‹ Empresas</button><button type="button" id="edel" class="g neg">Remover empresa</button></div>
+        <div class="card" style="padding:12px">
+          <label>Nome da empresa</label><input type="text" id="e_nome" maxlength="40" placeholder="Ex.: Empresa A">
+          <div class="mut" id="e_mots" style="margin-top:6px"></div>
+        </div>
+        <div class="sub">
+          <div class="tabs s2"><button data-st="met">Metas</button><button data-st="bon">Bonificação</button><button data-st="val">Valores</button></div>
+
+          <div id="sp-met">
+            <div class="mut" style="margin-bottom:10px">Meta da empresa no mês. O ganho considerado é o bruto (pacotes, valor fixo e bônus), porque as despesas são lançadas por dia e não por empresa.</div>
+            <div id="l-met"></div>
+          </div>
+
+          <div id="sp-bon" hidden>
+            <div class="mut" style="margin-bottom:10px">Regras de bônus da empresa. Em cada dia, o bônus é calculado sobre os pacotes de cada motorista nessa empresa. Cada regra é <b>acumulativa</b> (soma com as outras) ou <b>condicional</b> (por faixas: vale só a de maior mínimo atingida).</div>
+            <div id="l-bon"></div>
+            <div style="margin-top:12px"><button type="button" id="recalc">Recalcular bônus dos dias já lançados</button></div>
+            <div class="mut" style="margin-top:6px">Mudar uma regra não altera os dias passados. Use o botão acima para aplicar a regra nova a eles.</div>
+          </div>
+
+          <div id="sp-val" hidden>
+            <div class="tabs s3"><button data-vt="pct">Valor por pacote</button><button data-vt="fix">Valor fixo</button></div>
+            <div id="vp-pct">
+              <div class="mut" style="margin-bottom:10px">Quanto a empresa paga por pacote entregue. É o valor sugerido ao escolher a empresa numa rota, e você ainda pode alterá-lo na rota.</div>
+              <div id="l-pct"></div>
+            </div>
+            <div id="vp-fix" hidden>
+              <div class="mut" style="margin-bottom:10px">Quantia fixa que a empresa paga por rota realizada, somada ao ganho por pacote. Deixe em zero se não houver. O campo só aparece na rota quando alguma empresa tiver valor fixo.</div>
+              <div id="l-fix"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px"><button type="button" class="p csave">Salvar</button></div>
+        <p class="mut cmsg"></p>
+      </div>
+    </div>
+
+    <div id="cp-mot" hidden>
+      <div id="up-list">
+        <div class="mut" style="margin-bottom:10px">Cadastre as pessoas que podem entrar no app. O acesso é pelo e-mail: ao entrar, o app reconhece o e-mail e abre a versão de <b>gestor</b> ou de <b>motorista</b>. Cada motorista precisa de pelo menos uma empresa e só lança rotas nelas.</div>
+        <div id="l-usr"></div>
+        <button type="button" id="uadd" style="width:100%;margin-bottom:12px">+ Adicionar usuário</button>
+        <p class="mut cmsg"></p>
+      </div>
+      <div id="up-edit" hidden>
+        <div class="row sp" style="margin-bottom:10px"><button type="button" id="uback" class="g">‹ Usuários</button><button type="button" id="udel" class="g neg">Excluir</button></div>
+        <div class="card" id="u-form" style="padding:12px"></div>
+        <div style="margin-top:12px"><button type="button" class="p" id="usave">Salvar usuário</button></div>
+        <p class="mut cmsg"></p>
+      </div>
+    </div>
+
+    <div id="cp-bkp" hidden><div class="sub">
+      <div class="tabs s2"><button data-bt="exp">Exportar</button><button data-bt="imp">Importar</button></div>
+
+      <div id="bp-exp">
+        <div class="mut" id="bk_info" style="margin-bottom:10px"></div>
+        <div class="row"><button id="bk_copy">Copiar backup</button><button id="bk_dl" class="p">Baixar backup (.json)</button></div>
+        <div class="mut" style="margin:6px 0 12px">O backup guarda todos os registros, empresas, usuários, regras e metas. Use para levar os dados para outro aparelho ou outra versão do painel.</div>
+        <button type="button" id="csv">Copiar registros em CSV</button>
+        <p class="mut cmsg"></p>
+      </div>
+
+      <div id="bp-imp" hidden>
+        <label>Backup antigo (versão de um usuário só): motorista que receberá os registros</label>
+        <select id="bk_mot" style="margin-bottom:10px"></select>
+        <label>Cole o backup aqui ou escolha o arquivo</label>
+        <textarea id="bk_txt" rows="4" placeholder='{"v":1,...}'></textarea>
+        <div class="row" style="margin-top:6px"><button id="bk_imp" class="p">Importar</button><input type="file" id="bk_file" accept=".json,application/json" style="padding:6px"></div>
+        <div class="mut" style="margin-top:6px">Os dias do backup entram no painel. Se uma data já existir para o mesmo motorista, ela é substituída. Backups novos restauram por e-mail; usuários e empresas já precisam existir.</div>
+        <p class="mut cmsg"></p>
+      </div>
+    </div></div>
+  </section>
+</div>
+<button class="p fab" id="add">+ Registrar dia</button>
+
+<div id="gate" hidden></div>
+<div id="toast" hidden></div>
+
+<dialog id="dlg">
+  <form id="frm" method="dialog">
+    <div class="row sp"><b id="dt">Registrar dia</b><button type="button" class="g" id="x">✕</button></div>
+    <div id="f_motw" style="margin:10px 0 0" hidden><label>Motorista</label><select id="f_mot"></select></div>
+    <div style="margin:10px 0"><label>Data</label><input type="date" id="f_date" required></div>
+    <div id="rotas"></div>
+    <button type="button" id="radd2" style="width:100%;margin-bottom:12px">+ Adicionar rota</button>
+    <div style="margin-bottom:10px"><div class="row sp"><label style="margin:0">Despesas do dia</label><button type="button" id="dadd" class="g">+ Adicionar despesa</button></div><div id="desps" style="margin-top:6px"></div></div>
+    <div class="card" id="prev_g" style="margin-bottom:10px;padding:10px;font-size:13px"></div>
+    <div style="margin-bottom:10px"><label>Bônus / observações</label><textarea id="f_obs" rows="2"></textarea></div>
+    <p class="neg" id="fmsg" style="font-size:13px;margin:0 0 8px"></p>
+    <div class="row sp"><button type="button" id="del" class="g neg" style="display:none">Excluir</button><button class="p" id="sv" style="margin-left:auto">Salvar</button></div>
+  </form>
+</dialog>
+
+
+<script>
+const $=s=>document.querySelector(s);
+const brl=n=>(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=(n,d=1)=>(n||0).toLocaleString('pt-BR',{maximumFractionDigits:d});
+const pct=n=>isFinite(n)?num(n*100,1)+'%':'—';
+function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+let entries={}, meta={ganho:0,suc:98,empresas:[],motoristas:[]}, month=hoje().slice(0,7), tab='res';
+let eu=null, docs={}, USERS=[], formMot=null, lastMot=null;
+const isG=()=>!!(eu&&eu.gestor);
+
+/* ---------- API (Cloudflare Pages Functions + D1; login pelo Zero Trust Access) ---------- */
+class ApiErr extends Error{constructor(tipo,codigo,dados){super(codigo||tipo);this.tipo=tipo;this.codigo=codigo;this.dados=dados||{}}}
+async function api(method,path,body){
+  let r;
+  try{r=await fetch('/api'+path,{method,headers:{'x-app':'1','content-type':'application/json'},body:body==null?undefined:JSON.stringify(body),credentials:'same-origin',redirect:'manual',cache:'no-store'})}
+  catch(e){throw new ApiErr('rede')}
+  if(r.type==='opaqueredirect'||r.status===401)throw new ApiErr('sessao');
+  const ct=(r.headers&&r.headers.get('content-type'))||'';
+  if(!ct.includes('json'))throw new ApiErr(r.ok?'sessao':'rede'); // página de login do Access no lugar do JSON
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new ApiErr('http',j.erro||('http_'+r.status),j);
+  return j;
+}
+const MSG={email_invalido:'E-mail inválido.',sem_perfil:'Marque pelo menos um perfil: gestor ou motorista.',motorista_sem_empresa:'Associe pelo menos uma empresa ao motorista.',
+  email_ja_cadastrado:'Já existe um usuário com esse e-mail.',nao_remover_proprio_gestor:'Você não pode tirar o seu próprio perfil de gestor, nem desativar ou excluir a si mesmo.',
+  ultimo_gestor:'É preciso manter pelo menos um gestor ativo.',tem_registros:'Este usuário já tem registros lançados. Desative-o em vez de excluir.',
+  empresa_nao_liberada:'Esta empresa não está liberada para o motorista.',empresa_invalida:'Empresa inexistente. Atualize a página.',so_gestor:'Apenas gestores podem fazer isso.',
+  so_proprios_dados:'Você só pode alterar os seus próprios registros.',sem_rotas:'Inclua ao menos uma rota.',backup_invalido:'Backup inválido.',motorista_inexistente:'Motorista não encontrado.',
+  csrf:'Requisição recusada. Atualize a página.',grande:'Arquivo grande demais.'};
+const errMsg=e=>e.tipo==='rede'?'Sem conexão. A alteração fica pendente e é enviada quando a conexão voltar.':e.tipo==='sessao'?'Sua sessão expirou. Recarregue a página para entrar de novo.':(MSG[e.codigo]||'Não foi possível concluir ('+(e.codigo||'erro')+').');
+let toastT;
+function aviso(t){const x=$('#toast');x.textContent=t;x.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,6000)}
+
+/* envios pendentes (sem conexão ou sessão vencida) ficam guardados neste aparelho */
+const OBK='entregas_pendentes';
+const obAll=()=>{try{return JSON.parse(localStorage.getItem(OBK)||'[]')}catch(e){return[]}};
+const obSave=l=>{try{localStorage.setItem(OBK,JSON.stringify(l))}catch(e){}};
+const obMeus=()=>obAll().filter(x=>eu&&x.u===eu.id);
+let flushing=false;
+async function flush(){
+  if(flushing||!eu)return 0;flushing=true;let n=0;
+  try{
+    for(;;){
+      const l=obAll(),i=l.findIndex(x=>x.u===eu.id);if(i<0)break;
+      try{await api(l[i].method,l[i].path,l[i].body);l.splice(i,1);obSave(l);n++}
+      catch(e){
+        if(e.tipo==='rede'||e.tipo==='sessao')break;
+        l.splice(i,1);obSave(l);aviso('Um envio pendente foi recusado: '+errMsg(e));
+      }
+    }
+  }finally{flushing=false;setSt()}
+  return n;
+}
+window.addEventListener('online',async()=>{if(await flush())carregar(true)});
+async function enviar(method,path,body){
+  if(obMeus().length){const l=obAll();l.push({u:eu.id,method,path,body});obSave(l);await flush();return}
+  try{await api(method,path,body)}
+  catch(e){
+    if(e.tipo==='rede'||e.tipo==='sessao'){const l=obAll();l.push({u:eu.id,method,path,body});obSave(l);setSt();if(e.tipo==='sessao')showGate('sessao');else aviso(errMsg(e));return}
+    aviso(errMsg(e));await carregar(true);
+  }
+}
+
+/* ---------- dados ---------- */
+function aplicarBoot(b){
+  eu=b.eu;USERS=b.usuarios||[];
+  meta={ganho:b.config.ganho||0,suc:b.config.suc||0,empresas:b.config.empresas||[],
+    motoristas:USERS.filter(u=>u.motorista).map(u=>({id:u.id,nome:u.nome,veic:u.veic,placa:u.placa,emps:u.emps||[]}))};
+  docs={};(b.dias||[]).forEach(d=>{(docs[d.data]||(docs[d.data]={}))[d.mot]=d.dia});
+  rebuild();
+}
+function mesclar(L){
+  const s=f=>L.reduce((a,d)=>a+(+d[f]||0),0),ent=s('ent'),bonE={};
+  L.forEach(d=>(d.bonL||[]).forEach(b=>{bonE[b.e]=(bonE[b.e]||0)+(+b.v||0)}));
+  return {rotas:L.flatMap(d=>d.rotas||[]),desp:L.flatMap(d=>d.desp||[]),bonL:L.flatMap(d=>d.bonL||[]),bonE,
+    ent,fal:s('fal'),par:s('par'),km:s('km'),hr:Math.round(s('hr')*100)/100,bex:s('bex'),bon:s('bon'),gan:s('gan'),dep:s('dep'),
+    ini:L.map(d=>d.ini).filter(Boolean).sort()[0]||'',fim:L.map(d=>d.fim).filter(Boolean).sort().slice(-1)[0]||'',
+    obs:L.map(d=>d.obs).filter(Boolean).join(' | '),un:ent?Math.round(L.reduce((a,d)=>a+(+d.un||0)*(+d.ent||0),0)/ent*100)/100:0};
+}
+// um registro por (data, motorista) no banco; para os cálculos o dia é a soma de todos os motoristas
+function rebuild(){entries={};Object.keys(docs).forEach(k=>{const L=Object.values(docs[k]);if(L.length)entries[k]=L.length===1?L[0]:mesclar(L)})}
+const BOOTK='entregas_ultimo_boot';
+function lerCache(){try{return JSON.parse(localStorage.getItem(BOOTK)||'null')}catch(e){return null}}
+async function carregar(quieto){
+  try{
+    let b=await api('GET','/boot');
+    aplicarBoot(b);
+    if(await flush()){b=await api('GET','/boot');aplicarBoot(b)}
+    try{localStorage.setItem(BOOTK,JSON.stringify(b))}catch(e){}
+    hideGate();setSt();render();return true;
+  }catch(e){
+    if(e.tipo==='http'&&(e.codigo==='sem_acesso'||e.codigo==='inativo')){showGate(e.codigo,e.dados.email);return false}
+    if(e.tipo==='sessao'){showGate('sessao');return false}
+    if(e.tipo==='rede'){const c=lerCache();if(c){aplicarBoot(c);hideGate();setSt(true);render();aviso('Sem conexão: mostrando os últimos dados salvos neste aparelho.');return true}showGate('rede');return false}
+    showGate('erro',null,errMsg(e));return false;
+  }
+}
+function setSt(off){
+  if(!eu){$('#st').textContent='carregando…';return}
+  const p=[eu.gestor?'gestor':'',eu.motorista?'motorista':''].filter(Boolean).join(' + ');
+  const n=obMeus().length;
+  $('#st').textContent=(eu.nome||eu.email)+' · '+p+(off?' · offline':'')+(n?' · '+n+' pendente(s)':'');
+}
+function showGate(tipo,email,txt){
+  const T={sem_acesso:['Acesso não liberado','O e-mail '+(email||'')+' ainda não está cadastrado. Peça ao gestor para incluí-lo em Configurações › Usuários e abra o app de novo.'],
+    inativo:['Acesso desativado','O usuário '+(email||'')+' está desativado. Fale com o gestor.'],
+    sessao:['Sessão expirada','Entre novamente para continuar. O que ainda não foi enviado fica guardado neste aparelho.'],
+    rede:['Sem conexão','Não foi possível carregar os dados e não há uma cópia neste aparelho.'],
+    erro:['Algo deu errado',txt||'Tente novamente.']}[tipo];
+  const g=$('#gate');g.innerHTML='';
+  const c=mk$('div',null,'card');c.style.cssText='max-width:420px;width:100%;text-align:center';
+  const h=mk$('b',T[0]);h.style.fontSize='18px';
+  const p=mk$('p',T[1],'mut');
+  const b1=mk$('button',tipo==='sessao'?'Entrar novamente':'Tentar de novo','p');b1.onclick=()=>location.reload();
+  c.append(h,p,b1);
+  if(tipo==='sem_acesso'||tipo==='inativo'){const b2=mk$('button','Sair e entrar com outro e-mail');b2.style.marginLeft='8px';b2.onclick=sair;c.append(b2)}
+  g.append(c);g.hidden=false;
+}
+const hideGate=()=>{$('#gate').hidden=true};
+function sair(){try{localStorage.removeItem(BOOTK)}catch(e){}location.href='/cdn-cgi/access/logout'}
+async function init(){setSt();await carregar()}
+async function putDia(k,mot,v){(docs[k]||(docs[k]={}))[mot]=v;rebuild();render();await enviar('PUT','/dias/'+mot+'/'+k,v)}
+async function delDia(k,mot){if(docs[k]){delete docs[k][mot];if(!Object.keys(docs[k]).length)delete docs[k]}rebuild();render();await enviar('DELETE','/dias/'+mot+'/'+k)}
+const saveEntry=(k,v)=>putDia(k,formMot,v);
+const delEntry=k=>delDia(k,formMot);
+
+/* ---------- cálculo ---------- */
+function calc(list){
+  const s={dias:list.length,rotas:list.reduce((a,e)=>a+nRotas(e),0),ger:0,ent:0,fal:0,par:0,km:0,hr:0,dep:0};
+  list.forEach(e=>{s.ger+=+e.gan||0;s.ent+=+e.ent||0;s.fal+=+e.fal||0;s.par+=+e.par||0;s.km+=+e.km||0;s.hr+=+e.hr||0;s.dep+=+e.dep||0});
+  s.liq=s.ger-s.dep; s.tot=s.ent+s.fal;
+  s.suc=s.tot?s.ent/s.tot:NaN;
+  s.ppp=s.ent?s.ger/s.ent:NaN; s.lpp=s.ent?s.liq/s.ent:NaN;
+  s.rh=s.hr?s.liq/s.hr:NaN; s.rkm=s.km?s.liq/s.km:NaN;
+  s.pph=s.hr?s.ent/s.hr:NaN; s.pd=s.dias?s.ent/s.dias:NaN;
+  return s;
+}
+const inMonth=m=>Object.entries(entries).filter(([k])=>k.startsWith(m)).sort((a,b)=>a[0]<b[0]?1:-1);
+
+/* ---------- UI ---------- */
+let view='res', relMonth=hoje().slice(0,7), relTipo='q', relEsc='g', relWho='';
+function months(){
+  const set=new Set([month,hoje().slice(0,7)]);
+  Object.keys(entries).forEach(k=>set.add(k.slice(0,7)));
+  return [...set].sort().reverse();
+}
+const mname=m=>{const[y,mm]=m.split('-');return new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
+function kpi(l,v,s,cls=''){return `<div class="card kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div><div class="s">${s||''}</div></div>`}
+function render(){
+  if(!eu)return;
+  if(view==='cfg'&&!isG())view='res';
+  document.querySelectorAll('section').forEach(x=>x.hidden=x.id!=='v-'+view);
+  const mc=document.querySelector('#menu [data-v="cfg"]');if(mc)mc.hidden=!isG();
+  const rm=document.querySelector('[data-rs="m"]');if(rm)rm.hidden=!isG();
+  $('#add').style.display=(view==='res'||view==='dias')?'':'none';
+  document.querySelectorAll('#menu [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  if(view==='res')renderRes();else if(view==='dias')renderDias();else if(view==='rel')fillRelMonths();else if(view==='conta')drawConta();
+}
+function setView(v){
+  view=v;$('#menu').hidden=true;
+  if(v==='cfg'){cfgS.eid=null;openCfg()}
+  if(v==='rel')syncRel();
+  window.scrollTo(0,0);render();
+}
+$('#hb').onclick=e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('#menu').hidden=true});
+document.querySelectorAll('#menu [data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+function renderRes(){
+  const cur=hoje().slice(0,7), rows=inMonth(cur), list=rows.map(r=>r[1]), s=calc(list);
+  const meta$=+meta.ganho||0, p=meta$?Math.min(100,Math.max(0,s.liq/meta$*100)):0;
+  let h=`<h2>Resumo · ${mname(cur)}</h2>`;
+  h+=`<div class="card"><div class="mut">Ganhos líquidos no mês</div><div style="font-size:30px;font-weight:800">${brl(s.liq)}</div>
+    <div class="mut">Bruto ${brl(s.ger)} · despesas ${brl(s.dep)} · ${s.dias} dia(s) · ${s.rotas} rota(s)</div>
+    ${meta$?`<div class="prog"><i style="width:${p}%"></i></div><div class="mut">${num(p,0)}% da meta de ${brl(meta$)}</div>`:(isG()?`<div class="mut">Defina uma meta em Configurações › Empresas</div>`:'')}</div>`;
+  const sucOk=!isNaN(s.suc)&&s.suc*100>=(+meta.suc||0);
+  h+=`<div class="grid">
+    ${kpi('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${num(s.fal,0)} insucessos`)}
+    ${kpi('Taxa de sucesso',pct(s.suc),`meta ${meta.suc||'—'}%`,isNaN(s.suc)?'':sucOk?'pos':'neg')}
+    ${kpi('Ganho por pacote',isNaN(s.ppp)?'—':brl(s.ppp),`líquido ${isNaN(s.lpp)?'—':brl(s.lpp)}`)}
+    ${kpi('Líquido por hora',isNaN(s.rh)?'—':brl(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}
+    ${kpi('Líquido por km',isNaN(s.rkm)?'—':brl(s.rkm),`${num(s.km,0)} km no mês`)}
+    ${kpi('Horas trabalhadas',fmtH(s.hr),`${s.dias?fmtH(s.hr/s.dias):'—'} por dia`)}
+  </div>`;
+  {
+    const E=empresas(), pe=porEmpresa(list,true);
+    if(E.length>1||E.some(x=>+x.metaGanho||+x.metaSuc)){
+      h+=`<div class="card"><b>Por empresa</b>${pe.map(o=>{
+        const mg=o.metaGanho, ms=o.metaSuc, tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN, okS=ms&&!isNaN(tx)?(tx*100>=ms):null;
+        return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div>
+          <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${okS===null?'':okS?'pos':'neg'}">${pct(tx)}</span>${ms?` (meta ${num(ms,1)}%)`:''}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}</div>
+          ${mg?`<div class="prog"><i style="width:${Math.min(100,Math.max(0,o.ganho/mg*100))}%"></i></div><div class="mut">${num(o.ganho/mg*100,0)}% da meta de ${brl(mg)}</div>`:''}</div>`}).join('')}</div>`;
+    }
+  }
+  if(motoristas().length>1||porMotorista(list,false).length>1){
+    const pm=porMotorista(list,true);
+    h+=`<div class="card"><b>Por motorista</b>${pm.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN;
+      return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.liq)}</span></div>
+      <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa ${pct(tx)} · bruto ${brl(o.ganho)}${o.dep?` · despesas ${brl(o.dep)}`:''}</div></div>`}).join('')}</div>`;
+  }
+  const [y,mm]=cur.split('-').map(Number), nd=new Date(y,mm,0).getDate();
+  const by={};list.forEach((e,i)=>by[rows[i][0].slice(8)]=((+e.gan||0)-(+e.dep||0)));
+  const vals=[...Array(nd)].map((_,i)=>by[String(i+1).padStart(2,'0')]);
+  const mx=Math.max(1,...vals.map(v=>v||0));
+  h+=`<div class="card"><b>Líquido por dia</b><div class="bars">${vals.map((v,i)=>`<div class="${v==null?'z':''}" style="height:${v==null?2:Math.max(3,v/mx*100)}%" title="Dia ${i+1}: ${v==null?'sem registro':brl(v)}"></div>`).join('')}</div><div class="axis"><span>1</span><span>${Math.ceil(nd/2)}</span><span>${nd}</span></div></div>`;
+  const cats={};list.forEach(e=>despDe(e).forEach(d=>cats[d.cat]=(cats[d.cat]||0)+(+d.val||0)));
+  const ce=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  if(ce.length)h+=`<div class="card"><b>Despesas por categoria</b>${ce.map(([c,v])=>`<div class="row sp" style="margin-top:6px"><span>${c}</span><span>${brl(v)} <span class="mut">(${num(v/s.dep*100,0)}%)</span></span></div>`).join('')}</div>`;
+  if(rows.length){
+    const best=rows.map(([k,e])=>[k,(+e.gan||0)-(+e.dep||0)]).sort((a,b)=>b[1]-a[1])[0];
+    h+=`<div class="card"><b>Melhor dia</b><div class="mut">${fd(best[0])} — ${brl(best[1])} líquidos</div></div>`;
+  }
+  $('#v-res').innerHTML=h;
+}
+function docsMonth(m){
+  const L=[];Object.keys(docs).filter(k=>k.startsWith(m)).forEach(k=>Object.entries(docs[k]).forEach(([mot,d])=>L.push([k,mot,d])));
+  return L.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:motNome(a[1],(a[2].rotas||[])[0]).localeCompare(motNome(b[1],(b[2].rotas||[])[0])));
+}
+function renderDias(){
+  $('#mes').innerHTML=months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${mname(m)}</option>`).join('');
+  const rows=docsMonth(month), nm=isG();
+  $('#dias-list').innerHTML=`<div class="card">${rows.length?rows.map(([k,mot,e])=>{const l=(+e.gan||0)-(+e.dep||0),t=(+e.ent||0)+(+e.fal||0);
+    return `<div class="it" data-k="${k}" data-m="${esc(mot)}"><div><b>${fd(k)}${nm?' · '+esc(motNome(mot,(e.rotas||[])[0])):''}</b><div class="mut">${e.ent} entregues${+e.fal?` · ${e.fal} insucesso`:''}${t?` · ${num(e.ent/t*100,0)}%`:''}${(+e.bon||+e.bex)?` · bônus ${brl((+e.bon||0)+(+e.bex||0))}`:''}${+e.hr?` · ${fmtH(e.hr)}`:''}${+e.km?` · ${num(e.km,0)}km`:''}</div>${rotasLinha(e)}</div><div style="text-align:right"><b>${brl(l)}</b><div class="mut">bruto ${brl(+e.gan||0)}</div></div></div>`}).join(''):'<div class="mut">Nenhum registro neste mês.</div>'}</div>`;
+  document.querySelectorAll('#dias-list .it').forEach(b=>b.onclick=()=>openForm(b.dataset.k,b.dataset.m));
+}
+function fillRelMonths(){
+  const ms=months(); if(!ms.includes(relMonth))ms.push(relMonth);
+  $('#rmes').innerHTML=ms.sort().reverse().map(m=>`<option value="${m}" ${m===relMonth?'selected':''}>${mname(m)}</option>`).join('');
+}
+function syncRel(){
+  relMonth=hoje().slice(0,7);
+  document.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b.dataset.rt===relTipo));
+  $('#rqwrap').hidden=relTipo==='m';$('#qz').value=qzSel;$('#rmsg').textContent='';
+  syncEsc();
+}
+function fillWho(){
+  const w=$('#rwwrap');if(relEsc==='g'){w.hidden=true;return}
+  const all=Object.values(entries),L=relEsc==='m'?porMotorista(all,true):porEmpresa(all,true);
+  const sel=$('#rwho');sel.innerHTML=L.map(o=>`<option value="${esc(o.id)}">${esc(o.nome)}</option>`).join('');
+  if(!L.some(o=>o.id===relWho))relWho=L[0]?L[0].id:'';
+  sel.value=relWho;w.hidden=false;
+}
+function syncEsc(){document.querySelectorAll('[data-rs]').forEach(b=>b.classList.toggle('on',b.dataset.rs===relEsc));fillWho()}
+document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{relEsc=b.dataset.rs;relWho='';syncEsc()});
+$('#rwho').onchange=e=>{relWho=e.target.value};
+$('#rmes').onchange=e=>{relMonth=e.target.value};
+$('#qz').onchange=e=>{qzSel=e.target.value};
+document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{relTipo=b.dataset.rt;syncRel_keep()});
+function syncRel_keep(){document.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b.dataset.rt===relTipo));$('#rqwrap').hidden=relTipo==='m'}
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>exportar(b.dataset.r));
+function fd(k){const d=new Date(k+'T12:00:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}
+
+/* ---------- formulário ---------- */
+const F=['obs'];
+const STR=['obs'];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const letra=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');
+const nomeRota=(r,i)=>((r&&r.nome)||'').trim()||('Rota '+letra(i));
+const nRotas=e=>Array.isArray(e.rotas)&&e.rotas.length?e.rotas.length:1;
+// dia sem rotas (registro antigo) = uma única rota
+const rotasDe=e=>{
+  if(Array.isArray(e.rotas)&&e.rotas.length){const semBex=e.rotas.every(r=>r.bex==null);return e.rotas.map((r,i)=>semBex&&i===0?{...r,bex:+e.bex||0}:r)}
+  return [{nome:'',un:e.un!=null?e.un:((+e.ent)?Math.round(((+e.gan||0)-(+e.bon||0)-(+e.bex||0))/e.ent*100)/100:''),ent:e.ent,fal:e.fal,par:e.par,km:e.km,ini:e.ini||'',fim:e.fim||'',hr:e.hr,bex:e.bex}];
+};
+const baseDe=e=>rotasDe(e).reduce((a,r)=>a+(+r.ent||0)*(+r.un||0)+(+r.fx||0),0);
+const rotaHoras=r=>{const h=horas(r.ini,r.fim);return h!=null?h:(+r.hr||0)};
+const rotasLinha=e=>nRotas(e)>1?`<div class="mut">${rotasDe(e).map((r,i)=>esc(nomeRota(r,i))+(motoristas().length>1?' ('+esc(motNome(r.mot||motoristas()[0].id,r))+')':'')+': '+(+r.ent||0)).join(' · ')}</div>`:'';
+const CATS=['Combustível','Alimentação','Manutenção','Pedágio / Estacionamento','Lavagem','Multa','Outros'];
+let ddraft=[];
+const despDe=e=>Array.isArray(e.desp)?e.desp:((+e.dep)?[{cat:'Outros',val:+e.dep}]:[]);
+function drawDesp(){
+  const box=$('#desps');box.innerHTML='';
+  ddraft.forEach((d,i)=>{
+    const r=document.createElement('div');r.className='row';r.style.marginBottom='6px';
+    const s=document.createElement('select');s.style.flex='1.4';
+    CATS.forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c;s.append(o)});
+    s.value=CATS.includes(d.cat)?d.cat:'Outros';s.onchange=()=>d.cat=s.value;
+    const n=document.createElement('input');n.type='number';n.step='0.01';n.inputMode='decimal';n.placeholder='R$';n.style.flex='1';n.value=d.val||'';
+    n.oninput=()=>{d.val=+n.value||0;preview()};
+    const x=document.createElement('button');x.type='button';x.className='g neg';x.textContent='✕';x.onclick=()=>{ddraft.splice(i,1);drawDesp();preview()};
+    r.append(s,n,x);
+    box.append(r);
+  });
+  if(!ddraft.length){const m=document.createElement('div');m.className='mut';m.textContent='Sem despesas.';box.append(m)}
+}
+$('#dadd').onclick=()=>{const ul=rotasDraft[rotasDraft.length-1];ddraft.push({cat:'Combustível',val:0,mot:formMot});drawDesp()};
+function horas(ini,fim){
+  if(!ini||!fim)return null;
+  const [a,b]=ini.split(':').map(Number),[c,d]=fim.split(':').map(Number);
+  let m=(c*60+d)-(a*60+b); if(m<0)m+=1440; // virou a meia-noite
+  return m/60;
+}
+const fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h '+(m%60)+'min'};
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const REGRAS_PADRAO=[{dia:0,min:70,tipo:'fixo',val:50},{dia:-1,min:120,tipo:'todos',val:1}];
+const regrasGlobais=()=>Array.isArray(meta.regras)?meta.regras.map(r=>(r.tipo==='pkg'&&+r.dia===-1&&+r.min===120&&+r.val===1)?{...r,tipo:'todos'}:r):REGRAS_PADRAO;
+// sem empresas cadastradas: uma empresa "Padrão" com as regras antigas
+function empresas(){
+  if(Array.isArray(meta.empresas)&&meta.empresas.length)return meta.empresas;
+  return [{id:'padrao',nome:'Padrão',un:meta.unit||'',metaGanho:0,metaSuc:0,regras:regrasGlobais()}];
+}
+const empNome=(id,r)=>((empresas().find(x=>x.id===id)||{}).nome)||(r&&r.en)||'Empresa';
+// motoristas: sem cadastro, um motorista principal associado a todas as empresas
+function motoristas(){
+  if(Array.isArray(meta.motoristas)&&meta.motoristas.length)return meta.motoristas;
+  const m=meta.mot||{};
+  return [{id:'principal',nome:m.nome||'',veic:m.veic||'',placa:m.placa||'',emps:empresas().map(e=>e.id)}];
+}
+function motNome(id,r){
+  const M=motoristas(),i=M.findIndex(x=>x.id===id);
+  if(i>=0)return (M[i].nome||'').trim()||('Motorista '+(i+1));
+  return (r&&r.mn)||'Motorista';
+}
+const infoMot=(m,i)=>[(m.nome||'').trim()||('Motorista '+(i+1)),m.veic,m.placa].map(x=>String(x||'').trim()).filter(Boolean).join(' - ');
+// empresas que o motorista pode lançar
+function empsDe(motId){
+  const M=motoristas(),m=M.find(x=>x.id===motId)||M[0];
+  const L=empresas().filter(e=>(m.emps||[]).includes(e.id));
+  return L.length?L:empresas();
+}
+// bônus por (motorista, empresa); registros antigos têm só bonE e ficam com o primeiro motorista
+function bonLDe(e){
+  if(Array.isArray(e.bonL))return e.bonL;
+  const m=motoristas()[0].id,E0=empresas()[0].id;
+  const bE=e.bonE&&typeof e.bonE==='object'?e.bonE:{[E0]:+e.bon||0};
+  return Object.entries(bE).map(([id,v])=>({m,e:id,v:+v||0}));
+}
+function porMotorista(list,todas){
+  const M=motoristas(),def=M[0].id,out={};
+  const get=(id,r)=>out[id]||(out[id]={id,nome:motNome(id,r),ent:0,fal:0,base:0,fx:0,bon:0,bex:0,rotas:0,km:0,hr:0,dep:0});
+  if(todas)M.forEach(x=>get(x.id));
+  list.forEach(e=>{
+    rotasDe(e).forEach(r=>{const o=get(r.mot||def,r);o.ent+=+r.ent||0;o.fal+=+r.fal||0;o.base+=(+r.ent||0)*(+r.un||0);o.fx+=+r.fx||0;o.bex+=+r.bex||0;o.rotas++;o.km+=+r.km||0;o.hr+=rotaHoras(r)});
+    bonLDe(e).forEach(b=>{get(b.m||def).bon+=+b.v||0});
+    despDe(e).forEach(d=>{get(d.mot||def).dep+=+d.val||0});
+  });
+  return Object.values(out).map(o=>{const g=o.base+o.fx+o.bon+o.bex;return {...o,ganho:g,liq:g-o.dep}});
+}
+// recorte de um dia para um motorista e/ou empresa (relatórios filtrados)
+function visao(e,pred){
+  const M0=motoristas()[0].id,E0=empresas()[0].id;
+  const ok=(m,em)=>(!pred.mot||(m||M0)===pred.mot)&&(!pred.emp||(em||E0)===pred.emp);
+  const R=rotasDe(e).filter(r=>ok(r.mot,r.emp));
+  if(!R.length)return null;
+  const L=bonLDe(e).filter(b=>ok(b.m,b.e));
+  const D=pred.emp?[]:despDe(e).filter(d=>!pred.mot||(d.mot||M0)===pred.mot);
+  const sum=f=>R.reduce((a,r)=>a+(+r[f]||0),0);
+  const ent=sum('ent'),pk=R.reduce((a,r)=>a+(+r.ent||0)*(+r.un||0),0),fx=sum('fx'),bex=sum('bex'),bon=L.reduce((a,b)=>a+(+b.v||0),0);
+  const bonE={};L.forEach(b=>{bonE[b.e]=(bonE[b.e]||0)+(+b.v||0)});
+  const dep=D.reduce((a,d)=>a+(+d.val||0),0);
+  return {rotas:R,ent,fal:sum('fal'),par:sum('par'),km:sum('km'),hr:Math.round(R.reduce((a,r)=>a+rotaHoras(r),0)*100)/100,
+    ini:R.map(r=>r.ini).filter(Boolean).sort()[0]||'',fim:R.map(r=>r.fim).filter(Boolean).slice(-1)[0]||'',
+    bex,bon,bonE,bonL:L,gan:pk+fx+bex+bon,dep,desp:D,un:ent?Math.round(pk/ent*100)/100:(R[0]?R[0].un:0),obs:e.obs||''};
+}
+function porEmpresa(list,todas){
+  const E=empresas(),def=E[0].id,out={};
+  const get=(id,r)=>out[id]||(out[id]={id,nome:empNome(id,r),ent:0,fal:0,base:0,fx:0,bon:0,bex:0,rotas:0,km:0,hr:0});
+  if(todas)E.forEach(x=>get(x.id));
+  list.forEach(e=>{
+    rotasDe(e).forEach(r=>{const o=get(r.emp||def,r);o.ent+=+r.ent||0;o.fal+=+r.fal||0;o.base+=(+r.ent||0)*(+r.un||0);o.fx+=+r.fx||0;o.bex+=+r.bex||0;o.rotas++;o.km+=+r.km||0;o.hr+=rotaHoras(r)});
+    const bE=e.bonE&&typeof e.bonE==='object'?e.bonE:{[def]:+e.bon||0};
+    Object.entries(bE).forEach(([id,v])=>{get(id).bon+=+v||0});
+  });
+  return Object.values(out).map(o=>{const em=E.find(x=>x.id===o.id)||{};return {...o,ganho:o.base+o.fx+o.bon+o.bex,metaGanho:+em.metaGanho||0,metaSuc:+em.metaSuc||0}});
+}
+const valRegra=(r,ent)=>r.tipo==='fixo'?(+r.val||0):r.tipo==='todos'?ent*(+r.val||0):(ent-(+r.min||0)+1)*(+r.val||0);
+// regras que valem no dia: acumulativas somam; entre as condicionais vale só a de maior faixa atingida
+function regrasAplicadas(k,ent,regs){
+  if(!k)return [];const dw=new Date(k+'T12:00:00').getDay();
+  const ap=(regs||[]).filter(r=>(+r.dia===-1||+r.dia===dw)&&ent>=(+r.min||0)&&(!r.ini||k>=r.ini)&&(!r.fim||k<=r.fim));
+  const out=ap.filter(r=>r.modo!=='cond'),cs=ap.filter(r=>r.modo==='cond');
+  if(cs.length)out.push(cs.reduce((a,c)=>{const ma=+a.min||0,mc=+c.min||0;return (mc>ma||(mc===ma&&valRegra(c,ent)>valRegra(a,ent)))?c:a}));
+  return out;
+}
+const bonusAuto=(k,ent,regs)=>regrasAplicadas(k,ent,regs).reduce((a,r)=>a+valRegra(r,ent),0);
+function montarDia(k,rotas,desp,obs,old){
+  const E=empresas(),def=E[0].id,mdef=formMot||motoristas()[0].id;
+  const R=rotas.map(r=>{const id=r.emp||def,mid=r.mot||mdef;
+    const o={nome:String(r.nome||'').trim().slice(0,40),emp:id,en:empNome(id,r).slice(0,40),mot:mid,mn:motNome(mid,r).slice(0,40),un:+r.un||0,fx:+r.fx||0,ent:+r.ent||0,fal:+r.fal||0,par:+r.par||0,km:+r.km||0,bex:+r.bex||0,ini:r.ini||'',fim:r.fim||''};
+    o.hr=Math.round(rotaHoras({ini:o.ini,fim:o.fim,hr:r.hr})*100)/100;return o});
+  const sum=f=>R.reduce((a,r)=>a+(+r[f]||0),0);
+  const ent=sum('ent'), pk=R.reduce((a,r)=>a+r.ent*r.un,0), base=pk+sum('fx');
+  const grp={};R.forEach(r=>{const g=grp[r.mot+'|'+r.emp]||(grp[r.mot+'|'+r.emp]={m:r.mot,e:r.emp,n:0});g.n+=r.ent});
+  const oldL=old&&Array.isArray(old.bonL)?old.bonL:null, leg=old&&!oldL&&old.bonE&&typeof old.bonE==='object'?{...old.bonE}:null;
+  const bonL=Object.values(grp).map(g=>{
+    const em=E.find(x=>x.id===g.e);let v;
+    if(em)v=bonusAuto(k,g.n,em.regras);
+    else{const o=oldL&&oldL.find(b=>b.m===g.m&&b.e===g.e);const lv=leg?(+leg[g.e]||0):0;v=o?(+o.v||0):lv;if(leg)delete leg[g.e]}
+    return {m:g.m,e:g.e,v};
+  });
+  const bonE={};bonL.forEach(b=>{bonE[b.e]=(bonE[b.e]||0)+b.v});
+  const bon=bonL.reduce((a,b)=>a+b.v,0);
+  const dsp=desp.filter(d=>+d.val>0).map(d=>({cat:d.cat,val:+d.val,mot:d.mot||mdef}));
+  const v={rotas:R,ent,fal:sum('fal'),par:sum('par'),km:sum('km'),hr:Math.round(sum('hr')*100)/100,
+    ini:R.map(r=>r.ini).filter(Boolean).sort()[0]||'',fim:R.map(r=>r.fim).filter(Boolean).slice(-1)[0]||'',
+    bex:sum('bex'),obs:obs||'',desp:dsp,dep:dsp.reduce((a,d)=>a+d.val,0),un:ent?Math.round(pk/ent*100)/100:(R[0]?R[0].un:0),bon,bonE,bonL};
+  v.gan=base+v.bon+v.bex;v.base=base;
+  return v;
+}
+let rotasDraft=[];
+const novaRota=()=>{const p=rotasDraft[rotasDraft.length-1],M=motoristas();
+  const mid=formMot,perm=empsDe(mid);
+  const em=perm.find(x=>x.id===(p&&p.emp))||perm[0];
+  return {nome:'',mot:mid,mn:motNome(mid,p),emp:em.id,en:em.nome,un:(p&&p.emp===em.id)?p.un:(em.un||meta.unit||''),fx:(p&&p.emp===em.id)?(p.fx||0):(+em.fx||0),ent:'',fal:0,par:'',km:'',bex:0,ini:p?p.fim:'',fim:''}};
+function preview(){
+  const k=$('#f_date').value, E=empresas();
+  const v=montarDia(k,rotasDraft,ddraft,'',null);
+  $('#prev_g').innerHTML='';
+  const L=(a,b,bold)=>{const d=document.createElement('div');d.className='row sp';const x=document.createElement('span'),y=document.createElement('span');x.textContent=a;y.textContent=b;if(bold){d.style.fontWeight='700'}d.append(x,y);$('#prev_g').append(d)};
+  rotasDraft.forEach((r,i)=>{if(+r.ent)L(`${nomeRota(r,i)}: ${+r.ent} × ${brl(+r.un||0)}`,brl((+r.ent||0)*(+r.un||0)));if(+r.fx)L(`${nomeRota(r,i)}: valor fixo`,brl(+r.fx))});
+  if(rotasDraft.length>1)L('Pacotes entregues no dia',String(v.ent));
+  const mm=motoristas().length>1;
+  v.bonL.forEach(b=>L(v.bonL.length>1?'Bônus '+empNome(b.e,rotasDraft.find(r=>(r.emp||E[0].id)===b.e))+(mm?' · '+motNome(b.m,rotasDraft.find(r=>(r.mot||motoristas()[0].id)===b.m)):''):'Bônus automático',brl(b.v)));
+  {const nomes=[];const E2=empresas();
+   const grp={};rotasDraft.forEach(r=>{const e=r.emp||E2[0].id;grp[e]=(grp[e]||0)+(+r.ent||0)});
+   Object.entries(grp).forEach(([e,n])=>{const em=E2.find(x=>x.id===e);if(em)regrasAplicadas(k,n,em.regras).forEach(r=>nomes.push((r.nome||'Bonificação')+(Object.keys(grp).length>1?' ('+em.nome+')':'')))});
+   if(nomes.length){const d=document.createElement('div');d.className='mut';d.style.fontSize='12px';d.textContent='Bonificações aplicadas: '+nomes.join(', ');$('#prev_g').append(d)}}
+  if(v.bex)L('Bônus manual',brl(v.bex));
+  L('Ganho do dia',brl(v.gan),true);
+  if(v.dep){L('Despesas','− '+brl(v.dep));L('Líquido do dia',brl(v.gan-v.dep),true)}
+  L('Horas trabalhadas',v.hr?fmtH(v.hr):'— informe início e término');
+  if(v.hr)L('Ganho por hora (bruto)',brl(v.gan/v.hr));
+}
+function drawRotas(){
+  const box=$('#rotas');box.innerHTML='';
+  const E=empresas();
+  rotasDraft.forEach((r,i)=>{
+    const c=document.createElement('div');c.className='card';c.style.cssText='padding:12px;margin-bottom:10px;background:var(--bg)';
+    const head=document.createElement('div');head.className='row sp';head.style.marginBottom='8px';
+    const t=document.createElement('b');t.textContent=nomeRota(r,i);head.append(t);
+    if(rotasDraft.length>1){const rm=document.createElement('button');rm.type='button';rm.className='g neg';rm.textContent='Remover rota';rm.onclick=()=>{rotasDraft.splice(i,1);drawRotas();preview()};head.append(rm)}
+    const g=document.createElement('div');g.className='f2';g.style.marginBottom='0';
+    const wrap=(lab,el,full)=>{const w=document.createElement('div');if(full)w.style.gridColumn='1/-1';const l=document.createElement('label');l.textContent=lab;w.append(l,el);return w};
+    const mk=(f,lab,type)=>{
+      const n=document.createElement('input');n.type=type;
+      if(type==='number'){n.step=(f==='un'||f==='bex'||f==='fx')?'0.01':f==='km'?'0.1':'1';n.inputMode=(f==='un'||f==='km'||f==='bex'||f==='fx')?'decimal':'numeric'}
+      if(f==='nome'){n.placeholder=nomeRota({},i);n.maxLength=40}
+      if(f==='un'||f==='ent')n.required=true;
+      n.value=r[f]==null?'':r[f];
+      n.oninput=()=>{r[f]=n.value;if(f==='nome')t.textContent=nomeRota(r,i);preview()};
+      return wrap(lab,n,f==='nome');
+    };
+    g.append(mk('nome','Nome da rota (opcional)','text'));
+    const mid=formMot;
+    const perm=empsDe(mid),orfa=r.emp&&!E.some(x=>x.id===r.emp),naoAss=r.emp&&!orfa&&!perm.some(x=>x.id===r.emp);
+    if(perm.length>1||orfa||naoAss){
+      const sel=document.createElement('select');
+      perm.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.nome;sel.append(o)});
+      if(naoAss){const o=document.createElement('option');o.value=r.emp;o.textContent=empNome(r.emp,r)+' (não associada)';sel.append(o)}
+      if(orfa){const o=document.createElement('option');o.value=r.emp;o.textContent=(r.en||'Empresa removida')+' (removida)';sel.append(o)}
+      sel.value=r.emp||perm[0].id;
+      sel.onchange=()=>{r.emp=sel.value;const em=E.find(x=>x.id===sel.value);if(em){r.en=em.nome;if(+em.un)r.un=em.un;r.fx=+em.fx||0}drawRotas();preview()};
+      g.append(wrap('Empresa',sel,true));
+    }
+    g.append(mk('un','Valor por pacote (R$)','number'),...((+r.fx||E.some(x=>+x.fx))?[mk('fx','Valor fixo da rota (R$)','number')]:[]),mk('ent','Pacotes entregues','number'),
+      mk('fal','Insucessos','number'),mk('par','Paradas / endereços','number'),mk('km','Km rodados','number'),mk('bex','Bônus manual (R$)','number'),
+      mk('ini','Início','time'),mk('fim','Término','time'));
+    c.append(head,g);box.append(c);
+  });
+}
+$('#radd2').onclick=()=>{rotasDraft.push(novaRota());drawRotas();preview()};
+$('#f_date').addEventListener('input',preview);
+function openForm(k,mot){
+  if(!(meta.empresas||[]).length){aviso(isG()?'Cadastre uma empresa em Configurações › Empresas.':'Nenhuma empresa liberada para você. Fale com o gestor.');return}
+  const M=meta.motoristas||[];
+  if(!M.length){aviso('Cadastre um motorista em Configurações › Usuários para lançar rotas.');return}
+  formMot=mot||(eu.motorista&&M.some(x=>x.id===eu.id)?eu.id:(lastMot&&M.some(x=>x.id===lastMot)?lastMot:M[0].id));
+  const e=k?(docs[k]&&docs[k][formMot]):null, E=empresas();
+  $('#dt').textContent=k?'Editar dia':'Registrar dia';
+  $('#f_date').value=k||hoje();
+  $('#fmsg').textContent='';
+  const fm=$('#f_mot');
+  $('#f_motw').hidden=!(isG()&&M.length>0);
+  fm.innerHTML=M.map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');fm.value=formMot;fm.disabled=!!k;
+  F.forEach(f=>$('#f_'+f).value=e&&e[f]!=null?e[f]:'');
+  ddraft=e?despDe(e).map(d=>({...d,mot:formMot})):[];drawDesp();
+  rotasDraft=e?rotasDe(e).map(r=>({nome:r.nome||'',emp:r.emp||E[0].id,en:r.en||'',mot:formMot,mn:motNome(formMot),un:r.un==null?'':r.un,fx:r.fx||0,ent:r.ent==null?'':r.ent,fal:r.fal==null?0:r.fal,par:r.par||'',km:r.km||'',bex:r.bex||0,ini:r.ini||'',fim:r.fim||'',hr:r.hr})):[novaRota()];
+  drawRotas();
+  $('#del').style.display=k?'':'none';
+  $('#frm').dataset.k=k||'';
+  preview();
+  $('#dlg').showModal();
+}
+$('#f_mot').onchange=()=>{
+  formMot=$('#f_mot').value;const pm=empsDe(formMot);
+  rotasDraft.forEach(r=>{r.mot=formMot;r.mn=motNome(formMot);if(!pm.some(x=>x.id===r.emp)){const em=pm[0];r.emp=em.id;r.en=em.nome;if(+em.un)r.un=em.un;r.fx=+em.fx||0}});
+  ddraft.forEach(d=>d.mot=formMot);drawRotas();preview();
+};
+$('#frm').onsubmit=ev=>{
+  ev.preventDefault();
+  const k=$('#f_date').value; if(!k)return;
+  const old=$('#frm').dataset.k, mot=formMot;
+  if(old!==k&&docs[k]&&docs[k][mot]){$('#fmsg').textContent='Já existe um registro desta data para este motorista. Abra-o na lista de Dias para editar.';return}
+  rotasDraft.forEach(r=>{r.mot=mot;r.mn=motNome(mot)});ddraft.forEach(d=>d.mot=mot);
+  const prev=docs[old||k]&&docs[old||k][mot];
+  const v=montarDia(k,rotasDraft,ddraft,$('#f_obs').value,prev);
+  delete v.base;
+  if(old&&old!==k)delEntry(old);
+  lastMot=mot;
+  saveEntry(k,v); month=k.slice(0,7); $('#dlg').close();
+};
+$('#del').onclick=()=>{const k=$('#frm').dataset.k;if(k)delEntry(k);$('#dlg').close()};
+$('#x').onclick=()=>$('#dlg').close();
+$('#add').onclick=()=>openForm();
+
+/* ---------- configurações ---------- */
+let edraft=[], mdraft=[];
+const cfgS={ct:'emp',eid:null,uid:null,st:'met',vt:'pct',bt:'exp'};
+const cmsg=t=>document.querySelectorAll('.cmsg').forEach(x=>x.textContent=t);
+const cloneEmp=e=>({...e,regras:(e.regras||[]).map(r=>({...r}))});
+const empTitulo=(em,i)=>(em.nome||'').trim()||('Empresa '+(i+1));
+const motTitulo=(m,i)=>(m.nome||'').trim()||('Motorista '+(i+1));
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const empAtual=()=>edraft.find(e=>e.id===cfgS.eid);
+const mk$=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;return x};
+function numFld(lab,em,key,ph,step){
+  const w=document.createElement('div');const l=mk$('label',lab);
+  const n=document.createElement('input');n.type='number';n.step=step||'0.01';n.inputMode='decimal';n.placeholder=ph||'';n.min='0';
+  n.value=em[key]||'';n.oninput=()=>{em[key]=+n.value||0};
+  w.append(l,n);return w;
+}
+function drawRegras(box,arr){
+  box.innerHTML='';
+  arr.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='f2';d.style.cssText='grid-template-columns:1fr 1fr;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--bd)';
+    const sel=(opts,val,cb)=>{const s=document.createElement('select');opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.append(o)});s.value=val;s.onchange=()=>cb(s.value);return s};
+    const inp=(val,cb,ph)=>{const n=document.createElement('input');n.type='number';n.step='0.01';n.inputMode='decimal';n.value=val;n.placeholder=ph;n.oninput=()=>cb(n.value);return n};
+    const w=(lab,el)=>{const x=document.createElement('div');x.append(mk$('label',lab),el);return x};
+    d.append(
+      w('Dia',sel([[-1,'Todos os dias'],...DIAS.map((t,j)=>[j,t])],r.dia,v=>r.dia=+v)),
+      w('A partir de (pacotes)',inp(r.min,v=>r.min=+v,'70')),
+      w('Tipo',sel([['fixo','Valor fixo (R$)'],['todos','R$ em todos os pacotes'],['pkg','R$ só nos pacotes acima do mínimo']],r.tipo,v=>r.tipo=v)),
+      w('Valor (R$)',inp(r.val,v=>r.val=+v,'50')));
+    const wm=w('Tipo de bonificação',sel([['acum','Acumulativa: soma com as outras'],['cond','Condicional: vale a de maior faixa atingida']],r.modo==='cond'?'cond':'acum',v=>r.modo=v));wm.style.gridColumn='1/-1';d.append(wm);
+    const wn=w('Nome da bonificação / campanha',(()=>{const n=document.createElement('input');n.type='text';n.maxLength=40;n.placeholder='Ex.: Campanha de Natal';n.value=r.nome||'';n.oninput=()=>{r.nome=n.value};return n})());wn.style.gridColumn='1/-1';d.insertBefore(wn,d.firstChild);
+    if(r.temVal==null)r.temVal=!!(r.ini||r.fim);
+    const wv=w('Validade',sel([['nao','Sem validade: recorrente e automática'],['sim','Com período (início e fim)']],r.temVal?'sim':'nao',v=>{r.temVal=v==='sim';if(!r.temVal){r.ini='';r.fim=''}drawRegras(box,arr)}));wv.style.gridColumn='1/-1';d.append(wv);
+    if(r.temVal){
+      const dt=(val,cb)=>{const n=document.createElement('input');n.type='date';n.value=val||'';n.oninput=()=>cb(n.value);return n};
+      d.append(w('Início',dt(r.ini,v=>r.ini=v)),w('Fim',dt(r.fim,v=>r.fim=v)));
+    }
+    const rm=mk$('button','Remover regra','g neg');rm.type='button';rm.onclick=()=>{arr.splice(i,1);drawRegras(box,arr)};
+    d.append(rm);box.append(d);
+  });
+  if(!arr.length)box.append(mk$('div','Nenhuma regra de bônus.','mut'));
+}
+function resumoEmp(em){
+  const p=[];
+  if(+em.un)p.push(brl(+em.un)+'/pacote');
+  if(+em.fx)p.push(brl(+em.fx)+' fixo/rota');
+  const rg=(em.regras||[]).filter(r=>+r.val);if(rg.length)p.push('Bonificações: '+rg.map((r,n)=>r.nome||('Bonificação '+(n+1))).join(', '));
+  if(+em.metaGanho)p.push('meta '+brl(+em.metaGanho));
+  return p.length?p.join(' · '):'Ainda sem valores, metas ou bônus.';
+}
+const motsDaEmp=id=>motoristas().filter(m=>(m.emps||[]).includes(id)).map((m,i)=>motTitulo(m,i));
+function drawLista(){
+  const box=$('#l-emp');box.innerHTML='';
+  edraft.forEach((em,i)=>{
+    const c=mk$('div',null,'card');c.style.cssText='padding:12px;margin-bottom:10px';
+    const head=mk$('div',null,'row sp');
+    const ed=mk$('button','Editar');ed.type='button';ed.onclick=()=>{cfgS.eid=em.id;showCfg()};
+    head.append(mk$('b',empTitulo(em,i)),ed);
+    const ms=motsDaEmp(em.id);
+    const l2=mk$('div',ms.length?'Motoristas: '+ms.join(', '):'Nenhum motorista associado. Associe na aba Usuários.','mut');l2.style.marginTop='6px';if(!ms.length)l2.classList.add('neg');
+    const l1=mk$('div',resumoEmp(em),'mut');l1.style.marginTop='4px';
+    c.append(head,l1,l2);box.append(c);
+  });
+}
+function drawEdit(){
+  const em=empAtual();if(!em){cfgS.eid=null;return}
+  const i=edraft.indexOf(em);
+  $('#e_nome').value=em.nome||'';
+  $('#edel').style.display='';
+  const ms=motsDaEmp(em.id);
+  $('#e_mots').textContent=ms.length?'Motoristas: '+ms.join(', '):'Nenhum motorista associado. Associe na aba Usuários.';
+  $('#e_mots').classList.toggle('neg',!ms.length);
+  const {st,vt}=cfgS;
+  if(st==='met'){const box=$('#l-met');box.innerHTML='';const g=mk$('div',null,'f2');g.style.marginBottom='0';
+    g.append(numFld('Meta de ganhos / mês (R$, bruto)',em,'metaGanho','5000'),numFld('Meta de taxa de sucesso (%)',em,'metaSuc','98','0.1'));box.append(g)}
+  else if(st==='bon'){
+    const box=$('#l-bon');box.innerHTML='';
+    if(!Array.isArray(em.regras))em.regras=[];
+    const sm=mk$('div','"Valor fixo" paga uma vez. "Em todos os pacotes": ao atingir o mínimo, cada pacote do dia recebe o adicional. "Só nos pacotes acima do mínimo": paga apenas do pacote de número mínimo em diante.','mut');
+    const rb=document.createElement('div');rb.style.marginTop='8px';drawRegras(rb,em.regras);
+    const ad=mk$('button','+ Adicionar regra');ad.type='button';ad.style.marginTop='6px';
+    let pend='acum';
+    const ask=mk$('div',null,'card');ask.hidden=true;ask.style.cssText='padding:12px;margin-top:8px;background:var(--bg)';
+    ask.append(mk$('b','Esta bonificação é acumulativa ou condicional?'));
+    const opt=(modo,tit,desc)=>{const b=document.createElement('button');b.type='button';b.dataset.modo=modo;b.style.cssText='display:block;width:100%;text-align:left;margin-top:8px';
+      const t=mk$('b',tit);t.style.display='block';b.append(t,mk$('span',desc,'mut'));
+      b.onclick=()=>{pend=modo;ask.hidden=true;ask2.hidden=false};return b};
+    ask.append(opt('acum','Acumulativa','Soma com as outras bonificações. Ex.: valor fixo de R$ 50 no domingo, além do que as outras regras pagarem.'),
+      opt('cond','Condicional','Funciona por faixas. Se mais de uma condicional for atingida no dia, vale só a de maior mínimo. Ex.: 70 pacotes ou mais = R$ 50 fixos; 120 ou mais = R$ 1,00 por pacote, e esta passa a valer no lugar da anterior.'));
+    const cn=mk$('button','Cancelar','g');cn.type='button';cn.style.marginTop='6px';cn.onclick=()=>{ask.hidden=true;ad.hidden=false};ask.append(cn);
+    const ask2=mk$('div',null,'card');ask2.hidden=true;ask2.style.cssText='padding:12px;margin-top:8px;background:var(--bg)';
+    ask2.append(mk$('b','Esta bonificação tem validade?'));
+    const opt2=(sim,tit,desc)=>{const b=document.createElement('button');b.type='button';b.dataset.val=sim?'sim':'nao';b.style.cssText='display:block;width:100%;text-align:left;margin-top:8px';
+      const t=mk$('b',tit);t.style.display='block';b.append(t,mk$('span',desc,'mut'));
+      b.onclick=()=>{em.regras.push({nome:'',dia:-1,min:0,tipo:'fixo',val:0,modo:pend,temVal:sim,ini:'',fim:''});drawRegras(rb,em.regras);ask2.hidden=true;ad.hidden=false};return b};
+    ask2.append(opt2(true,'Sim, só num período','Informe a data de início e a de fim. Fora do período a regra não é aplicada.'),
+      opt2(false,'Não, é recorrente','Vale sempre e é aplicada automaticamente, sem data para acabar.'));
+    const cn2=mk$('button','Cancelar','g');cn2.type='button';cn2.style.marginTop='6px';cn2.onclick=()=>{ask2.hidden=true;ad.hidden=false};ask2.append(cn2);
+    ad.onclick=()=>{ask.hidden=false;ad.hidden=true};
+    box.append(sm,rb,ad,ask,ask2);
+  }
+  else if(vt==='pct'){const box=$('#l-pct');box.innerHTML='';box.append(numFld('Valor por pacote (R$)',em,'un','4,50'))}
+  else {const box=$('#l-fix');box.innerHTML='';box.append(numFld('Valor fixo por rota (R$)',em,'fx','0'))}
+}
+let udraft=null;
+function drawUsers(){
+  if(cfgS.uid!=null){drawUserEdit();return}
+  const box=$('#l-usr');box.innerHTML='';
+  USERS.forEach(u=>{
+    const c=mk$('div',null,'card');c.style.cssText='padding:12px;margin-bottom:10px';
+    const head=mk$('div',null,'row sp');
+    const ed=mk$('button','Editar');ed.type='button';ed.onclick=()=>{cfgS.uid=u.id;udraft={...u,emps:[...(u.emps||[])]};showCfg()};
+    head.append(mk$('b',(u.nome||u.email)+(u.id===eu.id?' (você)':'')),ed);
+    const perfis=[u.gestor?'Gestor':'',u.motorista?'Motorista':''].filter(Boolean).join(' + ');
+    const l1=mk$('div',u.email+' · '+perfis+(u.ativo?'':' · DESATIVADO'),'mut');l1.style.marginTop='6px';if(!u.ativo)l1.classList.add('neg');
+    c.append(head,l1);
+    if(u.motorista){
+      const nm=(u.emps||[]).map(id=>empNome(id)).join(', ');
+      const l2=mk$('div',([u.veic,u.placa].filter(Boolean).join(' - ')?[u.veic,u.placa].filter(Boolean).join(' - ')+' · ':'')+'Empresas: '+(nm||'nenhuma'),'mut');l2.style.marginTop='4px';c.append(l2);
+    }
+    box.append(c);
+  });
+  if(!USERS.length)box.append(mk$('div','Nenhum usuário.','mut'));
+}
+function drawUserEdit(){
+  const u=udraft,f=$('#u-form');f.innerHTML='';
+  $('#udel').style.display=u.id?'':'none';
+  const fld=(lab,key,ph,max,type)=>{const w=document.createElement('div');w.style.marginBottom='8px';const n=document.createElement('input');n.type=type||'text';n.maxLength=max;n.placeholder=ph;n.value=u[key]||'';n.oninput=()=>{u[key]=n.value};w.append(mk$('label',lab),n);return w};
+  const chk=(txt,key,cb)=>{const row=mk$('label',null);row.style.cssText='display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx);margin:0 0 6px';const x=document.createElement('input');x.type='checkbox';x.style.width='auto';x.checked=!!u[key];x.onchange=()=>{u[key]=x.checked;if(cb)cb()};row.append(x,document.createTextNode(txt));return row};
+  f.append(fld('E-mail de acesso','email','pessoa@exemplo.com',120,'email'),fld('Nome','nome','Nome',60));
+  f.append(mk$('label','Perfil'),chk('Gestor: vê tudo, configura empresas e usuários','gestor'),chk('Motorista: lança as próprias rotas','motorista',drawUserEdit));
+  if(u.motorista){
+    const g=mk$('div',null,'f2');g.style.margin='8px 0';g.append(fld('Veículo','veic','Ex.: Fiorino',40),fld('Placa','placa','ABC1D23',10));f.append(g);
+    f.append(mk$('label','Empresas liberadas (obrigatório)'));
+    if(!(meta.empresas||[]).length){const a=mk$('div','Cadastre e salve pelo menos uma empresa na aba Empresas.','mut');a.classList.add('neg');f.append(a)}
+    (meta.empresas||[]).forEach(em=>{
+      const row=mk$('label',null);row.style.cssText='display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx);margin:0 0 6px';
+      const x=document.createElement('input');x.type='checkbox';x.style.width='auto';x.checked=u.emps.includes(em.id);
+      x.onchange=()=>{u.emps=u.emps.filter(i=>i!==em.id);if(x.checked)u.emps.push(em.id)};
+      row.append(x,document.createTextNode(em.nome));f.append(row);
+    });
+  }
+  f.append(chk('Usuário ativo (desmarque para bloquear o acesso)','ativo'));
+}
+$('#uadd').onclick=()=>{cfgS.uid='novo';udraft={id:'',email:'',nome:'',gestor:false,motorista:true,veic:'',placa:'',emps:[],ativo:true};showCfg()};
+$('#uback').onclick=()=>{cfgS.uid=null;showCfg()};
+$('#usave').onclick=async()=>{
+  const u=udraft,body={email:String(u.email||'').trim(),nome:u.nome,gestor:!!u.gestor,motorista:!!u.motorista,veic:u.veic,placa:u.placa,emps:u.emps||[],ativo:u.ativo!==false};
+  try{if(u.id)await api('PUT','/usuarios/'+u.id,body);else await api('POST','/usuarios',body);
+    await carregar(true);cfgS.uid=null;showCfg();cmsg('Usuário salvo.')}
+  catch(e){cmsg(errMsg(e))}
+};
+$('#udel').onclick=async()=>{
+  try{await api('DELETE','/usuarios/'+udraft.id);await carregar(true);cfgS.uid=null;showCfg();cmsg('Usuário excluído.')}
+  catch(e){cmsg(errMsg(e))}
+};
+function bkInfo(){
+  const ks=Object.keys(entries).sort(),f=k=>k.slice(8)+'/'+k.slice(5,7)+'/'+k.slice(0,4);
+  $('#bk_info').textContent=ks.length?`${ks.length} dia(s) registrados, de ${f(ks[0])} a ${f(ks[ks.length-1])}.`:'Ainda não há registros para exportar.';
+  const s=$('#bk_mot'),M=meta.motoristas||[];s.innerHTML='<option value="">Escolha o motorista…</option>'+M.map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');
+}
+function drawCfg(){
+  const {ct}=cfgS;
+  if(ct==='emp'){if(cfgS.eid&&empAtual())drawEdit();else{cfgS.eid=null;drawLista()}}
+  else if(ct==='mot')drawUsers();
+  else if(ct==='bkp')bkInfo();
+}
+function showCfg(){
+  if(cfgS.eid&&!empAtual())cfgS.eid=null;
+  const vis=(pre,ids,cur)=>ids.forEach(i=>{$('#'+pre+i).hidden=i!==cur});
+  vis('cp-',['emp','mot','bkp'],cfgS.ct);vis('ep-',['list','edit'],cfgS.eid?'edit':'list');vis('up-',['list','edit'],cfgS.uid!=null?'edit':'list');
+  vis('sp-',['met','bon','val'],cfgS.st);vis('vp-',['pct','fix'],cfgS.vt);vis('bp-',['exp','imp'],cfgS.bt);
+  ['ct','st','vt','bt'].forEach(a=>document.querySelectorAll('[data-'+a+']').forEach(b=>b.classList.toggle('on',b.dataset[a]===cfgS[a])));
+  cmsg('');drawCfg();
+}
+['ct','st','vt','bt'].forEach(a=>document.querySelectorAll('[data-'+a+']').forEach(b=>b.onclick=()=>{cfgS[a]=b.dataset[a];showCfg()}));
+$('#e_nome').oninput=()=>{const em=empAtual();if(em)em.nome=$('#e_nome').value};
+$('#eadd').onclick=()=>{const id=newId('e');edraft.push({id,nome:'',un:0,fx:0,metaGanho:0,metaSuc:0,regras:[]});cfgS.eid=id;cfgS.st='met';showCfg();$('#e_nome').focus()};
+$('#eback').onclick=()=>{cfgS.eid=null;showCfg()};
+$('#edel').onclick=()=>{const em=empAtual();if(!em)return;edraft=edraft.filter(e=>e!==em);cfgS.eid=null;showCfg()};
+function openCfg(){
+  $('#m_gan').value=meta.ganho||'';$('#m_suc').value=meta.suc||98;
+  edraft=(meta.empresas||[]).map(cloneEmp);cfgS.uid=null;udraft=null;
+  showCfg();
+}
+async function aplicarCfg(){
+  const empresas=edraft.map((e,i)=>({id:e.id,nome:empTitulo(e,i),un:+e.un||0,fx:+e.fx||0,metaGanho:+e.metaGanho||0,metaSuc:+e.metaSuc||0,regras:(e.regras||[]).filter(r=>+r.val).map((r,n)=>({nome:String(r.nome||'').trim().slice(0,40)||('Bonificação '+(n+1)),dia:+r.dia,min:+r.min||0,tipo:r.tipo,val:+r.val,modo:r.modo==='cond'?'cond':'acum',...(r.temVal?{ini:r.ini||'',fim:r.fim||''}:{})}))}));
+  for(const e of empresas)for(const r of e.regras){if('ini' in r&&(!r.ini||!r.fim||r.fim<r.ini)){cfgS.ct='emp';cfgS.eid=e.id;cfgS.st='bon';showCfg();cmsg('Informe início e fim da validade (o fim não pode ser antes do início) na bonificação de '+e.nome+'.');return false}}
+  try{await api('PUT','/config',{empresas,ganho:+$('#m_gan').value||0,suc:+$('#m_suc').value||0});await carregar(true);return true}
+  catch(e){cmsg(errMsg(e));return false}
+}
+document.querySelectorAll('.csave').forEach(b=>b.onclick=async()=>{if(await aplicarCfg()){openCfg();cmsg('Configurações salvas.')}});
+$('#recalc').onclick=async()=>{
+  if(!(await aplicarCfg()))return;let n=0;
+  for(const k of Object.keys(docs))for(const [mot,e] of Object.entries(docs[k])){
+    if(e.un==null&&!Array.isArray(e.rotas))continue;
+    const v=montarDia(k,rotasDe(e),despDe(e),e.obs||'',e);delete v.base;
+    if(Math.abs(v.gan-(+e.gan||0))>0.004||(e.bonE&&JSON.stringify(v.bonE)!==JSON.stringify(e.bonE))){await putDia(k,mot,v);n++}
+  }
+  cmsg(n?`Bônus recalculado em ${n} dia(s).`:'Nenhum dia precisou de ajuste.');
+};
+$('#csv').onclick=async()=>{
+  const head='data,ganhos,entregues,insucessos,paradas,km,horas,despesas,obs';
+  const body=Object.keys(entries).sort().map(k=>{const e=entries[k];return [k,e.gan,e.ent,e.fal,e.par,e.km,e.hr,e.dep,'"'+(e.obs||'').replace(/"/g,'""')+'"'].join(',')});
+  try{await navigator.clipboard.writeText([head,...body].join('\n'));cmsg('CSV copiado. Cole numa planilha.')}catch(e){cmsg('Não foi possível copiar.')}
+};
+
+/* ---------- navegação de mês ---------- */
+$('#mes').onchange=e=>{month=e.target.value;render()};
+function shift(d){const[y,m]=month.split('-').map(Number);const n=new Date(y,m-1+d,1);month=n.toISOString().slice(0,7).replace(/^(\d{4})-(\d{2}).*/,'$1-$2');
+  const dt=new Date(y,m-1+d,1);month=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');render()}
+$('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
+/* ---------- relatórios (PDF A4 / Excel) ---------- */
+let qzSel=(month===hoje().slice(0,7)&&new Date().getDate()>15)?'q2':'q1';
+let dl=null; try{claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+const nb=t=>String(t).replace(/ /g,' ').replace(/—/g,'-');
+const pad2=n=>String(n).padStart(2,'0');
+const rmsg=t=>{const m=$('#rmsg');if(m)m.textContent=t};
+function relData(tipo,mes,sc){
+  sc=sc||{t:'g'};
+  const [y,m]=mes.split('-').map(Number), last=new Date(y,m,0).getDate();
+  const a=tipo==='q2'?16:1, b=tipo==='q1'?15:last;
+  let rows=Object.entries(entries).filter(([k])=>k.startsWith(mes)&&+k.slice(8,10)>=a&&+k.slice(8,10)<=b).sort((p,q)=>p[0]<q[0]?-1:1);
+  if(sc.t!=='g'){const pred=sc.t==='m'?{mot:sc.id}:{emp:sc.id};rows=rows.map(([k,e])=>[k,visao(e,pred)]).filter(r=>r[1])}
+  const dias=rows.map(([k,e])=>{const gan=+e.gan||0,bon=(+e.bon||0)+(+e.bex||0),dep=+e.dep||0;
+    return {k,e,gan,bon,bauto:+e.bon||0,bman:+e.bex||0,dep,liq:gan-dep,ent:+e.ent||0,fal:+e.fal||0,km:+e.km||0,hr:+e.hr||0,ini:e.ini||'',fim:e.fim||'',un:e.un,obs:e.obs||'',nRot:nRotas(e)}});
+  const s=calc(rows.map(r=>r[1])); s.bonus=dias.reduce((t,d)=>t+d.bon,0); s.fixo=rows.reduce((t,[k,e])=>t+rotasDe(e).reduce((a,r)=>a+(+r.fx||0),0),0); s.base=s.ger-s.bonus-s.fixo;
+  const lst=rows.map(r=>r[1]);
+  let emps=porEmpresa(lst,true);
+  if(sc.t!=='g')emps=emps.filter(o=>o.rotas>0).map(o=>({...o,metaGanho:0,metaSuc:0}));
+  const empShow=sc.t==='e'?false:sc.t==='g'?(emps.length>1||emps.some(o=>o.metaGanho||o.metaSuc)):emps.length>1;
+  const mots=porMotorista(lst,true).filter(o=>o.rotas>0), motShow=sc.t==='g'&&mots.length>1;
+  const escNome=sc.t==='m'?((mots[0]||{}).nome||''):sc.t==='e'?((emps[0]||{}).nome||''):'';
+  let subL='',sub='';
+  if(sc.t==='m'){const M=motoristas(),i=M.findIndex(x=>x.id===sc.id);subL='Motorista';sub=i>=0?infoMot(M[i],i):escNome}
+  else if(sc.t==='e'){subL='Empresa';sub=escNome}
+  else if(motoristas().length===1){const m=motoristas()[0];if((m.nome||'').trim()||m.veic||m.placa){subL='Motorista';sub=infoMot(m,0)}}
+  const slug=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24);
+  const cats={};rows.forEach(([k,e])=>despDe(e).forEach(d=>cats[d.cat]=(cats[d.cat]||0)+(+d.val||0)));
+  return {dias,s,rows,emps,empShow,mots,motShow,sc,bruto:sc.t==='e',sub,subL,tipo,cats:Object.entries(cats).sort((p,q)=>q[1]-p[1]),
+    titulo:tipo==='m'?'Relatório mensal':`Relatório quinzenal - ${tipo==='q1'?'1ª':'2ª'} quinzena`,
+    periodo:`${pad2(a)}/${pad2(m)}/${y} a ${pad2(b)}/${pad2(m)}/${y}`,
+    arquivo:`entregas-${tipo==='m'?'mensal':'quinzenal-'+tipo.slice(1)}-${mes}${sc.t==='g'?'':'-'+(sc.t==='m'?'motorista':'empresa')+'-'+(slug(escNome)||'x')}`};
+}
+const nz=v=>isNaN(v)?'-':v;
+function kp(R){const s=R.s,B=R.bruto,L=B?'Bruto':'Líquido';return [
+  B?['Ganho bruto',brl(s.ger)]:['Ganho líquido',brl(s.liq)],B?['Rotas',num(s.rotas,0)]:['Ganho bruto',brl(s.ger)],[s.fixo?'Pacotes + valor fixo':'Ganho dos pacotes',brl(s.base+s.fixo)],['Bônus',brl(s.bonus)],B?['Despesas','não atribuídas']:['Despesas',brl(s.dep)],
+  ['Pacotes entregues',num(s.ent,0)],['Insucessos',num(s.fal,0)],['Taxa de sucesso',pct(s.suc)],['Dias trabalhados',num(s.dias,0)],['Horas trabalhadas',s.hr?fmtH(s.hr):'-'],
+  ['Bruto por pacote',isNaN(s.ppp)?'-':brl(s.ppp)],[L+' por hora',isNaN(s.rh)?'-':brl(s.rh)],[L+' por km',isNaN(s.rkm)?'-':brl(s.rkm)],['Pacotes por hora',isNaN(s.pph)?'-':num(s.pph,0)],[L+' médio/dia',s.dias?brl(s.liq/s.dias):'-']
+ ].map(([l,v])=>[l,nb(v)])}
+function pdfRel(R){
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4'}), s=R.s;
+  const AC=[238,77,45],DK=[31,41,55],GR=[107,114,128];
+  doc.setFillColor(...AC);doc.rect(0,0,210,22,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(R.titulo,12,10);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Período: '+R.periodo,12,17);
+  doc.text('Gerado em '+new Date().toLocaleDateString('pt-BR'),198,17,{align:'right'});
+  if(R.sub)doc.text(nb(R.subL+': '+R.sub).slice(0,70),198,10,{align:'right'});
+  const w=(186-12)/5;
+  kp(R).forEach(([l,v],i)=>{const x=12+(i%5)*(w+3),y=27+Math.floor(i/5)*15.5;
+    if(i===0)doc.setFillColor(255,237,233);else doc.setFillColor(246,247,249);
+    doc.roundedRect(x,y,w,13,1.5,1.5,'F');
+    doc.setTextColor(...GR);doc.setFontSize(6.5);doc.setFont('helvetica','normal');doc.text(l,x+2.5,y+4.5);
+    doc.setTextColor(...(i===0?AC:DK));doc.setFontSize(10.5);doc.setFont('helvetica','bold');doc.text(v,x+2.5,y+10.5);});
+  let cols=[['Data',16,'l'],['Horário',20,'l'],['Horas',16,'r'],['Rotas',9,'r'],['Entr.',13,'r'],['Insuc.',12,'r'],['Taxa',13,'r'],['Km',9,'r'],['Bruto',20,'r'],['Bônus',18,'r'],['Despesas',18,'r'],['Líquido',22,'r']];
+  if(R.bruto){cols=cols.slice(0,10);const f=186/cols.reduce((a,c)=>a+c[1],0);cols=cols.map(c=>[c[0],c[1]*f,c[2]])}
+  let y=78;doc.setTextColor(...DK);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Detalhamento diário',12,y);y+=2.5;
+  const n=R.dias.length, catRes=(R.cats.length?(10+Math.ceil(R.cats.length/2)*5):0)+(R.empShow?(16+R.emps.length*5):0)+(R.motShow?(16+R.mots.length*5):0);
+  const rowH=Math.min(6.2,(284-catRes-(y+6))/(n+1)), fs=rowH>=5.5?8:7;
+  const cell=(vals,yy)=>{let x=12;cols.forEach(([,cw,al],i)=>{doc.text(String(vals[i]),al==='r'?x+cw-1.5:x+1.5,yy,{align:al==='r'?'right':'left'});x+=cw})};
+  doc.setFillColor(...DK);doc.rect(12,y,186,6,'F');doc.setTextColor(255,255,255);doc.setFontSize(7.5);doc.setFont('helvetica','bold');
+  cell(cols.map(c=>c[0]),y+4.2);y+=6;
+  doc.setFontSize(fs);doc.setFont('helvetica','normal');
+  R.dias.forEach((d,i)=>{
+    if(i%2){doc.setFillColor(246,247,249);doc.rect(12,y,186,rowH,'F')}
+    doc.setTextColor(...DK);
+    cell([d.k.slice(8)+'/'+d.k.slice(5,7)+' '+DIAS[new Date(d.k+'T12:00:00').getDay()],d.ini&&d.fim?d.ini+'-'+d.fim:'-',d.hr?fmtH(d.hr):'-',d.nRot,d.ent,d.fal,(d.ent+d.fal)?pct(d.ent/(d.ent+d.fal)):'-',d.km?num(d.km,0):'-',nb(brl(d.gan)),d.bon?nb(brl(d.bon)):'-',d.dep?nb(brl(d.dep)):'-',nb(brl(d.liq))],y+rowH*0.7);
+    y+=rowH;
+  });
+  doc.setDrawColor(...DK);doc.setLineWidth(.3);doc.line(12,y,198,y);
+  doc.setFont('helvetica','bold');doc.setTextColor(...DK);
+  cell(['Total',s.dias+' dia(s)',s.hr?fmtH(s.hr):'-',s.rotas,num(s.ent,0),num(s.fal,0),nb(pct(s.suc)),num(s.km,0),nb(brl(s.ger)),nb(brl(s.bonus)),nb(brl(s.dep)),nb(brl(s.liq))],y+rowH*0.7);
+  y+=rowH+6;
+  if(R.empShow){
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...DK);doc.text('Por empresa',12,y);y+=2.5;
+    const ec=[['Empresa',54,'l'],['Rotas',14,'r'],['Entregues',20,'r'],['Taxa',18,'r'],['Ganho total',28,'r'],['Meta mensal',28,'r'],['% meta',24,'r']];
+    const erow=(vals,yy)=>{let x=12;ec.forEach(([,cw,al],i)=>{doc.text(String(vals[i]),al==='r'?x+cw-1.5:x+1.5,yy,{align:al==='r'?'right':'left'});x+=cw})};
+    doc.setFillColor(...DK);doc.rect(12,y,186,5.5,'F');doc.setTextColor(255,255,255);doc.setFontSize(7.5);erow(ec.map(c=>c[0]),y+3.9);y+=5.5;
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...DK);
+    R.emps.forEach((o,i)=>{if(i%2){doc.setFillColor(246,247,249);doc.rect(12,y,186,5,'F')}
+      const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN, m=R.tipo==='m'&&o.metaGanho;
+      erow([o.nome.slice(0,30),o.rotas,num(o.ent,0),nb(pct(tx)),nb(brl(o.ganho)),m?nb(brl(o.metaGanho)):'-',m?num(o.ganho/o.metaGanho*100,0)+'%':'-'],y+3.6);y+=5});
+    y+=6;
+  }
+  if(R.motShow){
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...DK);doc.text('Por motorista',12,y);y+=2.5;
+    const mc=[['Motorista',54,'l'],['Rotas',14,'r'],['Entregues',20,'r'],['Taxa',18,'r'],['Bruto',28,'r'],['Despesas',28,'r'],['Líquido',24,'r']];
+    const mrow=(vals,yy)=>{let x=12;mc.forEach(([,cw,al],i)=>{doc.text(String(vals[i]),al==='r'?x+cw-1.5:x+1.5,yy,{align:al==='r'?'right':'left'});x+=cw})};
+    doc.setFillColor(...DK);doc.rect(12,y,186,5.5,'F');doc.setTextColor(255,255,255);doc.setFontSize(7.5);mrow(mc.map(c=>c[0]),y+3.9);y+=5.5;
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...DK);
+    R.mots.forEach((o,i)=>{if(i%2){doc.setFillColor(246,247,249);doc.rect(12,y,186,5,'F')}
+      const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN;
+      mrow([nb(o.nome).slice(0,30),o.rotas,num(o.ent,0),nb(pct(tx)),nb(brl(o.ganho)),o.dep?nb(brl(o.dep)):'-',nb(brl(o.liq))],y+3.6);y+=5});
+    y+=6;
+  }
+  if(R.cats.length){
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Despesas por categoria',12,y);y+=5.5;
+    doc.setFont('helvetica','normal');doc.setFontSize(8);
+    R.cats.forEach(([c,v],i)=>{const x=12+(i%2)*94,yy=y+Math.floor(i/2)*5;doc.text(c,x,yy);doc.text(nb(brl(v))+' ('+num(v/s.dep*100,0)+'%)',x+88,yy,{align:'right'})});
+  }
+  doc.setFontSize(7);doc.setTextColor(...GR);doc.setFont('helvetica','normal');
+  doc.text(R.bruto?'Entregas Gerencial  |  valores em reais (R$)  |  relatório por empresa: as despesas são lançadas por dia e não são atribuídas a empresas (líquido = bruto)':'Entregas Gerencial  |  valores em reais (R$)  |  líquido = ganho bruto - despesas; bruto = pacotes x valor + bônus',12,291);
+  return doc.output('arraybuffer');
+}
+function xlsRel(R){
+  const X=window.XLSX, s=R.s, CUR='"R$" #,##0.00', wb=X.utils.book_new();
+  const fz=(ws,c,z,r0,r1)=>{for(let r=r0;r<=r1;r++){const c0=ws[X.utils.encode_cell({r,c})];if(c0&&c0.t==='n')c0.z=z}};
+  // Resumo
+  const B=R.bruto, it=[B?['Ganho bruto',s.ger,CUR]:['Ganho líquido',s.liq,CUR],B?['Rotas',s.rotas,'0']:['Ganho bruto',s.ger,CUR],['Ganho dos pacotes',s.base,CUR],...(s.fixo?[['Valores fixos (por rota)',s.fixo,CUR]]:[]),['Bônus',s.bonus,CUR],B?['Despesas','não atribuídas a empresas',null]:['Despesas',s.dep,CUR],
+    ['Pacotes entregues',s.ent,'0'],['Insucessos',s.fal,'0'],['Taxa de sucesso',isNaN(s.suc)?null:s.suc,'0.0%'],['Dias trabalhados',s.dias,'0'],['Horas trabalhadas (decimal)',s.hr,'0.00'],['Km rodados',s.km,'0.0'],
+    ['Bruto por pacote',isNaN(s.ppp)?null:s.ppp,CUR],[(B?'Bruto':'Líquido')+' por hora',isNaN(s.rh)?null:s.rh,CUR],[(B?'Bruto':'Líquido')+' por km',isNaN(s.rkm)?null:s.rkm,CUR],['Pacotes por hora',isNaN(s.pph)?null:Math.round(s.pph),'0'],[(B?'Bruto':'Líquido')+' médio por dia',s.dias?s.liq/s.dias:null,CUR]];
+  const off=R.sub?1:0;
+  const a1=[[R.titulo],['Período',R.periodo],['Gerado em',new Date().toLocaleDateString('pt-BR')],...(R.sub?[[R.subL,R.sub]]:[]),[],['Indicador','Valor'],...it.map(x=>[x[0],x[1]])];
+  const catStart=a1.length+1;
+  a1.push([],['Despesas por categoria','Valor']);R.cats.forEach(([c,v])=>a1.push([c,v]));
+  let eh=-1;
+  if(R.empShow){a1.push([]);eh=a1.length;a1.push(['Por empresa','Rotas','Entregues','Insucessos','Taxa de sucesso','Ganho dos pacotes','Valores fixos','Bônus automático','Bônus manual','Ganho total','Meta mensal','% da meta']);
+    R.emps.forEach(o=>{const m=R.tipo==='m'&&o.metaGanho;a1.push([o.nome,o.rotas,o.ent,o.fal,(o.ent+o.fal)?o.ent/(o.ent+o.fal):null,o.base,o.fx,o.bon,o.bex,o.ganho,m?o.metaGanho:null,m?o.ganho/o.metaGanho:null])})}
+  let mh=-1;
+  if(R.motShow){a1.push([]);mh=a1.length;a1.push(['Por motorista','Rotas','Entregues','Insucessos','Taxa de sucesso','Ganho bruto','Despesas','Ganho líquido']);
+    R.mots.forEach(o=>a1.push([o.nome,o.rotas,o.ent,o.fal,(o.ent+o.fal)?o.ent/(o.ent+o.fal):null,o.ganho,o.dep,o.liq]))}
+  const w1=X.utils.aoa_to_sheet(a1);
+  if(mh>=0){const a=mh+1,b=mh+R.mots.length;[[1,'0'],[2,'0'],[3,'0'],[4,'0.0%'],[5,CUR],[6,CUR],[7,CUR]].forEach(([c,z])=>fz(w1,c,z,a,b))}
+  it.forEach((x,i)=>{const c0=w1[X.utils.encode_cell({r:5+off+i,c:1})];if(c0&&c0.t==='n')c0.z=x[2]});
+  fz(w1,1,CUR,catStart+1,catStart+R.cats.length);
+  if(eh>=0){const a=eh+1,b=eh+R.emps.length;[[1,'0'],[2,'0'],[3,'0'],[4,'0.0%'],[5,CUR],[6,CUR],[7,CUR],[8,CUR],[9,CUR],[10,CUR],[11,'0%']].forEach(([c,z])=>fz(w1,c,z,a,b))}
+  w1['!cols']=[30,20,12,12,14,16,14,16,14,14,14,10].map(wch=>({wch}));
+  X.utils.book_append_sheet(wb,w1,'Resumo');
+  // Dias
+  const H=['Data','Dia','Início','Término','Horas (decimal)','Pacotes entregues','Insucessos','Taxa de sucesso','Valor por pacote','Ganho bruto','Bônus automático','Bônus manual',B?'Despesas (não atribuídas)':'Despesas',B?'Líquido (= bruto)':'Líquido','Km','Rotas','Observações'];
+  const A=[H];
+  R.dias.forEach((d,i)=>{const r=i+2;A.push([d.k.slice(8)+'/'+d.k.slice(5,7)+'/'+d.k.slice(0,4),DIAS[new Date(d.k+'T12:00:00').getDay()],d.ini||'',d.fim||'',d.hr,d.ent,d.fal,(d.ent+d.fal)?{t:'n',f:`F${r}/(F${r}+G${r})`,v:d.ent/(d.ent+d.fal)}:null,d.un==null?null:+d.un,d.gan,d.bauto,d.bman,d.dep,{t:'n',f:`J${r}-M${r}`,v:d.liq},d.km,d.nRot,d.obs])});
+  const n=R.dias.length, tot=['Total','','','']; 
+  for(let c=4;c<=15;c++){const L=X.utils.encode_col(c),T=n+2;tot.push(c===8?null:c===7?(s.tot?{t:'n',f:`F${T}/(F${T}+G${T})`,v:s.suc}:null):{t:'n',f:`SUM(${L}2:${L}${n+1})`,v:[0,0,0,0,s.hr,s.ent,s.fal,0,0,s.ger,R.dias.reduce((t,d)=>t+d.bauto,0),R.dias.reduce((t,d)=>t+d.bman,0),s.dep,s.liq,s.km,s.rotas][c]})}
+  A.push(tot);
+  const w2=X.utils.aoa_to_sheet(A);
+  const fm={4:'0.00',5:'0',6:'0',7:'0.0%',8:CUR,9:CUR,10:CUR,11:CUR,12:CUR,13:CUR,14:'0.0',15:'0'};
+  Object.entries(fm).forEach(([c,z])=>fz(w2,+c,z,1,n+1));
+  w2['!cols']=[12,6,8,9,12,12,11,12,13,13,14,12,12,13,8,7,30].map(wch=>({wch}));
+  w2['!freeze']={xSplit:0,ySplit:1};
+  X.utils.book_append_sheet(wb,w2,'Dias');
+  // Rotas
+  const RT=[['Data','Dia','Rota','Início','Término','Horas (decimal)','Pacotes entregues','Insucessos','Taxa de sucesso','Valor por pacote','Ganho dos pacotes','Valor fixo','Km','Empresa','Motorista']];
+  R.dias.forEach(d=>{rotasDe(d.e).forEach((r,i)=>{const q=RT.length+1,ent=+r.ent||0,fal=+r.fal||0;
+    RT.push([d.k.slice(8)+'/'+d.k.slice(5,7)+'/'+d.k.slice(0,4),DIAS[new Date(d.k+'T12:00:00').getDay()],nomeRota(r,i),r.ini||'',r.fim||'',Math.round(rotaHoras(r)*100)/100,ent,fal,(ent+fal)?{t:'n',f:`G${q}/(G${q}+H${q})`,v:ent/(ent+fal)}:null,r.un==null||r.un===''?null:+r.un,{t:'n',f:`G${q}*J${q}`,v:ent*(+r.un||0)},+r.fx||0,+r.km||0,empNome(r.emp||empresas()[0].id,r),motNome(r.mot||motoristas()[0].id,r)])})});
+  const w4=X.utils.aoa_to_sheet(RT);
+  [[5,'0.00'],[6,'0'],[7,'0'],[8,'0.0%'],[9,CUR],[10,CUR],[11,CUR],[12,'0.0']].forEach(([c,z])=>fz(w4,c,z,1,RT.length-1));
+  w4['!cols']=[12,6,20,8,9,12,12,11,12,13,14,12,8,18,18].map(wch=>({wch}));
+  X.utils.book_append_sheet(wb,w4,'Rotas');
+  // Despesas
+  const D=[['Data','Categoria','Valor']];
+  R.rows.forEach(([k,e])=>despDe(e).forEach(d=>D.push([k.slice(8)+'/'+k.slice(5,7)+'/'+k.slice(0,4),d.cat,+d.val||0])));
+  const m=D.length-1; if(m)D.push(['Total','',{t:'n',f:`SUM(C2:C${m+1})`,v:s.dep}]);
+  const w3=X.utils.aoa_to_sheet(D);fz(w3,2,CUR,1,m+1);w3['!cols']=[{wch:12},{wch:28},{wch:14}];
+  X.utils.book_append_sheet(wb,w3,'Despesas');
+  return X.write(wb,{bookType:'xlsx',type:'array'});
+}
+async function getDl(){if(dl)return dl;try{dl=await claude.use('downloads')}catch(e){}return dl}
+async function salvar(nome,data,msgf=rmsg){
+  const d=await getDl();
+  if(d){
+    try{const r=await d.save({filename:nome,data});msgf(r.status==='saved'?'Arquivo salvo: '+nome:'Arquivo enviado.')}
+    catch(e){msgf(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar o arquivo ('+((e&&e.code)||'erro')+').')}
+    return;
+  }
+  // este navegador não oferece o recurso de download: tenta o método comum
+  try{
+    const mime=nome.endsWith('.pdf')?'application/pdf':nome.endsWith('.json')?'application/json':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const u=URL.createObjectURL(new Blob([data],{type:mime}));
+    const a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),30000);
+    msgf('Arquivo gerado: '+nome+'. Procure na pasta Downloads do aparelho.');
+  }catch(e){msgf('Download indisponível aqui. Abra o painel pelo app do Claude, ou use "Copiar dados para planilha".')}
+}
+async function copiarDados(R){
+  const f=n=>String(Math.round(n*100)/100).replace('.',',');
+  const L=[['Data','Dia','Início','Término','Horas','Entregues','Insucessos','Taxa de sucesso','Valor por pacote','Ganho bruto','Bônus','Despesas','Líquido','Km','Rotas'].join('\t')];
+  R.dias.forEach(d=>L.push([d.k.slice(8)+'/'+d.k.slice(5,7)+'/'+d.k.slice(0,4),DIAS[new Date(d.k+'T12:00:00').getDay()],d.ini,d.fim,f(d.hr),d.ent,d.fal,(d.ent+d.fal)?f(d.ent/(d.ent+d.fal)*100)+'%':'',d.un==null?'':f(+d.un),f(d.gan),f(d.bon),f(d.dep),f(d.liq),f(d.km),d.nRot].join('\t')));
+  try{await navigator.clipboard.writeText(L.join('\n'));rmsg('Dados copiados. Cole numa planilha (Google Planilhas ou Excel).')}
+  catch(e){rmsg('Não foi possível copiar neste navegador.')}
+}
+function exportar(kind){
+  const R=relData(relTipo==='m'?'m':qzSel,relMonth,{t:relEsc,id:relWho});
+  if(!R.dias.length){rmsg('Sem registros neste período.');return}
+  if(kind==='tsv'){copiarDados(R);return}
+  try{
+    if(kind==='pdf'){if(!window.jspdf){rmsg('A biblioteca de PDF não carregou. Recarregue a página.');return}salvar(R.arquivo+'.pdf',pdfRel(R))}
+    else{if(!window.XLSX){rmsg('A biblioteca de Excel não carregou. Recarregue a página.');return}salvar(R.arquivo+'.xlsx',xlsRel(R))}
+  }catch(e){rmsg('Erro ao gerar o relatório.')}
+}
+
+/* ---------- backup (gestor) ---------- */
+const bmsg=cmsg;
+$('#bk_copy').onclick=async()=>{try{const b=await api('GET','/backup');await navigator.clipboard.writeText(JSON.stringify(b));bmsg('Backup copiado. Cole em um lugar seguro.')}catch(e){bmsg(e instanceof ApiErr?errMsg(e):'Não foi possível copiar neste navegador. Use "Baixar backup".')}};
+$('#bk_dl').onclick=async()=>{try{const b=await api('GET','/backup');salvar('backup-entregas-'+hoje()+'.json',JSON.stringify(b),bmsg)}catch(e){bmsg(errMsg(e))}};
+async function importar(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){bmsg('Backup inválido.');return}
+  try{
+    let r;
+    if(o&&o.v===3)r=await api('POST','/backup',o);
+    else if(o&&o.e&&typeof o.e==='object'){
+      const mot=$('#bk_mot').value;if(!mot){bmsg('Este é um backup da versão antiga. Escolha o motorista que receberá os registros.');return}
+      r=await api('POST','/backup',{modo:'v2',motorista:mot,e:o.e,m:o.m});
+    }else{bmsg('Backup inválido.');return}
+    await carregar(true);$('#bk_txt').value='';openCfg();
+    bmsg((r.dias||0)+' dia(s) importado(s).'+(r.empresas?' '+r.empresas+' empresa(s) importada(s).':'')+(r.ignorados?' '+r.ignorados+' ignorado(s).':''));
+  }catch(e){bmsg(errMsg(e))}
+}
+$('#bk_imp').onclick=()=>{const t=$('#bk_txt').value.trim();if(t)importar(t);else bmsg('Cole o backup na caixa acima, ou escolha o arquivo.')};
+$('#bk_file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importar(String(r.result));r.readAsText(f);e.target.value=''};
+
+function drawConta(){
+  const p=[eu.gestor?'Gestor':'',eu.motorista?'Motorista':''].filter(Boolean).join(' + ');
+  const n=obMeus().length;
+  const box=$('#v-conta');box.innerHTML='';box.append(mk$('h2','Conta'));
+  const c=mk$('div',null,'card');
+  c.append(mk$('b',eu.nome||eu.email),mk$('div',eu.email,'mut'),mk$('div','Perfil: '+p,'mut'));
+  const vp=[eu.veic,eu.placa].filter(Boolean).join(' - ');if(eu.motorista&&vp)c.append(mk$('div','Veículo: '+vp,'mut'));
+  box.append(c);
+  if(n){const w=mk$('div',null,'card');w.append(mk$('div',n+' alteração(ões) aguardando envio. Elas serão enviadas quando houver conexão.','mut'));const b=mk$('button','Enviar agora');b.type='button';b.style.marginTop='8px';b.onclick=async()=>{await flush();await carregar(true);drawConta()};w.append(b);box.append(w)}
+  const s=mk$('button','Sair');s.type='button';s.onclick=sair;box.append(s);
+}
+
+init();
+</script>
+<script>
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>
