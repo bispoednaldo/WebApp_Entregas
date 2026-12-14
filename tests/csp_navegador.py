@@ -40,7 +40,7 @@ with sync_playwright() as p:
         pg.route('**/*', (lambda gg: (lambda r: servir(r, gg)))(g))
         pg.add_init_script("Date.now=(()=>{const o=Date.now,t=new Date('2026-12-14T12:00:00').getTime()-o();return()=>o()+t})();")
         pg.goto('http://app.test/', wait_until='load'); pg.wait_for_selector('#st:has-text("' + nome + '")', timeout=8000)
-        pg.click('#hb'); pg.click('#menu [data-v=rel]'); pg.click('[data-rt=m]')
+        pg.click('#nav [data-v=rel]'); pg.click('[data-rt=m]')
         baixados = []
         for tipo in ('pdf', 'xls'):
             with pg.expect_download(timeout=8000) as d: pg.click(f'[data-r={tipo}]')

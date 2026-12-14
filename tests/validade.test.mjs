@@ -16,7 +16,7 @@ const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://app.exemplo.com/
 const w=dom.window,d=w.document;await sleep(150);
 const ev=(el,t)=>el.dispatchEvent(new w.Event(t)),type=(el,v)=>{el.value=v;ev(el,'input')},q=s=>d.querySelector(s),tab=(a,v)=>q(`[data-${a}="${v}"]`).click();
 const btn=(root,t)=>[...root.querySelectorAll('button')].find(b=>b.textContent===t);
-q('#menu [data-v=cfg]').click();tab('ct','emp');btn(q('#ep-list'),'+ Adicionar empresa').click();type(q('#e_nome'),'Alfa');tab('st','bon');
+q('#nav [data-v=cfg]').click();tab('ct','emp');btn(q('#ep-list'),'+ Adicionar empresa').click();type(q('#e_nome'),'Alfa');tab('st','bon');
 btn(q('#l-bon'),'+ Adicionar regra').click();
 assert.match(q('#l-bon').textContent,/acumulativa ou condicional/);
 q('#l-bon button[data-modo=acum]').click();

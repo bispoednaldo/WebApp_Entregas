@@ -26,7 +26,7 @@ for (const email of ['g@x.com', 'j@x.com']) {
   add(fs.readFileSync(new URL('../public/lib/jspdf.umd.min.js', import.meta.url).pathname, 'utf8')); add(fs.readFileSync(new URL('../public/lib/xlsx.full.min.js', import.meta.url).pathname, 'utf8'));
   await new Promise((r) => setTimeout(r, 200));
   add(`relMonth='2026-12';relTipo='m';relEsc='g';`);
-  d.querySelector('#menu [data-v=rel]').click();
+  d.querySelector('#nav [data-v=rel]').click();
   d.querySelector('[data-r=pdf]').click(); await new Promise((r) => setTimeout(r, 300));
   d.querySelector('[data-r=xls]').click(); await new Promise((r) => setTimeout(r, 300));
   console.log(email, 'arquivos gerados:', saidas.filter((x) => typeof x === 'string'), '| msg:', d.querySelector('#rmsg').textContent.slice(0, 80));

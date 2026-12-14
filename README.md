@@ -118,3 +118,11 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - Conta → "Despesas deste aparelho": baixar/restaurar backup das despesas (JSON). Trocar de aparelho ou limpar os dados do navegador apaga as despesas locais, por isso o backup.
 - Backup antigo (v2) com despesas: elas só são importadas quando o motorista escolhido é o próprio usuário logado, e ficam apenas no aparelho.
 - O D1 de produção foi conferido: não havia despesas gravadas, então não foi necessária migração.
+
+## Novo layout (barra de abas)
+
+- **Navegação:** barra inferior (Início, Dias, "+" Registrar, Relatórios, Meta para o motorista / Config. para o gestor). **Conta** fica no botão redondo do cabeçalho.
+- **Início:** seletor de mês em largura total; motorista com cartão escuro (anel de meta, líquido, bruto − despesas), cartão "Hoje" e donut de despesas (só neste aparelho).
+- **Meta (motorista):** meta mensal em R$ e meta de pacotes (semanal/mensal), salvas apenas no aparelho.
+- **Gestor:** "Ganho no mês" com comparativo contra o mesmo período do mês anterior, cartão "Precisa de atenção" (claro #FFEB9C/#9C5700; escuro #3A2E0B/#F5C451), rankings de motoristas e de empresas em blocos separados.
+- **Registro do dia:** o campo Km foi substituído por **Paradas**; indicadores "por km" viraram "por parada" (valores antigos de km continuam guardados).
