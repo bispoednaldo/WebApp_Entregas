@@ -443,13 +443,21 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
   // Empresas
   G4.view('emp'); await sleep(40);
   const te = G4.q('#v-emp').textContent;
-  for (const x of ['Empresas', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por pacote', 'Paradas', 'Bônus', 'Evolução', 'Ranking de motoristas']) assert.ok(te.includes(x), 'Empresas: falta ' + x);
+  for (const x of ['Empresas', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por pacote', 'Paradas', 'Bônus', 'Evolução', 'Ranking de motoristas', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(te.includes(x), 'Empresas: falta ' + x);
   assert.ok(G4.q('#v-emp #pf-sel').options.length >= 1); assert.ok(G4.q('#v-emp .rk'));
   G4.q('#v-emp [data-rk=pac]').click(); assert.ok(G4.q('#v-emp [data-rk=pac]').classList.contains('on'));
   G4.view('res'); await sleep(20); assert.equal(G4.q('#v-mot').hidden, true);
   // motorista não tem as seções do gestor
   const J3 = await abrir('joao@x.com'); assert.equal(J3.q('#nav [data-v=mot]').hidden, true); assert.equal(J3.q('#nav [data-v=emp]').hidden, true);
   assert.deepEqual([...J3.d.querySelectorAll('#nav [data-v]')].filter((b) => !b.hidden).map((b) => b.dataset.v), ['res', 'dias', 'rel', 'meta']);
+});
+await T('Usuários: empresas liberadas em lista suspensa; metas empilhadas', async () => {
+  const G6 = await abrir('chefe@x.com'); G6.view('cfg'); await sleep(20); G6.tab('ct', 'mot'); await sleep(20);
+  for (const b of [...G6.d.querySelectorAll('#v-cfg button')].filter((b) => b.textContent === 'Editar')) { b.click(); await sleep(10); if (G6.q('#v-cfg details.dd')) break; G6.view('cfg'); G6.tab('ct', 'mot'); await sleep(10); }
+  const dd = G6.q('#v-cfg details.dd'); assert.ok(dd, 'lista suspensa'); assert.equal(dd.open, false); assert.ok(dd.querySelectorAll('input[type=checkbox]').length >= 1);
+  const x = dd.querySelector('input[type=checkbox]'), antes = dd.querySelector('summary').textContent; x.checked = !x.checked; G6.ev(x, 'change'); assert.notEqual(dd.querySelector('summary').textContent, antes, 'resumo acompanha a seleção');
+  G6.view('cfg'); G6.tab('ct', 'emp'); await sleep(20); G6.q('#l-emp button').click(); await sleep(20); G6.tab('st', 'met'); await sleep(20);
+  assert.equal(G6.q('#l-met .f2').style.gridTemplateColumns, '1fr', 'metas empilhadas');
 });
 await T('valores em reais e percentuais sempre com duas casas nos campos', async () => {
   const G5 = await abrir('chefe@x.com'); G5.view('cfg'); await sleep(20); G5.tab('ct', 'emp'); await sleep(20);
