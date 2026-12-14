@@ -184,7 +184,7 @@ await T('fechamento de mês pela tela: motorista bloqueado até o gestor liberar
   linha().querySelector('button').click(); await sleep(300);
   assert.match(linha().textContent, /Fechado/); assert.equal(linha().querySelector('button').textContent, 'Reabrir');
   const M = await abrir('joao@x.com'); M.view('dias'); await sleep(60);
-  assert.match(M.q('#dias-list').textContent, /Mês fechado/); assert.ok(M.q('#dias-list .it').textContent.includes('🔒'));
+  assert.match(M.q('#dias-list').textContent, /Mês fechado/); assert.ok(M.q('#dias-list .it use[href="#i-lock"]'));
   M.q('#dias-list .it').click(); assert.equal(M.q('#dlg').open, false); assert.match(M.q('#toast').textContent, /Mês fechado/);
   M.q('#add').click(); assert.match(M.q('#fmsg').textContent, /fechado/); M.q('#x').click();
   // gestor libera o mês para o João
@@ -193,7 +193,7 @@ await T('fechamento de mês pela tela: motorista bloqueado até o gestor liberar
   G2.q('#lb_go').click(); await sleep(300);
   assert.match(G2.q('#l-lib').textContent, /João/); assert.match(G2.q('#cp-fech .cmsg').textContent, /Edição liberada/);
   M.js('(carregar(true),1)'); await sleep(300); M.view('dias'); await sleep(60);
-  assert.match(M.q('#dias-list').textContent, /Edição liberada pelo gestor/); assert.ok(!M.q('#dias-list .it').textContent.includes('🔒'));
+  assert.match(M.q('#dias-list').textContent, /Edição liberada pelo gestor/); assert.ok(!M.q('#dias-list .it use[href="#i-lock"]'));
   M.q('#dias-list .it').click(); assert.equal(M.q('#dlg').open, true); M.q('#x').click();
   // revoga e reabre
   [...G2.d.querySelectorAll('#l-lib button')].find((b) => b.textContent === 'Revogar').click(); await sleep(300);
@@ -259,15 +259,67 @@ await T('resumo: comparativo com o mês anterior e avisos do gestor', async () =
     const mid=meta.motoristas[0].id, emp=empresas()[0], pm=dMes(hoje().slice(0,7),-1), d5=new Date(Date.now()-5*864e5).toISOString().slice(0,10);
     const dia=(ent,fal)=>({ent,fal,gan:ent*4,dep:0,hr:4,km:10,desp:[],bonL:[],rotas:[{emp:emp.id,mot:mid,ent,fal,un:4}]});
     const bak=docs; docs={[pm+'-01']:{[mid]:dia(40,0)},[hoje().slice(0,7)+'-01']:{[mid]:dia(60,0)}}; rebuild(); render();
-    const comp=document.querySelector('#v-res').textContent;
+    const comp=document.querySelector('#v-res').innerHTML;
     docs={[d5]:{[mid]:dia(60,40)}}; rebuild();
     const av=avisosGestor([dia(60,40)]); const av2=avisosGestor([]);
     docs=bak; rebuild(); render(); return JSON.stringify({comp,av,av2,metaSuc:emp.metaSuc});
   })()`);
   const o = JSON.parse(r);
-  assert.match(o.comp, /Em relação ao mesmo período de .* líquido .*▲ 50%.* pacotes .*▲ 50%/);
+  assert.match(o.comp, /Em relação ao mesmo período de .* líquido .*#i-up.*50%.* pacotes .*#i-up.*50%/);
   assert.ok(o.metaSuc > 0 && /taxa 60%/.test(o.av.replace(/,0%/, '%')) || /taxa 60,0%/.test(o.av), o.av);
   assert.match(o.av2, /sem registro há 5 dias/);
+});
+await T('resumo do gestor: ranking em 3 visões, atalhos de empresas e filtro por empresa', async () => {
+  G2.view('res');
+  const nomes = () => [...G2.d.querySelectorAll('#v-res .rk .nm')].map((x) => x.textContent);
+  G2.js(`(()=>{
+    window.__bak={docs,E:meta.empresas,M:meta.motoristas};
+    const k=hoje().slice(0,7);
+    meta.empresas=[{id:'a',nome:'Alfa',un:4,metaGanho:1000,metaSuc:97,regras:[]},{id:'b',nome:'Beta',un:5,metaGanho:0,metaSuc:95,regras:[]}];
+    meta.motoristas=[{id:'m1',nome:'Ana',emps:['a','b']},{id:'m2',nome:'Bruno',emps:['a']}];
+    const R=(mot,emp,ent,fal,un)=>({emp,mot,ent,fal,un,ini:'08:00',fim:'12:00',km:10});
+    const dia=(rs)=>({ent:rs.reduce((t,r)=>t+r.ent,0),fal:rs.reduce((t,r)=>t+r.fal,0),gan:rs.reduce((t,r)=>t+r.ent*r.un,0),dep:0,hr:4*rs.length,km:10*rs.length,desp:[],bonL:[],rotas:rs});
+    docs={[k+'-01']:{m1:dia([R('m1','a',90,10,4),R('m1','b',50,0,5)])},[k+'-02']:{m2:dia([R('m2','a',100,2,4)])}};
+    localStorage.removeItem(ATK+eu.id);localStorage.removeItem(RANKK);
+    rebuild();resEmp='';rankV='taxa';render();return 1})()`);
+  // taxa de sucesso: Bruno 98% x Ana 93,3%
+  assert.deepEqual(nomes(), ['Bruno', 'Ana']); assert.match(G2.q('#v-res .rk').textContent, /98%/);
+  assert.equal(G2.q('#v-res .rk li .tr u') !== null, true, 'marca da meta de sucesso');
+  // pacotes entregues: Ana 140 x Bruno 100
+  G2.q('#v-res [data-rk=pac]').click(); assert.deepEqual(nomes(), ['Ana', 'Bruno']); assert.equal(G2.q('#v-res [data-rk=pac]').getAttribute('class'), 'on');
+  assert.equal(G2.js('localStorage.getItem(RANKK)'), 'pac');
+  // insucessos: menos é melhor (Bruno 2 x Ana 10)
+  G2.q('#v-res [data-rk=ins]').click(); assert.deepEqual(nomes(), ['Bruno', 'Ana']); assert.match(G2.q('#v-res').textContent, /Menos insucessos = melhor posição/);
+  // o texto "abaixo" e o símbolo ✕ saíram do cartão de taxa
+  assert.equal(/abaixo|✕/.test(G2.q('#v-res').textContent), false); assert.ok(G2.q('#v-res .kpi .v.neg'), 'taxa abaixo da meta segue em vermelho');
+  // atalhos: Geral + 2 empresas
+  assert.deepEqual([...G2.d.querySelectorAll('#v-res .chips [data-emp]')].map((b) => b.dataset.emp), ['', 'a', 'b']);
+  G2.q('#v-res [data-emp=b]').click();
+  assert.match(G2.q('#v-res').textContent, /Ganho bruto · Beta/); assert.deepEqual(nomes(), ['Ana']); assert.equal(/Por empresa/.test(G2.q('#v-res').textContent), false);
+  assert.equal(G2.q('#v-res [data-emp=b]').getAttribute('aria-pressed'), 'true'); assert.match(G2.q('#v-res .kpi').textContent, /50/);
+  G2.q('#v-res [data-emp=""]').click(); assert.match(G2.q('#v-res').textContent, /Ganhos líquidos no mês/); assert.equal(nomes().length, 2);
+  // escolha das empresas do acesso rápido: máximo 5
+  G2.js(`(()=>{meta.empresas=[...'abcdefg'].map(c=>({id:c,nome:'Emp '+c,un:4,metaGanho:0,metaSuc:0,regras:[]}));localStorage.removeItem(ATK+eu.id);resEmp='a';render();return 1})()`);
+  assert.deepEqual([...G2.d.querySelectorAll('#v-res .chips [data-emp]')].map((b) => b.dataset.emp), ['', 'a', 'b', 'c', 'd', 'e']);
+  G2.q('#at-edit').click(); assert.equal(G2.q('#dlg-at').open, true);
+  const cb = () => [...G2.d.querySelectorAll('#at-list input')];
+  assert.equal(cb().length, 7); assert.equal(cb().filter((i) => i.checked).length, 5); assert.equal(cb().filter((i) => i.disabled).length, 2); assert.match(G2.q('#at-n').textContent, /5 de 5/);
+  cb()[0].checked = false; G2.ev(cb()[0], 'change'); assert.equal(cb().filter((i) => i.disabled).length, 0);
+  cb()[5].checked = true; G2.ev(cb()[5], 'change'); assert.equal(cb().filter((i) => i.disabled).length, 2);
+  G2.q('#at-ok').click(); assert.equal(G2.q('#dlg-at').open, false);
+  assert.deepEqual(JSON.parse(G2.js('localStorage.getItem(ATK+eu.id)')), ['b', 'c', 'd', 'e', 'f']);
+  assert.deepEqual([...G2.d.querySelectorAll('#v-res .chips [data-emp]')].map((b) => b.dataset.emp), ['', 'b', 'c', 'd', 'e', 'f']);
+  assert.equal(G2.js('resEmp'), '', 'empresa tirada do acesso rápido volta para Geral');
+  // ícones no lugar de emojis (tela e código-fonte)
+  const vis = ['#v-res', '#menu', '.hd', '#dlg', '#dlg-at', '.fab'].map((x) => G2.q(x).textContent).join(' ');
+  const EMO = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{25A0}-\u{25FF}]/u;
+  assert.equal(EMO.test(vis), false); assert.equal(EMO.test(html), false, 'index.html sem emojis/símbolos');
+  assert.ok(G2.q('#menu [data-v=res] use[href="#i-grid"]') && G2.q('#hb use[href="#i-menu"]') && G2.q('#x use[href="#i-x"]'));
+  G2.js(`(()=>{docs=__bak.docs;meta.empresas=__bak.E;meta.motoristas=__bak.M;localStorage.removeItem(ATK+eu.id);resEmp='';rebuild();render();return 1})()`);
+});
+await T('motorista não vê ranking nem atalhos de empresa', async () => {
+  J.view('res'); await sleep(30);
+  assert.equal(J.q('#v-res .rk'), null); assert.equal(J.q('#v-res .chips'), null); assert.equal(J.q('#at-edit'), null);
 });
 assert.deepEqual(errs, [], 'erros no navegador simulado: ' + errs.join(' | '));
 console.log(`\n${ok} testes de front-end OK`);

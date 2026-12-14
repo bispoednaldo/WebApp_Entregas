@@ -101,3 +101,10 @@ Precisa do Node 22 ou mais novo. A pasta `tests/` não é usada pelo Cloudflare 
 - **CSP:** a política de conteúdo está em `public/_headers`. Se você incluir scripts de outros endereços no app, é preciso liberá-los ali.
 
 As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela API (`CREATE TABLE IF NOT EXISTS`).
+
+## Resumo do gestor: ranking e atalhos de empresa
+
+- **Ranking de motoristas** (só gestor): três visões no mesmo gráfico — Taxa de sucesso, Pacotes entregues e Insucessos. Em Insucessos, quem tem menos fica em primeiro. A marca vertical na visão de taxa é a meta de sucesso da(s) empresa(s) do motorista. A visão escolhida fica guardada no aparelho.
+- **Atalhos de empresa:** até 5 botões acima do Resumo. O gestor escolhe quais pelo botão de ajustes (ao lado dos atalhos); sem escolha, valem as 5 primeiras empresas. Ao tocar numa empresa, o Resumo mostra só ela (ganho **bruto**, porque despesas são lançadas por dia e não por empresa). "Geral" volta à visão completa. A escolha dos atalhos vale por aparelho. Com uma única empresa cadastrada, os atalhos não aparecem.
+- **Ícones:** o app usa ícones SVG embutidos (sprite no `index.html`), sem emojis. Para trocar um ícone, edite o `<symbol id="i-...">` correspondente.
+- **Mobile:** botões e campos com pelo menos 44 px, campos com fonte de 16 px (evita zoom no iPhone), cabeçalho fixo, formulário em folha inferior no celular e respeito às áreas seguras (notch e barra de gestos).
