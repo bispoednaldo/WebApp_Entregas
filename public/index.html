@@ -232,7 +232,7 @@
 <dialog id="dlg-pl" aria-labelledby="pl-t">
   <div class="sh" aria-hidden="true"></div><div class="row sp"><b id="pl-t" class="dtt">Pedir liberação</b><button type="button" class="xb" id="pl-x" aria-label="Fechar"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>
   <div class="mut" id="pl-txt" style="margin:4px 0 8px"></div>
-  <label for="pl-motivo">Motivo (opcional)</label><input type="text" id="pl-motivo" maxlength="200" autocomplete="off" placeholder="Ex.: esqueci de lançar">
+  <label for="pl-motivo">Motivo (obrigatório)</label><input type="text" id="pl-motivo" maxlength="200" autocomplete="off" required aria-required="true" aria-describedby="pl-msg" placeholder="Ex.: esqueci de lançar">
   <p class="neg" id="pl-msg" style="font-size:13px;margin:8px 0 0"></p>
   <div class="row sp foot"><button type="button" id="pl-cancel" class="g">Cancelar</button><button type="button" class="p pl" id="pl-ok">Enviar pedido</button></div>
 </dialog>

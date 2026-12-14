@@ -507,6 +507,8 @@ await T('fluxo completo: motorista pede liberação de dia retroativo, gestor li
   const M = await abrir('joao@x.com'); await sleep(60);
   M.q('#add').click(); M.type(M.lab('Entregues'), '12'); M.type(M.q('#f_date'), '2026-11-02');
   assert.equal(M.q('#f_pedir').hidden, false); M.q('#f_pedir').click(); assert.equal(M.q('#dlg-pl').open, true);
+  M.q('#pl-ok').click(); await sleep(60); assert.match(M.q('#pl-msg').textContent, /Informe o motivo/); assert.equal(M.q('#dlg-pl').open, true, 'sem motivo não envia'); assert.equal(M.q('#pl-motivo').getAttribute('aria-invalid'), 'true');
+  M.type(M.q('#pl-motivo'), '  '); M.q('#pl-ok').click(); await sleep(60); assert.equal(M.q('#dlg-pl').open, true);
   M.type(M.q('#pl-motivo'), 'Esqueci de lançar'); M.q('#pl-ok').click(); await sleep(150);
   assert.equal(M.q('#dlg-pl').open, false); assert.equal(M.q('#f_pedir').hidden, true); assert.match(M.q('#fmsg').textContent, /Pedido enviado/);
   M.q('#frm').dispatchEvent(new M.w.Event('submit', { cancelable: true })); await sleep(100);

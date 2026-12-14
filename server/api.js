@@ -505,6 +505,7 @@ export async function handle(request, env) {
       const b = await corpo(request), data = String(b.data || ''), motivo = String(b.motivo || '').trim().slice(0, 200);
       if (!dataReal(data)) return erro(400, 'data_invalida');
       if (!(await bloqueado(env, eu, eu.id, data))) return erro(400, 'nao_precisa_de_liberacao');
+      if (motivo.length < 3) return erro(400, 'motivo_obrigatorio');
       const jaTem = await env.DB.prepare("SELECT id FROM pedidos_liberacao WHERE mot_id=? AND data=? AND status='aberto'").bind(eu.id, data).first();
       if (jaTem) return J({ ok: true, id: jaTem.id, repetido: true });
       const id = novoId();

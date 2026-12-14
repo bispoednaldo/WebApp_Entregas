@@ -129,13 +129,15 @@ let plData='';
 function pedirLib(k){
   if(pedAberto(k)){aviso('Você já pediu a liberação de '+dbr(k)+'. Aguarde o gestor.');return}
   plData=k;$('#pl-txt').textContent=msgTrava(k).replace(' Peça ao gestor para liberar',' Envie um pedido ao gestor para liberar')+' (dia '+dbr(k)+')';
-  $('#pl-motivo').value='';$('#pl-msg').textContent='';$('#dlg-pl').showModal();$('#pl-motivo').focus();
+  $('#pl-motivo').value='';$('#pl-motivo').removeAttribute('aria-invalid');$('#pl-msg').textContent='';$('#dlg-pl').showModal();$('#pl-motivo').focus();
 }
 // dia bloqueado para o motorista: oferece o pedido; o gestor só vê o aviso
 const bloqueioAcao=k=>{if(isG()||!eu.motorista){aviso(msgTrava(k));return}pedirLib(k)};
 $('#pl-x').onclick=$('#pl-cancel').onclick=()=>$('#dlg-pl').close();
 $('#pl-ok').onclick=async()=>{
-  const b=$('#pl-ok');b.disabled=true;$('#pl-msg').textContent='';
+  const mv=$('#pl-motivo');mv.value=mv.value.trim();$('#pl-msg').textContent='';
+  if(mv.value.length<3){$('#pl-msg').textContent='Informe o motivo do pedido.';mv.setAttribute('aria-invalid','true');mv.focus();return}
+  mv.removeAttribute('aria-invalid');const b=$('#pl-ok');b.disabled=true;
   try{await api('POST','/pedidos',{data:plData,motivo:$('#pl-motivo').value.trim()});PEDIDOS.push({id:'novo'+Date.now(),mot:eu.id,data:plData,status:'aberto',motivo:$('#pl-motivo').value.trim()});$('#dlg-pl').close();aviso('Pedido enviado ao gestor.');if(view==='dias')renderDias();chkTrava&&chkTrava()}
   catch(e){$('#pl-msg').textContent=errMsg(e)}finally{b.disabled=false}
 };

@@ -158,8 +158,10 @@ await T('pedido de liberação: motorista pede, gestor libera ou recusa; /boot t
   const b = (await call('chefe@x.com', 'GET', '/api/boot')).j; assert.equal(b.hoje, '2026-12-01'); assert.ok(b.agora > 0); assert.deepEqual(b.pedidos, []);
   assert.equal((await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-12-02' })).j.erro, 'nao_precisa_de_liberacao', 'futuro não precisa');
   assert.equal((await call('chefe@x.com', 'POST', '/api/pedidos', { data: '2026-11-10' })).j.erro, 'so_motorista');
+  assert.equal((await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-10' })).j.erro, 'motivo_obrigatorio', 'motivo é obrigatório');
+  assert.equal((await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-10', motivo: '  ' })).j.erro, 'motivo_obrigatorio');
   let r = await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-10', motivo: 'Esqueci de lançar' }); assert.equal(r.s, 200); const pid = r.j.id;
-  assert.equal((await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-10' })).j.repetido, true, 'não duplica pedido aberto');
+  assert.equal((await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-10', motivo: 'Esqueci de lançar' })).j.repetido, true, 'não duplica pedido aberto');
   assert.equal((await call('carlos@x.com', 'GET', '/api/boot')).j.pedidos.length, 1);
   assert.equal((await call('chefe@x.com', 'GET', '/api/boot')).j.pedidos[0].motivo, 'Esqueci de lançar');
   assert.equal((await call('carlos@x.com', 'POST', `/api/pedidos/${pid}`, { acao: 'liberar' })).j.erro, 'so_gestor');
@@ -167,12 +169,12 @@ await T('pedido de liberação: motorista pede, gestor libera ou recusa; /boot t
   assert.equal((await call('chefe@x.com', 'POST', `/api/pedidos/${pid}`, { acao: 'liberar' })).s, 200);
   assert.equal((await call('carlos@x.com', 'PUT', `/api/dias/${idCar}/2026-11-10`, { rotas: [{ emp: 'ea', ent: 4, fal: 0 }] })).s, 200, 'liberado');
   assert.equal((await call('chefe@x.com', 'GET', '/api/boot')).j.pedidos.length, 0);
-  r = await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-11' }); const p2 = r.j.id;
+  r = await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-11', motivo: 'Sem sinal' }); const p2 = r.j.id;
   assert.equal((await call('chefe@x.com', 'POST', `/api/pedidos/${p2}`, { acao: 'recusar' })).s, 200);
   assert.equal((await call('carlos@x.com', 'GET', '/api/boot')).j.pedidos.find((x) => x.id === p2).status, 'recusado');
   assert.equal((await call('carlos@x.com', 'PUT', `/api/dias/${idCar}/2026-11-11`, { rotas: [{ emp: 'ea', ent: 4, fal: 0 }] })).j.erro, 'retroativo');
   // liberação feita pela tela de liberações também fecha o pedido aberto
-  await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-12' });
+  await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-12', motivo: 'Celular quebrou' });
   await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'semana', data: '2026-11-12' });
   assert.equal((await call('chefe@x.com', 'GET', '/api/boot')).j.pedidos.length, 0);
 });
