@@ -483,6 +483,15 @@ await T('motorista: dia retroativo só com liberação do gestor; "Por empresa" 
   const h = M.js('(()=>{const L=[{nome:"A",ganho:300,ent:100,fal:0,rotas:1,bon:0,bex:0,metaSuc:0,metaGanho:0},{nome:"B",ganho:100,ent:50,fal:0,rotas:1,bon:0,bex:0,metaSuc:0,metaGanho:0}];return empContrib(L,320,"da receita líquida")})()');
   assert.match(h, /75%/); assert.match(h, /25%/); assert.match(h, /class="ebar"/); assert.match(h, /da receita líquida/);
 });
+await T('empresa de valor fixo: Registrar dia não pede valor por pacote nem avisa que falta defini-lo', async () => {
+  const M = await abrir('joao@x.com'); await sleep(40);
+  M.js('(()=>{const e=meta.empresas[0];e.un=0;e.fx=50;return 1})()');
+  M.q('#add').click(); const t = M.q('#rotas').textContent;
+  assert.equal(/Valor por pacote \(R\$\)/.test(t), false); assert.equal(/ainda não definiu/.test(t), false); assert.match(t, /Valor fixo da rota/);
+  M.q('#x').click();
+  M.js('(()=>{const e=meta.empresas[0];e.un=4.5;e.fx=0;return 1})()');
+  M.q('#add').click(); assert.match(M.q('#rotas').textContent, /Valor por pacote \(R\$\)/);
+});
 await T('Usuários: empresas liberadas em lista suspensa; metas empilhadas', async () => {
   const G6 = await abrir('chefe@x.com'); G6.view('cfg'); await sleep(20); G6.tab('ct', 'mot'); await sleep(20);
   for (const b of [...G6.d.querySelectorAll('#v-cfg button')].filter((b) => b.textContent === 'Editar')) { b.click(); await sleep(10); if (G6.q('#v-cfg details.dd')) break; G6.view('cfg'); G6.tab('ct', 'mot'); await sleep(10); }

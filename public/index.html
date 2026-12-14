@@ -12,10 +12,10 @@
 <style>
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#5b6270;--bd:#e3e5ea;--bdi:#dde0e6;--ac:#d93a1d;--acb:#d93a1d;--act:#d93a1d;--ok:#0f7b3f;--trk:#e6e8ed;--seg:#eef0f3;--acl:#f2b8a9;--okbg:#eef7f1;--okt:#0b5b2e;--oks:#2f5d41;--chip:#fdeeea;--chipt:#a32a0d;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;--warnbg:#ffeb9c;--warnbd:#9c5700;--hero:#14161a;--bluebg:#eaf1fe;--bluet:#1d4ed8;--ring:#ff6b47;--barra:#0f7b3f;--dgbg:#eef7f1;--dgt:#0b5b2e;--dabg:#ffeb9c;--dat:#9c5700;--fabsh:#d63a1c66;color-scheme:light}
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#5b6270;--bd:#e3e5ea;--bdi:#dde0e6;--ac:#d93a1d;--acb:#d93a1d;--act:#d93a1d;--ok:#0f7b3f;--trk:#e6e8ed;--seg:#eef0f3;--acl:#f2b8a9;--okbg:#eef7f1;--okt:#0b5b2e;--oks:#2f5d41;--chip:#fdeeea;--chipt:#a32a0d;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;--warnbg:#ffeb9c;--warnbd:#9c5700;--hero:#14161a;--bluebg:#eaf1fe;--bluet:#1d4ed8;--ring:#ff6b47;--cat0:#ee4d2d;--barra:#0f7b3f;--dgbg:#eef7f1;--dgt:#0b5b2e;--dabg:#ffeb9c;--dat:#9c5700;--fabsh:#d63a1c66;color-scheme:light}
 /* tema: claro, escuro ou automático (segue o sistema) — escolhido em Conta */
-@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--barra:#3b82f6;--dgbg:#10261a;--dgt:#7fe0a6;--dabg:#3a2e0b;--dat:#f5c451;--fabsh:#2563eb66;color-scheme:dark}}
-:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--barra:#3b82f6;--dgbg:#10261a;--dgt:#7fe0a6;--dabg:#3a2e0b;--dat:#f5c451;--fabsh:#2563eb66;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--cat0:#ff6b47;--barra:#12a150;--dgbg:#10261a;--dgt:#7fe0a6;--dabg:#3a2e0b;--dat:#f5c451;--fabsh:#2563eb66;color-scheme:dark}}
+:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--cat0:#ff6b47;--barra:#12a150;--dgbg:#10261a;--dgt:#7fe0a6;--dabg:#3a2e0b;--dat:#f5c451;--fabsh:#2563eb66;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 html{-webkit-text-size-adjust:100%}
@@ -797,7 +797,7 @@ function empContrib(pe,liq,liqTxt){
       <div class="mut"><b style="color:var(--tx)">${pf(sh*100)}%</b> ${liqTxt}${liq!=null?' · '+brl(liq*sh):''}</div>
       <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.metaSuc?` (meta ${pf(o.metaSuc)}%)`:''}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}</div></div>`}).join('');
 }
-const PALD=['var(--acb)','#2563eb','#0b9a6a','#f5a524','#8b5cf6','#64748b','#ec4899'];
+const PALD=['var(--cat0)','#2563eb','#0b9a6a','#f5a524','#8b5cf6','#64748b','#ec4899'];
 const metaK=()=>'entregas_meta_'+(eu&&eu.id);
 function lerMeta(){try{const o=JSON.parse(localStorage.getItem(metaK())||'null');return o&&typeof o==='object'?{mes:Math.max(0,+o.mes||0),pt:o.pt==='mes'?'mes':'sem',pv:Math.max(0,+o.pv||0)}:{mes:0,pt:'sem',pv:0}}catch(e){return {mes:0,pt:'sem',pv:0}}}
 function gravMeta(o){try{localStorage.setItem(metaK(),JSON.stringify(o));return true}catch(e){aviso('Não foi possível salvar neste aparelho.');return false}}
@@ -875,7 +875,7 @@ function renderRes(){
   }
   const metaSuc=comp?(+em.metaSuc||0):metaSucPond(pe0.map(o=>({m:+o.metaSuc||0,w:o.ent+o.fal})));
   const sucOk=!isNaN(s.suc)&&metaSuc>0&&s.suc*100>=metaSuc;
-  const sucTxt=sucOk?' · '+ic('check','sm')+' atingida':'';
+  const sucTxt=(sucOk&&!G)?' · '+ic('check','sm')+' atingida':'';
   const metaSucTxt=metaSuc>0?pf(metaSuc):'—';
   const sucCls=isNaN(s.suc)||!(metaSuc>0)?'':sucOk?'pos':'neg';
   const kSuc=`meta ${metaSucTxt}%${sucTxt}`;
@@ -928,7 +928,7 @@ function renderPf(kind){
   const nome=isM?motNome(S.id):(em.nome||'Empresa');
   const metaSuc=isM?(metasMot(list)[S.id]||0):(+em.metaSuc||0);
   const sucOk=!isNaN(s.suc)&&metaSuc>0&&s.suc*100>=metaSuc,sucCls=isNaN(s.suc)||!(metaSuc>0)?'':sucOk?'pos':'neg';
-  const kSuc=`meta ${metaSuc>0?pf(metaSuc)+'%':'—'}${sucOk?' · '+ic('check','sm')+' atingida':''}`;
+  const kSuc=`meta ${metaSuc>0?pf(metaSuc)+'%':'—'}`;
   const bon=list.reduce((t,e)=>t+(+e.bon||0)+(+e.bex||0),0),val=x=>isNaN(x)?'—':brl(x);
   let h=titulo+`<div class="card" style="padding:10px 14px"><label for="pf-sel" style="margin:0 0 4px">${isM?'Motorista':'Empresa'}</label><select id="pf-sel">${L.map(x=>`<option value="${esc(x.id)}"${x.id===S.id?' selected':''}>${esc(isM?motNome(x.id):(x.nome||'Empresa'))}</option>`).join('')}</select></div>`;
   h+=mselHtml(mes,'data-pfm');
@@ -1259,12 +1259,13 @@ function drawRotas(){
     const gd=(cl,...xs)=>{const d=document.createElement('div');d.className=cl;d.append(...xs);return d};
     c.append(gd('g2',mk('ent','Entregues','number','bn'),mk('fal','Insucessos','number','bn')));
     c.append(gd('g3',mk('ini','Início','time','sm3'),mk('fim','Término','time','sm3'),mk('par','Paradas','number','sm3')));
-    if(!isG()&&!(+r.un)){const w=mk$('div','O gestor ainda não definiu o valor por pacote desta empresa.','mut neg');c.append(w)}
+    const emR=E.find(x=>x.id===r.emp),fixo=!!emR&&(+emR.fx>0)&&!(+emR.un>0); // empresa paga valor fixo por rota: sem valor por pacote
+    if(!isG()&&!fixo&&!(+r.un)){const w=mk$('div','O gestor ainda não definiu o valor por pacote desta empresa.','mut neg');c.append(w)}
     const dt=document.createElement('details');dt.className='more';
-    const sm=document.createElement('summary');sm.textContent='Valor por pacote e detalhes da rota';dt.append(sm);
+    const sm=document.createElement('summary');sm.textContent=fixo?'Detalhes da rota':'Valor por pacote e detalhes da rota';dt.append(sm);
     const g=document.createElement('div');g.className='f2';
     const nm=mk('nome','Nome da rota (opcional)','text');nm.style.gridColumn='1/-1';
-    g.append(nm,mk('un','Valor por pacote (R$)','number'),...((+r.fx||E.some(x=>+x.fx))?[mk('fx','Valor fixo da rota (R$)','number')]:[]),...(isG()?[mk('bex','Bônus manual (R$)','number')]:[]));
+    g.append(nm,...(fixo?[]:[mk('un','Valor por pacote (R$)','number')]),...((+r.fx||E.some(x=>+x.fx))?[mk('fx','Valor fixo da rota (R$)','number')]:[]),...(isG()?[mk('bex','Bônus manual (R$)','number')]:[]));
     dt.append(g);c.append(dt);
     box.append(c);
   });
