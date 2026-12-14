@@ -93,7 +93,7 @@ await T('motorista: sem Configurações, sem Por motorista, sem seletor de motor
   J.q('#add').click(); assert.equal(J.q('#dlg').open, true); assert.equal(J.q('#f_motw').hidden, true);
 });
 await T('motorista lança 130 pacotes: bônus condicional de faixa maior (R$ 1 em todos)', async () => {
-  J.type(J.lab('Pacotes entregues'), '130'); J.type(J.lab('Início'), '08:00'); J.type(J.lab('Término'), '13:00');
+  J.type(J.lab('Entregues'), '130'); J.type(J.lab('Início'), '08:00'); J.type(J.lab('Término'), '13:00');
   const dd = J.q('#f_date'); J.type(dd, '2026-12-01');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(200);
   const r = (await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json());
@@ -102,13 +102,13 @@ await T('motorista lança 130 pacotes: bônus condicional de faixa maior (R$ 1 e
 });
 await T('motorista não vê metas do gestor e não duplica a mesma data', async () => {
   assert.equal(J.js('empresas().reduce((t,x)=>t+(+x.metaGanho||0),0)'), 0); assert.equal(J.js('empresas()[0].metaSuc'), 97.5);
-  J.q('#add').click(); J.type(J.lab('Pacotes entregues'), '10'); J.type(J.q('#f_date'), '2026-12-01');
+  J.q('#add').click(); J.type(J.lab('Entregues'), '10'); J.type(J.q('#f_date'), '2026-12-01');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(50);
   assert.match(J.q('#fmsg').textContent, /Já existe um registro/); assert.equal(J.q('#dlg').open, true); J.q('#x').click();
 });
 await T('motorista sem rede: salva como pendente e envia quando voltar', async () => {
   J.w.__modo = 'offline';
-  J.q('#add').click(); J.type(J.lab('Pacotes entregues'), '40'); J.type(J.q('#f_date'), '2026-12-02');
+  J.q('#add').click(); J.type(J.lab('Entregues'), '40'); J.type(J.q('#f_date'), '2026-12-02');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(150);
   assert.match(J.q('#st').textContent, /1 pendente/); assert.equal(J.js('Object.keys(docs).length'), 2);
   let r = await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json(); assert.equal(r.dias.length, 1);
@@ -118,7 +118,7 @@ await T('motorista sem rede: salva como pendente e envia quando voltar', async (
 });
 await T('sessão expirada mostra a tela de entrar de novo e não perde o envio', async () => {
   J.w.__modo = 'expirada';
-  J.q('#add').click(); J.type(J.lab('Pacotes entregues'), '20'); J.type(J.q('#f_date'), '2026-12-03');
+  J.q('#add').click(); J.type(J.lab('Entregues'), '20'); J.type(J.q('#f_date'), '2026-12-03');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(150);
   assert.equal(J.q('#gate').hidden, false); assert.match(J.q('#gate').textContent, /Sessão expirada/);
   assert.equal(JSON.parse(J.w.localStorage.getItem('entregas_pendentes')).length, 1);
@@ -142,7 +142,7 @@ await T('gestor vê os dias do João, edita com motorista travado e lança para 
   const cbs = [...G2.d.querySelectorAll('#u-form input[type=checkbox]')]; cbs[2].checked = true; G2.ev(cbs[2], 'change');
   G2.q('#usave').click(); await sleep(150);
   G2.q('#add').click(); const sel = G2.q('#f_mot'); assert.equal(sel.options.length, 2); sel.value = [...sel.options].find((o) => o.textContent === 'Maria').value; G2.ev(sel, 'change');
-  G2.type(G2.lab('Pacotes entregues'), '75'); G2.type(G2.q('#f_date'), '2026-12-01');
+  G2.type(G2.lab('Entregues'), '75'); G2.type(G2.q('#f_date'), '2026-12-01');
   G2.q('#frm').dispatchEvent(new G2.w.Event('submit', { cancelable: true })); await sleep(200);
   assert.equal(G2.js('Object.keys(docs["2026-12-01"]).length'), 2);
   assert.equal(G2.js('entries["2026-12-01"].ent'), 205); // 130 (João) + 75 (Maria) no mesmo dia
@@ -332,7 +332,7 @@ await T('despesas ficam só no aparelho do motorista: não vão ao servidor, ao 
   const K = await abrir('joao@x.com'), idJ = K.js('eu.id'), bodies = [], f0 = K.w.fetch;
   K.w.fetch = async (u, o = {}) => { if (o.body) bodies.push(o.body); return f0(u, o); };
   K.view('dias'); K.q('#add').click(); assert.equal(K.q('#dwrap').hidden, false); assert.match(K.q('#dwrap').textContent, /só neste aparelho/);
-  K.type(K.lab('Pacotes entregues'), '50'); K.type(K.lab('Início'), '08:00'); K.type(K.lab('Término'), '12:00'); K.type(K.q('#f_date'), '2026-12-10');
+  K.type(K.lab('Entregues'), '50'); K.type(K.lab('Início'), '08:00'); K.type(K.lab('Término'), '12:00'); K.type(K.q('#f_date'), '2026-12-10');
   K.q('#dadd').click(); const lin = K.q('#desps .row'), sel = lin.querySelector('select'); sel.value = 'Multa'; K.ev(sel, 'change'); K.type(lin.querySelector('input'), '35');
   submit(K); await sleep(250);
   assert.deepEqual(JSON.parse(K.w.localStorage.getItem('entregas_desp_' + idJ))['2026-12-10'], [{ cat: 'Multa', val: 35 }]);
@@ -369,7 +369,7 @@ await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motoris
   assert.equal(D.js('isG()'), false); assert.match(D.q('#st').textContent, /motorista/); assert.equal(D.q('#nav [data-v=cfg]').hidden, true);
   assert.match(D.q('#v-conta').textContent, /Despesas deste aparelho/); assert.equal(D.js('Object.keys(docs).length'), 0);
   D.view('dias'); D.q('#add').click(); assert.equal(D.q('#dwrap').hidden, false); assert.equal(D.q('#f_motw').hidden, true);
-  D.type(D.lab('Pacotes entregues'), '40'); D.type(D.lab('Início'), '08:00'); D.type(D.lab('Término'), '12:00'); D.type(D.q('#f_date'), '2026-12-11');
+  D.type(D.lab('Entregues'), '40'); D.type(D.lab('Início'), '08:00'); D.type(D.lab('Término'), '12:00'); D.type(D.q('#f_date'), '2026-12-11');
   D.q('#dadd').click(); D.type(D.q('#desps input'), '20'); submit(D); await sleep(250);
   const idD = D.js('eu.id'); assert.deepEqual(JSON.parse(D.w.localStorage.getItem('entregas_desp_' + idD))['2026-12-11'].map((x) => x.val), [20]);
   assert.equal(D.js("entries['2026-12-11'].dep"), 20);
@@ -394,7 +394,7 @@ await T('novo layout: abas, seletor de mês, Meta local, donut, Paradas', async 
   assert.equal(J2.q('#nav [data-v=cfg]').hidden, true); assert.equal(J2.q('#nav [data-v=meta]').hidden, false);
   J2.view('res'); await sleep(20);
   assert.equal(J2.d.querySelectorAll('#v-res .msel').length, 1); assert.equal(J2.q('#v-res [data-rm="1"]').disabled, true, 'não passa do mês atual');
-  assert.ok(J2.q('#v-res .hero.rg'), 'hero com anel'); assert.match(J2.q('#v-res').textContent, /Líquido no mês/);
+  assert.ok(J2.q('#v-res .hero.rg'), 'hero com anel'); assert.ok(J2.q('#v-res svg.evo'), 'gráfico de evolução mensal'); { const t = J2.q('#v-res').textContent; assert.ok(t.indexOf('Evolução mensal') > 0 && t.indexOf('Evolução mensal') < t.indexOf('Por empresa') || !/Por empresa/.test(t), 'evolução acima de Por empresa'); } assert.equal(/\bkm\b/i.test(J2.q('#v-dias').textContent + J2.q('#v-res').textContent), false, 'sem km'); assert.match(J2.q('#v-res').textContent, /Líquido no mês/);
   J2.js(`(()=>{docs={...docs,[dMes(hoje().slice(0,7),-1)+'-05']:docs[Object.keys(docs)[0]]};rebuild();render();return 1})()`);
   J2.q('#v-res [data-rm="-1"]').click(); await sleep(30); assert.equal(J2.q('#v-res [data-rm="1"]').disabled, false); assert.match(J2.q('#v-res .msel b').textContent, /^\p{Lu}\p{L}+ de \d{4}$/u);
   J2.js('(()=>{resMes=hoje().slice(0,7);render();return 1})()');
