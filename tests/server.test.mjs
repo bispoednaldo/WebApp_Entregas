@@ -75,6 +75,101 @@ await T('boot do motorista: só os dele, sem metas, sem e-mails alheios', async 
   assert.ok(!JSON.stringify(r).includes('maria@x.com'));
 });
 await T('boot do gestor: tudo', async () => { const r = (await call('chefe@x.com', 'GET', '/api/boot')).j; assert.equal(r.dias.length, 2); assert.equal(r.usuarios.length, 3); assert.equal(r.config.empresas[0].metaGanho, 5000); });
+
+// ---------- recálculo no servidor, 90 dias, fechamento, histórico ----------
+let idCar;
+await T('servidor recalcula ganho: motorista não consegue forjar preço, bônus nem ganho', async () => {
+  let r = await call('chefe@x.com', 'POST', '/api/usuarios', { email: 'carlos@x.com', nome: 'Carlos', motorista: true, emps: ['ea'] }); idCar = r.j.id;
+  const forjado = { rotas: [{ emp: 'ea', un: 99, fx: 77, bex: 500, ent: 80, fal: 0, ini: '08:00', fim: '12:00', hr: 99 }], gan: 99999, bon: 99999, hr: 99, dep: -500, desp: [{ cat: 'Outros', val: -50 }] };
+  r = await call('carlos@x.com', 'PUT', `/api/dias/${idCar}/2026-12-02`, forjado); assert.equal(r.s, 200);
+  const d = r.j.dia; // 80 × 4,50 + R$ 50 (regra de 70 pacotes), sem bônus manual, horas pelo relógio
+  assert.equal(d.rotas[0].un, 4.5); assert.equal(d.rotas[0].fx, 0); assert.equal(d.rotas[0].bex, 0); assert.equal(d.bon, 50); assert.equal(d.gan, 410); assert.equal(d.hr, 4); assert.equal(d.dep, 0);
+  r = await call('carlos@x.com', 'PUT', `/api/dias/${idCar}/2026-12-03`, { rotas: [{ emp: 'ea', ent: -30, fal: -1 }] }); assert.equal(r.j.dia.ent, 0); assert.equal(r.j.dia.gan, 0);
+});
+await T('gestor pode ajustar preço/bônus manual; motorista depois mantém o preço combinado', async () => {
+  let r = await call('chefe@x.com', 'PUT', `/api/dias/${idCar}/2026-12-04`, { rotas: [{ emp: 'ea', un: 5, bex: 20, ent: 10, fal: 0 }] });
+  assert.equal(r.j.dia.rotas[0].un, 5); assert.equal(r.j.dia.rotas[0].bex, 20); assert.equal(r.j.dia.gan, 70);
+  r = await call('carlos@x.com', 'PUT', `/api/dias/${idCar}/2026-12-04`, { rotas: [{ emp: 'ea', un: 1, bex: 999, ent: 12, fal: 1 }] });
+  assert.equal(r.j.dia.rotas[0].un, 5); assert.equal(r.j.dia.rotas[0].bex, 20); assert.equal(r.j.dia.gan, 80);
+});
+await T('boot traz só os últimos 90 dias; meses antigos vêm por /api/dias', async () => {
+  assert.equal((await call('chefe@x.com', 'PUT', `/api/dias/${idCar}/2025-01-10`, { rotas: [{ emp: 'ea', ent: 20, fal: 0 }] })).s, 200);
+  let b = (await call('chefe@x.com', 'GET', '/api/boot')).j;
+  assert.ok(!b.dias.some((d) => d.data === '2025-01-10')); assert.ok(b.meses.includes('2025-01')); assert.ok(b.desde > '2025-01-10');
+  const x = (await call('chefe@x.com', 'GET', '/api/dias?de=2025-01-01&ate=2025-01-31')).j.dias; assert.equal(x.length, 1); assert.equal(x[0].data, '2025-01-10');
+  assert.equal((await call('chefe@x.com', 'GET', '/api/dias?de=2025-02-01&ate=2025-01-01')).j.erro, 'periodo_invalido');
+  assert.equal((await call('chefe@x.com', 'GET', '/api/dias?de=2020-01-01&ate=2026-01-01')).j.erro, 'periodo_grande');
+  // motorista só enxerga o próprio histórico
+  const m = (await call('joao@x.com', 'GET', '/api/dias?de=2025-01-01&ate=2025-01-31')).j.dias; assert.equal(m.length, 0);
+  b = (await call('carlos@x.com', 'GET', '/api/boot')).j; assert.ok(!b.dias.some((d) => d.data === '2025-01-10')); assert.ok(b.meses.includes('2025-01'));
+  const c = (await call('carlos@x.com', 'GET', '/api/dias?de=2025-01-01&ate=2025-01-31')).j.dias; assert.equal(c.length, 1);
+});
+await T('fechamento de mês: motorista bloqueado; gestor segue editando; liberação por dia, semana e mês', async () => {
+  assert.equal((await call('carlos@x.com', 'PUT', '/api/fechamento/2026-12', { fechado: true })).j.erro, 'so_gestor');
+  assert.equal((await call('chefe@x.com', 'PUT', '/api/fechamento/2026-99', { fechado: true })).j.erro, 'mes_invalido');
+  assert.equal((await call('chefe@x.com', 'PUT', '/api/fechamento/2026-12', { fechado: true })).s, 200);
+  const pw = (d, ent = 10) => call('carlos@x.com', 'PUT', `/api/dias/${idCar}/${d}`, { rotas: [{ emp: 'ea', ent, fal: 0 }] });
+  assert.equal((await pw('2026-12-09')).j.erro, 'mes_fechado'); // quarta-feira
+  assert.equal((await call('carlos@x.com', 'DELETE', `/api/dias/${idCar}/2026-12-02`)).j.erro, 'mes_fechado');
+  assert.equal((await pw('2026-11-20')).s, 200); // outro mês segue aberto
+  assert.equal((await call('chefe@x.com', 'PUT', `/api/dias/${idCar}/2026-12-09`, { rotas: [{ emp: 'ea', ent: 5, fal: 0 }] })).s, 200); // gestor edita mês fechado
+  // dia
+  let r = await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'dia', data: '2026-12-09' }); assert.equal(r.j.ini, '2026-12-09'); assert.equal(r.j.fim, '2026-12-09');
+  assert.equal((await pw('2026-12-09', 7)).s, 200); assert.equal((await pw('2026-12-10')).j.erro, 'mes_fechado');
+  // semana (segunda a domingo): 09/12/2026 é quarta → 07/12 a 13/12
+  r = await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'semana', data: '2026-12-09' }); assert.equal(r.j.ini, '2026-12-07'); assert.equal(r.j.fim, '2026-12-13');
+  assert.equal((await pw('2026-12-13')).s, 200); assert.equal((await pw('2026-12-14')).j.erro, 'mes_fechado'); assert.equal((await pw('2026-12-06')).j.erro, 'mes_fechado');
+  const idSem = r.j.id;
+  // mês inteiro, para todos
+  r = await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: '*', escopo: 'mes', data: '2026-12-20' }); assert.equal(r.j.ini, '2026-12-01'); assert.equal(r.j.fim, '2026-12-31');
+  assert.equal((await pw('2026-12-14')).s, 200); assert.equal((await call('joao@x.com', 'PUT', `/api/dias/${idJoao}/2026-12-20`, dia('ea', 10))).s, 200);
+  const idMes = r.j.id;
+  // boot informa meses fechados e liberações (motorista vê só as dele/gerais)
+  const b = (await call('carlos@x.com', 'GET', '/api/boot')).j; assert.deepEqual(b.fechamento.fechados, ['2026-12']); assert.equal(b.fechamento.liberacoes.length, 3);
+  const bg = (await call('chefe@x.com', 'GET', '/api/boot')).j; assert.equal(bg.fechamento.liberacoes.length, 3);
+  // revogar volta a bloquear
+  for (const id of [idMes, idSem]) assert.equal((await call('chefe@x.com', 'DELETE', '/api/liberacoes/' + id)).s, 200);
+  assert.equal((await pw('2026-12-14')).j.erro, 'mes_fechado'); assert.equal((await pw('2026-12-09', 8)).s, 200); // a do dia 09 continua
+  assert.equal((await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: 'fantasma', escopo: 'dia', data: '2026-12-09' })).j.erro, 'motorista_inexistente');
+  assert.equal((await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'ano', data: '2026-12-09' })).j.erro, 'escopo_invalido');
+  assert.equal((await call('carlos@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'dia', data: '2026-12-09' })).j.erro, 'so_gestor');
+  // liberação vencida não vale
+  await env.DB.prepare("UPDATE liberacoes SET expira=datetime('now','-1 day')").run();
+  assert.equal((await pw('2026-12-09', 9)).j.erro, 'mes_fechado');
+  // reabrir o mês
+  assert.equal((await call('chefe@x.com', 'PUT', '/api/fechamento/2026-12', { fechado: false })).s, 200); assert.equal((await pw('2026-12-14')).s, 200);
+});
+await T('histórico de edições: quem, quando, o quê; só gestor vê; reenvio igual não duplica', async () => {
+  assert.equal((await call('carlos@x.com', 'GET', '/api/auditoria')).j.erro, 'so_gestor');
+  let a = (await call('chefe@x.com', 'GET', `/api/auditoria?mot=${idCar}&data=2026-12-04`)).j.itens;
+  assert.equal(a.length, 2); assert.equal(a[0].por_nome, 'Carlos'); assert.match(a[0].resumo, /Editou o dia: .*pacotes 10→12/); assert.equal(a[1].por_nome, 'chefe'); assert.match(a[1].resumo, /Criou o dia: 10 pacotes, ganho R\$ 70,00/);
+  assert.ok(a[0].em && a[0].acao === 'dia');
+  const n0 = (await call('chefe@x.com', 'GET', '/api/auditoria?limite=200')).j.itens.length;
+  await call('carlos@x.com', 'PUT', `/api/dias/${idCar}/2026-12-04`, { rotas: [{ emp: 'ea', ent: 12, fal: 1 }] });
+  assert.equal((await call('chefe@x.com', 'GET', '/api/auditoria?limite=200')).j.itens.length, n0);
+  const todos = (await call('chefe@x.com', 'GET', '/api/auditoria?limite=200')).j.itens.map((i) => i.acao);
+  for (const k of ['fechar', 'reabrir', 'liberar', 'revogar', 'usuario']) assert.ok(todos.includes(k), k);
+  const pag = (await call('chefe@x.com', 'GET', '/api/auditoria?limite=3')).j; assert.equal(pag.itens.length, 3); assert.equal(pag.mais, true);
+  assert.equal((await call('chefe@x.com', 'GET', `/api/auditoria?antes=${pag.itens[2].id}&limite=1`)).j.itens[0].id < pag.itens[2].id, true);
+});
+await T('recalcular bônus no servidor registra no histórico', async () => {
+  const cfg2 = JSON.parse(JSON.stringify(cfg)); cfg2.empresas[0].regras = [{ dia: -1, min: 70, tipo: 'fixo', val: 80, modo: 'cond' }];
+  assert.equal((await call('chefe@x.com', 'PUT', '/api/config', cfg2)).s, 200);
+  let r = await call('chefe@x.com', 'POST', '/api/recalcular'); assert.equal(r.s, 200); assert.ok(r.j.alterados >= 1);
+  const d = (await call('chefe@x.com', 'GET', '/api/dias?de=2026-12-02&ate=2026-12-02')).j.dias.find((x) => x.mot === idCar).dia; assert.equal(d.bon, 80); assert.equal(d.gan, 440);
+  assert.ok((await call('chefe@x.com', 'GET', `/api/auditoria?mot=${idCar}&data=2026-12-02`)).j.itens.some((i) => /Recalculou o bônus/.test(i.resumo)));
+  assert.equal((await call('chefe@x.com', 'POST', '/api/recalcular')).j.alterados, 0);
+  assert.equal((await call('carlos@x.com', 'POST', '/api/recalcular')).j.erro, 'so_gestor');
+  assert.ok((await call('chefe@x.com', 'GET', '/api/auditoria?limite=200')).j.itens.some((i) => i.acao === 'config' && /Empresa A: regras de bônus/.test(i.resumo)));
+  assert.equal((await call('chefe@x.com', 'PUT', '/api/config', cfg)).s, 200);
+  await call('chefe@x.com', 'POST', '/api/recalcular');
+});
+await T('limpeza do bloco: remove os dias e o usuário de teste', async () => {
+  const ds = [...(await call('chefe@x.com', 'GET', '/api/dias?de=2025-01-01&ate=2025-12-31')).j.dias, ...(await call('chefe@x.com', 'GET', '/api/dias?de=2026-01-01&ate=2026-12-31')).j.dias].filter((x) => x.mot === idCar);
+  for (const x of ds) assert.equal((await call('chefe@x.com', 'DELETE', `/api/dias/${idCar}/${x.data}`)).s, 200);
+  assert.equal((await call('chefe@x.com', 'DELETE', '/api/usuarios/' + idCar)).s, 200);
+  await call('joao@x.com', 'DELETE', `/api/dias/${idJoao}/2026-12-20`);
+});
 await T('apagar empresa da config remove associação', async () => {
   await call('chefe@x.com', 'PUT', '/api/config', { ...cfg, empresas: [cfg.empresas[0]] });
   const l = (await call('chefe@x.com', 'GET', '/api/usuarios')).j.usuarios.find((u) => u.id === idMaria); assert.deepEqual(l.emps, []);

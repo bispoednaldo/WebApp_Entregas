@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entregas Gerencial</title>
 <meta name="theme-color" content="#ee4d2d">
+<script>try{var __t=localStorage.getItem("entregas_tema");if(__t==="claro"||__t==="escuro")document.documentElement.setAttribute("data-tema",__t)}catch(e){}</script>
 <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#5d6573;--bd:#e4e7ec;--bdi:#8a93a0;--ac:#ee4d2d;--acb:#d63a1c;--act:#c4301a;--ok:#0b7a3b;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#76808f;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff}}
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#5d6573;--bd:#e4e7ec;--bdi:#8a93a0;--ac:#ee4d2d;--acb:#d63a1c;--act:#c4301a;--ok:#0b7a3b;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;color-scheme:light}
+/* tema: claro, escuro ou automático (segue o sistema) — escolhido em Conta */
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#76808f;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;color-scheme:dark}}
+:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#76808f;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 .wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
@@ -57,13 +60,15 @@ h2{font-size:16px;margin:4px 0 12px}
 .tabs button{flex:1}.tabs button.on{background:var(--acb);color:#fff;border-color:var(--acb)}
 .tabs.s2 button,.tabs.s3 button{padding:7px 6px;font-size:13px}
 .tabs.s3 button{border-radius:20px}
-.tabs.t1 button{padding:8px 4px;font-size:13.5px}
+.tabs.t1{flex-wrap:wrap}
+.tabs.t1 button{padding:8px 4px;font-size:13.5px;flex:1 1 30%}
 .sub{margin:0 0 12px;padding-left:10px;border-left:3px solid var(--bd)}
 .cmsg{min-height:1.2em}
 #gate{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
 #gate[hidden],#toast[hidden],[hidden]{display:none!important}
 #toast{position:fixed;left:12px;right:12px;bottom:80px;background:#14181f;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:60;text-align:center}
 </style>
+<script src="lib/calc.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/xlsx.full.min.js"></script>
 </head>
@@ -115,7 +120,7 @@ h2{font-size:16px;margin:4px 0 12px}
 
   <section id="v-cfg" hidden>
     <h2>Configurações</h2>
-    <div class="tabs t1"><button data-ct="emp">Empresas</button><button data-ct="mot">Usuários</button><button data-ct="bkp">Backup</button></div>
+    <div class="tabs t1"><button data-ct="emp">Empresas</button><button data-ct="mot">Usuários</button><button data-ct="fech">Fechamento</button><button data-ct="hist">Histórico</button><button data-ct="bkp">Backup</button></div>
 
     <div id="cp-emp">
       <div id="ep-list">
@@ -179,6 +184,30 @@ h2{font-size:16px;margin:4px 0 12px}
       </div>
     </div>
 
+    <div id="cp-fech" hidden>
+      <div class="mut" style="margin-bottom:10px">Com o mês <b>fechado</b>, os motoristas não incluem, editam nem excluem dias dele. Se algum precisar corrigir um dia, libere a edição por <b>dia</b>, <b>semana</b> ou <b>mês</b>. A liberação vale por 7 dias e pode ser revogada. Você, gestor, sempre pode editar.</div>
+      <div class="card"><b>Meses</b><div id="l-fech" style="margin-top:6px"></div></div>
+      <div class="card"><b>Liberar edição</b>
+        <div style="margin-top:8px"><label>Motorista</label><select id="lb_mot"></select></div>
+        <div class="f2" style="margin:10px 0 6px">
+          <div><label>Período</label><select id="lb_esc"><option value="dia">Um dia</option><option value="semana">Uma semana (seg a dom)</option><option value="mes">Um mês inteiro</option></select></div>
+          <div><label>Data</label><input type="date" id="lb_data"></div>
+        </div>
+        <div class="mut" id="lb_hint" style="margin-bottom:10px"></div>
+        <button type="button" class="p" id="lb_go">Liberar edição</button>
+      </div>
+      <div class="card"><b>Liberações ativas</b><div id="l-lib" style="margin-top:6px"></div></div>
+      <p class="mut cmsg"></p>
+    </div>
+
+    <div id="cp-hist" hidden>
+      <div class="mut" style="margin-bottom:10px">Quem alterou o quê e quando: dias lançados, empresas, usuários, fechamento de mês, liberações e backups.</div>
+      <label>Filtrar por motorista</label><select id="h_mot" style="margin-bottom:10px"></select>
+      <div class="card" style="padding:4px 14px"><div id="l-hist"></div></div>
+      <button type="button" id="h_mais" hidden style="width:100%">Ver mais</button>
+      <p class="mut cmsg"></p>
+    </div>
+
     <div id="cp-bkp" hidden><div class="sub">
       <div class="tabs s2"><button data-bt="exp">Exportar</button><button data-bt="imp">Importar</button></div>
 
@@ -186,7 +215,7 @@ h2{font-size:16px;margin:4px 0 12px}
         <div class="mut" id="bk_info" style="margin-bottom:10px"></div>
         <div class="row"><button id="bk_copy">Copiar backup</button><button id="bk_dl" class="p">Baixar backup (.json)</button></div>
         <div class="mut" style="margin:6px 0 12px">O backup guarda todos os registros, empresas, usuários, regras e metas. Use para levar os dados para outro aparelho ou outra versão do painel.</div>
-        <button type="button" id="csv">Copiar registros em CSV</button>
+        <button type="button" id="csv">Copiar registros em CSV (últimos 90 dias)</button>
         <p class="mut cmsg"></p>
       </div>
 
@@ -218,6 +247,7 @@ h2{font-size:16px;margin:4px 0 12px}
     <div class="card" id="prev_g" style="margin-bottom:10px;padding:10px;font-size:13px"></div>
     <div style="margin-bottom:10px"><label>Bônus / observações</label><textarea id="f_obs" rows="2"></textarea></div>
     <p class="neg" id="fmsg" style="font-size:13px;margin:0 0 8px"></p>
+    <details id="hist_dia" hidden style="margin-bottom:10px"><summary class="mut" style="cursor:pointer">Histórico deste dia</summary><div id="l-hd" class="mut" style="margin-top:6px"></div></details>
     <div class="row sp"><button type="button" id="del" class="g neg" style="display:none">Excluir</button><button class="p" id="sv" style="margin-left:auto">Salvar</button></div>
   </form>
 </dialog>
@@ -231,6 +261,7 @@ const pct=n=>isFinite(n)?num(n*100,1)+'%':'—';
 function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let entries={}, meta={ganho:0,suc:98,empresas:[],motoristas:[]}, month=hoje().slice(0,7), tab='res';
 let eu=null, docs={}, USERS=[], formMot=null, lastMot=null;
+let desde='', mesesSrv=[], fech={fechados:[],liberacoes:[]}, carregados=new Set();
 const isG=()=>!!(eu&&eu.gestor);
 
 /* ---------- API (Cloudflare Pages Functions + D1; login pelo Zero Trust Access) ---------- */
@@ -251,6 +282,7 @@ const MSG={email_invalido:'E-mail inválido.',sem_perfil:'Marque pelo menos um p
   ultimo_gestor:'É preciso manter pelo menos um gestor ativo.',tem_registros:'Este usuário já tem registros lançados. Desative-o em vez de excluir.',
   empresa_nao_liberada:'Esta empresa não está liberada para o motorista.',empresa_invalida:'Empresa inexistente. Atualize a página.',so_gestor:'Apenas gestores podem fazer isso.',
   so_proprios_dados:'Você só pode alterar os seus próprios registros.',sem_rotas:'Inclua ao menos uma rota.',backup_invalido:'Backup inválido.',motorista_inexistente:'Motorista não encontrado.',
+  mes_fechado:'Este mês está fechado. Peça ao gestor para liberar a edição.',periodo_invalido:'Período inválido.',mes_invalido:'Mês inválido.',escopo_invalido:'Escolha dia, semana ou mês.',data_invalida:'Data inválida.',
   csrf:'Requisição recusada. Atualize a página.',grande:'Arquivo grande demais.'};
 const errMsg=e=>e.tipo==='rede'?'Sem conexão. A alteração fica pendente e é enviada quando a conexão voltar.':e.tipo==='sessao'?'Sua sessão expirou. Recarregue a página para entrar de novo.':(MSG[e.codigo]||'Não foi possível concluir ('+(e.codigo||'erro')+').');
 let toastT;
@@ -279,7 +311,7 @@ async function flush(){
 window.addEventListener('online',async()=>{if(await flush())carregar(true)});
 async function enviar(method,path,body){
   if(obMeus().length){const l=obAll();l.push({u:eu.id,method,path,body});obSave(l);await flush();return}
-  try{await api(method,path,body)}
+  try{return await api(method,path,body)}
   catch(e){
     if(e.tipo==='rede'||e.tipo==='sessao'){const l=obAll();l.push({u:eu.id,method,path,body});obSave(l);setSt();if(e.tipo==='sessao')showGate('sessao');else aviso(errMsg(e));return}
     aviso(errMsg(e));await carregar(true);
@@ -288,7 +320,7 @@ async function enviar(method,path,body){
 
 /* ---------- dados ---------- */
 function aplicarBoot(b){
-  eu=b.eu;USERS=b.usuarios||[];
+  eu=b.eu;USERS=b.usuarios||[];desde=b.desde||'';mesesSrv=b.meses||[];fech=b.fechamento||{fechados:[],liberacoes:[]};carregados=new Set();
   meta={empresas:b.config.empresas||[],
     motoristas:USERS.filter(u=>u.motorista).map(u=>({id:u.id,nome:u.nome,veic:u.veic,placa:u.placa,emps:u.emps||[]}))};
   docs={};(b.dias||[]).forEach(d=>{(docs[d.data]||(docs[d.data]={}))[d.mot]=d.dia});
@@ -344,7 +376,8 @@ function showGate(tipo,email,txt){
 const hideGate=()=>{$('#gate').hidden=true};
 function sair(){try{localStorage.removeItem(BOOTK)}catch(e){}location.href='/cdn-cgi/access/logout'}
 async function init(){setSt();await carregar()}
-async function putDia(k,mot,v){(docs[k]||(docs[k]={}))[mot]=v;rebuild();render();await enviar('PUT','/dias/'+mot+'/'+k,v)}
+// o servidor refaz as contas; a versão dele (retornada) é a que vale
+async function putDia(k,mot,v){(docs[k]||(docs[k]={}))[mot]=v;rebuild();render();const r=await enviar('PUT','/dias/'+mot+'/'+k,v);if(r&&r.dia&&docs[k]){docs[k][mot]=r.dia;rebuild();render()}}
 async function delDia(k,mot){if(docs[k]){delete docs[k][mot];if(!Object.keys(docs[k]).length)delete docs[k]}rebuild();render();await enviar('DELETE','/dias/'+mot+'/'+k)}
 const saveEntry=(k,v)=>putDia(k,formMot,v);
 const delEntry=k=>delDia(k,formMot);
@@ -364,8 +397,35 @@ const inMonth=m=>Object.entries(entries).filter(([k])=>k.startsWith(m)).sort((a,
 
 /* ---------- UI ---------- */
 let view='res', relMonth=hoje().slice(0,7), relTipo='q', relEsc='g', relWho='';
+const cap=t=>String(t).replace(/^./,c=>c.toUpperCase());
+const dbr=t=>t.slice(8,10)+'/'+t.slice(5,7);
+const dhm=t=>{const d=new Date(t.replace(' ','T')+'Z');return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+// meses fora dos últimos 90 dias não vêm na abertura: são buscados quando alguém os escolhe
+const precisaCarga=m=>!!desde&&m+'-01'<desde&&!carregados.has(m);
+async function garantirMes(m){
+  if(!precisaCarga(m))return false;
+  carregados.add(m);
+  const ult=new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+  try{
+    const r=await api('GET',`/dias?de=${m}-01&ate=${m}-${String(ult).padStart(2,'0')}`);
+    r.dias.forEach(d=>{(docs[d.data]||(docs[d.data]={}))[d.mot]=d.dia});rebuild();return true;
+  }catch(e){carregados.delete(m);aviso(e.tipo==='rede'?'Sem conexão para carregar '+mname(m)+'.':errMsg(e));return false}
+}
+// mês fechado: o motorista só edita o que o gestor liberou (o servidor também confere)
+function travado(k,mot){
+  if(isG()||!fech.fechados.includes(k.slice(0,7)))return false;
+  return !(fech.liberacoes||[]).some(l=>(l.mot==='*'||l.mot===mot)&&k>=l.ini&&k<=l.fim&&new Date(l.expira.replace(' ','T')+'Z')>new Date());
+}
+function bannerMes(){
+  if(!fech.fechados.includes(month))return '';
+  const st='style="margin-bottom:8px"';
+  if(isG())return `<div class="mut" ${st}>🔒 Mês fechado para os motoristas. Você pode editar normalmente.</div>`;
+  const L=(fech.liberacoes||[]).filter(l=>l.ini.slice(0,7)<=month&&l.fim.slice(0,7)>=month);
+  return L.length?`<div class="mut" ${st}>🔒 Mês fechado. Edição liberada pelo gestor: ${L.map(l=>l.ini===l.fim?dbr(l.ini):dbr(l.ini)+' a '+dbr(l.fim)).join(', ')}.</div>`
+    :`<div class="mut" ${st}>🔒 Mês fechado. Para corrigir um dia, peça ao gestor para liberar a edição.</div>`;
+}
 function months(){
-  const set=new Set([month,hoje().slice(0,7)]);
+  const set=new Set([month,hoje().slice(0,7),...mesesSrv]);
   Object.keys(entries).forEach(k=>set.add(k.slice(0,7)));
   return [...set].sort().reverse();
 }
@@ -486,12 +546,13 @@ function docsMonth(m){
   const L=[];Object.keys(docs).filter(k=>k.startsWith(m)).forEach(k=>Object.entries(docs[k]).forEach(([mot,d])=>L.push([k,mot,d])));
   return L.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:motNome(a[1],(a[2].rotas||[])[0]).localeCompare(motNome(b[1],(b[2].rotas||[])[0])));
 }
-function renderDias(){
+function renderDias(semCarga){
+  if(!semCarga&&precisaCarga(month)){const m0=month;$('#mes').innerHTML=months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${mname(m)}</option>`).join('');$('#dias-list').innerHTML='<div class="card mut">Carregando…</div>';garantirMes(m0).then(()=>{if(view==='dias'&&month===m0)renderDias(true)});return}
   $('#mes').innerHTML=months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${mname(m)}</option>`).join('');
   const rows=docsMonth(month), nm=isG();
-  $('#dias-list').innerHTML=`<div class="card">${rows.length?rows.map(([k,mot,e])=>{const l=(+e.gan||0)-(+e.dep||0),t=(+e.ent||0)+(+e.fal||0);
-    return `<div class="it" role="button" tabindex="0" data-k="${k}" data-m="${esc(mot)}"><div><b>${fd(k)}${nm?' · '+esc(motNome(mot,(e.rotas||[])[0])):''}</b><div class="mut">${e.ent} entregues${+e.fal?` · ${e.fal} insucesso`:''}${t?` · ${num(e.ent/t*100,0)}%`:''}${(+e.bon||+e.bex)?` · bônus ${brl((+e.bon||0)+(+e.bex||0))}`:''}${+e.hr?` · ${fmtH(e.hr)}`:''}${+e.km?` · ${num(e.km,0)}km`:''}</div>${rotasLinha(e)}</div><div style="text-align:right"><b>${brl(l)}</b><div class="mut">bruto ${brl(+e.gan||0)}</div></div></div>`}).join(''):'<div class="mut">Nenhum registro neste mês.</div>'}</div>`;
-  document.querySelectorAll('#dias-list .it').forEach(b=>{b.onclick=()=>openForm(b.dataset.k,b.dataset.m);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openForm(b.dataset.k,b.dataset.m)}}});
+  $('#dias-list').innerHTML=`<div class="card">${bannerMes()}${rows.length?rows.map(([k,mot,e])=>{const l=(+e.gan||0)-(+e.dep||0),t=(+e.ent||0)+(+e.fal||0);
+    return `<div class="it" role="button" tabindex="0" data-k="${k}" data-m="${esc(mot)}"><div><b>${travado(k,mot)?'🔒 ':''}${fd(k)}${nm?' · '+esc(motNome(mot,(e.rotas||[])[0])):''}</b><div class="mut">${e.ent} entregues${+e.fal?` · ${e.fal} insucesso`:''}${t?` · ${num(e.ent/t*100,0)}%`:''}${(+e.bon||+e.bex)?` · bônus ${brl((+e.bon||0)+(+e.bex||0))}`:''}${+e.hr?` · ${fmtH(e.hr)}`:''}${+e.km?` · ${num(e.km,0)}km`:''}</div>${rotasLinha(e)}</div><div style="text-align:right"><b>${brl(l)}</b><div class="mut">bruto ${brl(+e.gan||0)}</div></div></div>`}).join(''):'<div class="mut">Nenhum registro neste mês.</div>'}</div>`;
+  document.querySelectorAll('#dias-list .it').forEach(b=>{const abre=()=>{if(travado(b.dataset.k,b.dataset.m)){aviso('Mês fechado. Peça ao gestor para liberar a edição deste dia.');return}openForm(b.dataset.k,b.dataset.m)};b.onclick=abre;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}}});
 }
 function fillRelMonths(){
   const ms=months(); if(!ms.includes(relMonth))ms.push(relMonth);
@@ -513,7 +574,7 @@ function fillWho(){
 function syncEsc(){document.querySelectorAll('[data-rs]').forEach(b=>b.classList.toggle('on',b.dataset.rs===relEsc));fillWho()}
 document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{relEsc=b.dataset.rs;relWho='';syncEsc()});
 $('#rwho').onchange=e=>{relWho=e.target.value};
-$('#rmes').onchange=e=>{relMonth=e.target.value};
+$('#rmes').onchange=e=>{relMonth=e.target.value;garantirMes(relMonth)};
 $('#qz').onchange=e=>{qzSel=e.target.value};
 document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{relTipo=b.dataset.rt;syncRel_keep()});
 function syncRel_keep(){document.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b.dataset.rt===relTipo));$('#rqwrap').hidden=relTipo==='m'}
@@ -533,7 +594,7 @@ const rotasDe=e=>{
   return [{nome:'',un:e.un!=null?e.un:((+e.ent)?Math.round(((+e.gan||0)-(+e.bon||0)-(+e.bex||0))/e.ent*100)/100:''),ent:e.ent,fal:e.fal,par:e.par,km:e.km,ini:e.ini||'',fim:e.fim||'',hr:e.hr,bex:e.bex}];
 };
 const baseDe=e=>rotasDe(e).reduce((a,r)=>a+(+r.ent||0)*(+r.un||0)+(+r.fx||0),0);
-const rotaHoras=r=>{const h=horas(r.ini,r.fim);return h!=null?h:(+r.hr||0)};
+const rotaHoras=CALC.rotaHoras;
 const rotasLinha=e=>nRotas(e)>1?`<div class="mut">${rotasDe(e).map((r,i)=>esc(nomeRota(r,i))+(motoristas().length>1?' ('+esc(motNome(r.mot||motoristas()[0].id,r))+')':'')+': '+(+r.ent||0)).join(' · ')}</div>`:'';
 const CATS=['Combustível','Alimentação','Manutenção','Pedágio / Estacionamento','Lavagem','Multa','Outros'];
 let ddraft=[];
@@ -554,12 +615,7 @@ function drawDesp(){
   if(!ddraft.length){const m=document.createElement('div');m.className='mut';m.textContent='Sem despesas.';box.append(m)}
 }
 $('#dadd').onclick=()=>{const ul=rotasDraft[rotasDraft.length-1];ddraft.push({cat:'Combustível',val:0,mot:formMot});drawDesp()};
-function horas(ini,fim){
-  if(!ini||!fim)return null;
-  const [a,b]=ini.split(':').map(Number),[c,d]=fim.split(':').map(Number);
-  let m=(c*60+d)-(a*60+b); if(m<0)m+=1440; // virou a meia-noite
-  return m/60;
-}
+const horas=CALC.horas;
 const fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h '+(m%60)+'min'};
 const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const REGRAS_PADRAO=[{dia:0,min:70,tipo:'fixo',val:50},{dia:-1,min:120,tipo:'todos',val:1}];
@@ -633,39 +689,10 @@ function porEmpresa(list,todas){
   });
   return Object.values(out).map(o=>{const em=E.find(x=>x.id===o.id)||{};return {...o,ganho:o.base+o.fx+o.bon+o.bex,metaGanho:+em.metaGanho||0,metaSuc:+em.metaSuc||0}});
 }
-const valRegra=(r,ent)=>r.tipo==='fixo'?(+r.val||0):r.tipo==='todos'?ent*(+r.val||0):(ent-(+r.min||0)+1)*(+r.val||0);
-// regras que valem no dia: acumulativas somam; entre as condicionais vale só a de maior faixa atingida
-function regrasAplicadas(k,ent,regs){
-  if(!k)return [];const dw=new Date(k+'T12:00:00').getDay();
-  const ap=(regs||[]).filter(r=>(+r.dia===-1||+r.dia===dw)&&ent>=(+r.min||0)&&(!r.ini||k>=r.ini)&&(!r.fim||k<=r.fim));
-  const out=ap.filter(r=>r.modo!=='cond'),cs=ap.filter(r=>r.modo==='cond');
-  if(cs.length)out.push(cs.reduce((a,c)=>{const ma=+a.min||0,mc=+c.min||0;return (mc>ma||(mc===ma&&valRegra(c,ent)>valRegra(a,ent)))?c:a}));
-  return out;
-}
-const bonusAuto=(k,ent,regs)=>regrasAplicadas(k,ent,regs).reduce((a,r)=>a+valRegra(r,ent),0);
+const valRegra=CALC.valRegra, regrasAplicadas=CALC.regrasAplicadas, bonusAuto=CALC.bonusAuto;
+// o cálculo mora em lib/calc.js (o servidor usa o mesmo arquivo e refaz a conta ao salvar)
 function montarDia(k,rotas,desp,obs,old){
-  const E=empresas(),def=E[0].id,mdef=formMot||motoristas()[0].id;
-  const R=rotas.map(r=>{const id=r.emp||def,mid=r.mot||mdef;
-    const o={nome:String(r.nome||'').trim().slice(0,40),emp:id,en:empNome(id,r).slice(0,40),mot:mid,mn:motNome(mid,r).slice(0,40),un:+r.un||0,fx:+r.fx||0,ent:+r.ent||0,fal:+r.fal||0,par:+r.par||0,km:+r.km||0,bex:+r.bex||0,ini:r.ini||'',fim:r.fim||''};
-    o.hr=Math.round(rotaHoras({ini:o.ini,fim:o.fim,hr:r.hr})*100)/100;return o});
-  const sum=f=>R.reduce((a,r)=>a+(+r[f]||0),0);
-  const ent=sum('ent'), pk=R.reduce((a,r)=>a+r.ent*r.un,0), base=pk+sum('fx');
-  const grp={};R.forEach(r=>{const g=grp[r.mot+'|'+r.emp]||(grp[r.mot+'|'+r.emp]={m:r.mot,e:r.emp,n:0});g.n+=r.ent});
-  const oldL=old&&Array.isArray(old.bonL)?old.bonL:null, leg=old&&!oldL&&old.bonE&&typeof old.bonE==='object'?{...old.bonE}:null;
-  const bonL=Object.values(grp).map(g=>{
-    const em=E.find(x=>x.id===g.e);let v;
-    if(em)v=bonusAuto(k,g.n,em.regras);
-    else{const o=oldL&&oldL.find(b=>b.m===g.m&&b.e===g.e);const lv=leg?(+leg[g.e]||0):0;v=o?(+o.v||0):lv;if(leg)delete leg[g.e]}
-    return {m:g.m,e:g.e,v};
-  });
-  const bonE={};bonL.forEach(b=>{bonE[b.e]=(bonE[b.e]||0)+b.v});
-  const bon=bonL.reduce((a,b)=>a+b.v,0);
-  const dsp=desp.filter(d=>+d.val>0).map(d=>({cat:d.cat,val:+d.val,mot:d.mot||mdef}));
-  const v={rotas:R,ent,fal:sum('fal'),par:sum('par'),km:sum('km'),hr:Math.round(sum('hr')*100)/100,
-    ini:R.map(r=>r.ini).filter(Boolean).sort()[0]||'',fim:R.map(r=>r.fim).filter(Boolean).slice(-1)[0]||'',
-    bex:sum('bex'),obs:obs||'',desp:dsp,dep:dsp.reduce((a,d)=>a+d.val,0),un:ent?Math.round(pk/ent*100)/100:(R[0]?R[0].un:0),bon,bonE,bonL};
-  v.gan=base+v.bon+v.bex;v.base=base;
-  return v;
+  return CALC.montarDia(k,rotas,desp,obs,old,{E:empresas(),mdef:formMot||motoristas()[0].id,empNome,motNome});
 }
 let rotasDraft=[];
 const novaRota=()=>{const p=rotasDraft[rotasDraft.length-1],M=motoristas();
@@ -707,6 +734,7 @@ function drawRotas(){
       if(f==='nome'){n.placeholder=nomeRota({},i);n.maxLength=40}
       if(f==='un'||f==='ent')n.required=true;
       n.value=r[f]==null?'':r[f];
+      if(!isG()&&(f==='un'||f==='fx')){n.readOnly=true;n.title='Definido pelo gestor na empresa';n.style.opacity='.75'}
       n.oninput=()=>{r[f]=n.value;if(f==='nome')t.textContent=nomeRota(r,i);preview()};
       return wrap(lab,n,f==='nome');
     };
@@ -723,13 +751,15 @@ function drawRotas(){
       g.append(wrap('Empresa',sel,true));
     }
     g.append(mk('un','Valor por pacote (R$)','number'),...((+r.fx||E.some(x=>+x.fx))?[mk('fx','Valor fixo da rota (R$)','number')]:[]),mk('ent','Pacotes entregues','number'),
-      mk('fal','Insucessos','number'),mk('par','Paradas / endereços','number'),mk('km','Km rodados','number'),mk('bex','Bônus manual (R$)','number'),
+      mk('fal','Insucessos','number'),mk('par','Paradas / endereços','number'),mk('km','Km rodados','number'),...(isG()?[mk('bex','Bônus manual (R$)','number')]:[]),
       mk('ini','Início','time'),mk('fim','Término','time'));
+    if(!isG()&&!(+r.un)){const w=mk$('div','O gestor ainda não definiu o valor por pacote desta empresa.','mut neg');w.style.gridColumn='1/-1';g.append(w)}
     c.append(head,g);box.append(c);
   });
 }
 $('#radd2').onclick=()=>{rotasDraft.push(novaRota());drawRotas();preview()};
-$('#f_date').addEventListener('input',preview);
+const chkTrava=()=>{const k=$('#f_date').value,t=!!k&&travado(k,formMot);$('#fmsg').textContent=t?'Este mês está fechado. Peça ao gestor para liberar a edição.':'';return t};
+$('#f_date').addEventListener('input',()=>{preview();chkTrava()});
 function openForm(k,mot){
   if(!(meta.empresas||[]).length){aviso(isG()?'Cadastre uma empresa em Configurações › Empresas.':'Nenhuma empresa liberada para você. Fale com o gestor.');return}
   const M=meta.motoristas||[];
@@ -748,7 +778,8 @@ function openForm(k,mot){
   drawRotas();
   $('#del').style.display=k?'':'none';
   $('#frm').dataset.k=k||'';
-  preview();
+  preview();chkTrava();
+  const hd=$('#hist_dia');hd.hidden=!(isG()&&k);hd.open=false;$('#l-hd').textContent='';
   $('#dlg').showModal();
 }
 $('#f_mot').onchange=()=>{
@@ -760,6 +791,7 @@ $('#frm').onsubmit=ev=>{
   ev.preventDefault();
   const k=$('#f_date').value; if(!k)return;
   const old=$('#frm').dataset.k, mot=formMot;
+  if(chkTrava())return;
   if(old!==k&&docs[k]&&docs[k][mot]){$('#fmsg').textContent='Já existe um registro desta data para este motorista. Abra-o na lista de Dias para editar.';return}
   rotasDraft.forEach(r=>{r.mot=mot;r.mn=motNome(mot)});ddraft.forEach(d=>d.mot=mot);
   const prev=docs[old||k]&&docs[old||k][mot];
@@ -930,19 +962,85 @@ $('#udel').onclick=async()=>{
 };
 function bkInfo(){
   const ks=Object.keys(entries).sort(),f=k=>k.slice(8)+'/'+k.slice(5,7)+'/'+k.slice(0,4);
-  $('#bk_info').textContent=ks.length?`${ks.length} dia(s) registrados, de ${f(ks[0])} a ${f(ks[ks.length-1])}.`:'Ainda não há registros para exportar.';
+  $('#bk_info').textContent=ks.length?`${ks.length} dia(s) registrados nos últimos 90 dias (de ${f(ks[0])} a ${f(ks[ks.length-1])}). O arquivo de backup baixado inclui todos os dias.`:'Ainda não há registros para exportar.';
   const s=$('#bk_mot'),M=meta.motoristas||[];s.innerHTML='<option value="">Escolha o motorista…</option>'+M.map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');
 }
+/* ---------- fechamento de mês e liberações (gestor) ---------- */
+function faixaC(esc,data){
+  const d=new Date(data+'T12:00:00'),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(esc==='dia')return [data,data];
+  if(esc==='mes')return [iso(new Date(d.getFullYear(),d.getMonth(),1)),iso(new Date(d.getFullYear(),d.getMonth()+1,0))];
+  const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return [iso(a),iso(new Date(a.getFullYear(),a.getMonth(),a.getDate()+6))];
+}
+function lbHint(){const d=$('#lb_data').value;$('#lb_hint').textContent=d?(()=>{const[a,b]=faixaC($('#lb_esc').value,d);return a===b?'Libera o dia '+dbr(a)+'.':'Libera de '+dbr(a)+' a '+dbr(b)+'.'})():''}
+function drawFech(){
+  const box=$('#l-fech');box.innerHTML='';
+  [...new Set([...months(),...fech.fechados])].sort().reverse().forEach(m=>{
+    const f=fech.fechados.includes(m),r=mk$('div',null,'row sp');r.style.cssText='padding:8px 0;border-top:1px solid var(--bd)';
+    const l=mk$('div');l.append(mk$('b',cap(mname(m))),mk$('div',f?'🔒 Fechado para os motoristas':'Aberto','mut'));
+    const b=mk$('button',f?'Reabrir':'Fechar mês');b.type='button';if(!f)b.className='p';
+    b.onclick=async()=>{try{await api('PUT','/fechamento/'+m,{fechado:!f});await carregar(true);showCfg();cmsg(f?'Mês reaberto.':'Mês fechado.')}catch(e){cmsg(errMsg(e))}};
+    r.append(l,b);box.append(r);
+  });
+  const sel=$('#lb_mot'),v=sel.value;
+  sel.innerHTML='<option value="*">Todos os motoristas</option>'+(meta.motoristas||[]).map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');sel.value=v||'*';
+  if(!$('#lb_data').value)$('#lb_data').value=hoje();
+  lbHint();
+  const L=$('#l-lib');L.innerHTML='';
+  if(!(fech.liberacoes||[]).length)L.append(mk$('div','Nenhuma liberação ativa.','mut'));
+  (fech.liberacoes||[]).forEach(l=>{
+    const r=mk$('div',null,'row sp');r.style.cssText='padding:8px 0;border-top:1px solid var(--bd)';
+    const t=mk$('div');t.append(mk$('b',l.mot==='*'?'Todos os motoristas':motNome(l.mot)),mk$('div',(l.ini===l.fim?'Dia '+dbr(l.ini):'De '+dbr(l.ini)+' a '+dbr(l.fim))+' · vale até '+dhm(l.expira),'mut'));
+    const b=mk$('button','Revogar');b.type='button';b.className='g neg';
+    b.onclick=async()=>{try{await api('DELETE','/liberacoes/'+l.id);await carregar(true);showCfg();cmsg('Liberação revogada.')}catch(e){cmsg(errMsg(e))}};
+    r.append(t,b);L.append(r);
+  });
+}
+['lb_esc','lb_data'].forEach(id=>{$('#'+id).addEventListener('input',lbHint);$('#'+id).addEventListener('change',lbHint)});
+$('#lb_go').onclick=async()=>{
+  const data=$('#lb_data').value;if(!data){cmsg('Escolha a data.');return}
+  try{const r=await api('POST','/liberacoes',{mot:$('#lb_mot').value,escopo:$('#lb_esc').value,data});await carregar(true);showCfg();cmsg('Edição liberada de '+dbr(r.ini)+' a '+dbr(r.fim)+'. Vale por 7 dias.')}
+  catch(e){cmsg(errMsg(e))}
+};
+/* ---------- histórico de edições (gestor) ---------- */
+let hAntes=0;
+function linhaHist(i,comAlvo){
+  const d=mk$('div',null,'it');d.style.cursor='default';const a=mk$('div');
+  a.append(mk$('b',i.resumo||i.acao),mk$('div',`por ${i.por_nome||'—'} · ${dhm(i.em)}`+(comAlvo&&i.acao==='dia'&&i.alvo_id?` · ${motNome(i.alvo_id)} · dia ${dbr(i.data)}`:''),'mut'));
+  d.append(a);return d;
+}
+async function drawHist(mais){
+  const box=$('#l-hist'),sel=$('#h_mot'),v=sel.value;
+  sel.innerHTML='<option value="">Todos os motoristas</option>'+(meta.motoristas||[]).map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');sel.value=v;
+  if(!mais){box.innerHTML='';hAntes=0}
+  try{
+    const r=await api('GET','/auditoria?limite=30'+(sel.value?'&mot='+encodeURIComponent(sel.value):'')+(hAntes?'&antes='+hAntes:''));
+    r.itens.forEach(i=>box.append(linhaHist(i,true)));
+    if(!r.itens.length&&!mais)box.append(mk$('div','Nenhuma alteração registrada ainda.','mut'));
+    if(r.itens.length)hAntes=r.itens[r.itens.length-1].id;
+    $('#h_mais').hidden=!r.mais;
+  }catch(e){cmsg(errMsg(e))}
+}
+$('#h_mot').onchange=()=>drawHist(false);$('#h_mais').onclick=()=>drawHist(true);
+$('#hist_dia').addEventListener('toggle',async()=>{
+  const dt=$('#hist_dia');if(!dt.open)return;
+  const k=$('#frm').dataset.k,box=$('#l-hd');box.textContent='Carregando…';
+  try{const r=await api('GET',`/auditoria?mot=${encodeURIComponent(formMot)}&data=${k}&limite=20`);box.innerHTML='';
+    r.itens.forEach(i=>box.append(linhaHist(i,false)));if(!r.itens.length)box.textContent='Nenhuma alteração registrada para este dia.'}
+  catch(e){box.textContent=errMsg(e)}
+});
 function drawCfg(){
   const {ct}=cfgS;
   if(ct==='emp'){if(cfgS.eid&&empAtual())drawEdit();else{cfgS.eid=null;drawLista()}}
   else if(ct==='mot')drawUsers();
+  else if(ct==='fech')drawFech();
+  else if(ct==='hist')drawHist(false);
   else if(ct==='bkp')bkInfo();
 }
 function showCfg(){
   if(cfgS.eid&&!empAtual())cfgS.eid=null;
   const vis=(pre,ids,cur)=>ids.forEach(i=>{$('#'+pre+i).hidden=i!==cur});
-  vis('cp-',['emp','mot','bkp'],cfgS.ct);vis('ep-',['list','edit'],cfgS.eid?'edit':'list');vis('up-',['list','edit'],cfgS.uid!=null?'edit':'list');
+  vis('cp-',['emp','mot','fech','hist','bkp'],cfgS.ct);vis('ep-',['list','edit'],cfgS.eid?'edit':'list');vis('up-',['list','edit'],cfgS.uid!=null?'edit':'list');
   vis('sp-',['met','bon','val'],cfgS.st);vis('vp-',['pct','fix'],cfgS.vt);vis('bp-',['exp','imp'],cfgS.bt);
   ['ct','st','vt','bt'].forEach(a=>document.querySelectorAll('[data-'+a+']').forEach(b=>b.classList.toggle('on',b.dataset[a]===cfgS[a])));
   cmsg('');drawCfg();
@@ -964,13 +1062,9 @@ async function aplicarCfg(){
 }
 document.querySelectorAll('.csave').forEach(b=>b.onclick=async()=>{if(await aplicarCfg()){openCfg();cmsg('Configurações salvas.')}});
 $('#recalc').onclick=async()=>{
-  if(!(await aplicarCfg()))return;let n=0;
-  for(const k of Object.keys(docs))for(const [mot,e] of Object.entries(docs[k])){
-    if(e.un==null&&!Array.isArray(e.rotas))continue;
-    const v=montarDia(k,rotasDe(e),despDe(e),e.obs||'',e);delete v.base;
-    if(Math.abs(v.gan-(+e.gan||0))>0.004||(e.bonE&&JSON.stringify(v.bonE)!==JSON.stringify(e.bonE))){await putDia(k,mot,v);n++}
-  }
-  cmsg(n?`Bônus recalculado em ${n} dia(s).`:'Nenhum dia precisou de ajuste.');
+  if(!(await aplicarCfg()))return;
+  try{const r=await api('POST','/recalcular');await carregar(true);cmsg(r.alterados?`Bônus recalculado em ${r.alterados} dia(s).`:'Nenhum dia precisou de ajuste.')}
+  catch(e){cmsg(errMsg(e))}
 };
 $('#csv').onclick=async()=>{
   const head='data,ganhos,entregues,insucessos,paradas,km,horas,despesas,obs';
@@ -1162,7 +1256,8 @@ async function copiarDados(R){
   try{await navigator.clipboard.writeText(L.join('\n'));rmsg('Dados copiados. Cole numa planilha (Google Planilhas ou Excel).')}
   catch(e){rmsg('Não foi possível copiar neste navegador.')}
 }
-function exportar(kind){
+async function exportar(kind){
+  await garantirMes(relMonth);
   const R=relData(relTipo==='m'?'m':qzSel,relMonth,{t:relEsc,id:relWho});
   if(!R.dias.length){rmsg('Sem registros neste período.');return}
   if(kind==='tsv'){copiarDados(R);return}
@@ -1192,6 +1287,12 @@ async function importar(txt){
 $('#bk_imp').onclick=()=>{const t=$('#bk_txt').value.trim();if(t)importar(t);else bmsg('Cole o backup na caixa acima, ou escolha o arquivo.')};
 $('#bk_file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importar(String(r.result));r.readAsText(f);e.target.value=''};
 
+const TEMAK='entregas_tema';
+const temaAtual=()=>{try{const t=localStorage.getItem(TEMAK);return t==='claro'||t==='escuro'?t:'auto'}catch(e){return 'auto'}};
+function setTema(v){
+  try{if(v==='auto')localStorage.removeItem(TEMAK);else localStorage.setItem(TEMAK,v)}catch(e){}
+  if(v==='claro'||v==='escuro')document.documentElement.setAttribute('data-tema',v);else document.documentElement.removeAttribute('data-tema');
+}
 function drawConta(){
   const p=[eu.gestor?'Gestor':'',eu.motorista?'Motorista':''].filter(Boolean).join(' + ');
   const n=obMeus().length;
@@ -1201,6 +1302,10 @@ function drawConta(){
   const vp=[eu.veic,eu.placa].filter(Boolean).join(' - ');if(eu.motorista&&vp)c.append(mk$('div','Veículo: '+vp,'mut'));
   box.append(c);
   if(n){const w=mk$('div',null,'card');w.append(mk$('div',n+' alteração(ões) aguardando envio. Elas serão enviadas quando houver conexão.','mut'));const b=mk$('button','Enviar agora');b.type='button';b.style.marginTop='8px';b.onclick=async()=>{await flush();await carregar(true);drawConta()};w.append(b);box.append(w)}
+  const tc=mk$('div',null,'card');tc.append(mk$('b','Tema'));
+  const tg=mk$('div',null,'tabs');tg.style.margin='8px 0 0';
+  [['claro','Claro'],['escuro','Escuro'],['auto','Automático']].forEach(([v,t])=>{const b=mk$('button',t);b.type='button';b.dataset.tema=v;if(v===temaAtual())b.className='on';b.onclick=()=>{setTema(v);tg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};tg.append(b)});
+  tc.append(tg,mk$('div','Automático segue o tema do seu aparelho. A escolha vale neste aparelho.','mut'));box.append(tc);
   const s=mk$('button','Sair');s.type='button';s.onclick=sair;box.append(s);
 }
 

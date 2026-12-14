@@ -11,7 +11,7 @@ const TEAM = 'equipe.cloudflareaccess.com', AUD = 'aud123', em = criarEmissor(TE
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, ...r) => String(u).includes('/cdn-cgi/access/certs') ? new Response(JSON.stringify(em.jwks)) : realFetch(u, ...r);
 const env = { DB: novoD1(new URL('../schema.sql', import.meta.url).pathname), TEAM_DOMAIN: TEAM, POLICY_AUD: AUD, GESTOR_INICIAL: 'chefe@x.com' };
-const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace(/<script src=[^>]*><\/script>/g, '');
+const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace('<script src="lib/calc.js"></script>', () => '<script>' + fs.readFileSync(new URL('../public/lib/calc.js', import.meta.url), 'utf8') + '</script>').replace(/<script src=[^>]*><\/script>/g, '');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const errs = [];
 
@@ -157,6 +157,71 @@ await T('relatório por motorista e Por motorista no Resumo (só gestor)', async
   assert.match(G2.q('#v-res').textContent, /meta 97,5%/); assert.match(G2.q('#v-res').textContent, /da meta de R\$\s?5\.000,00/);
   assert.equal(jv.js('Object.keys(docs).length'), 3 > 2 ? jv.js('Object.keys(docs).length') : 0); // só os dele
   assert.equal(jv.js('Object.values(docs).every(o=>Object.keys(o).length===1)'), true);
+});
+await T('tema claro/escuro/automático nos dois perfis (guardado no aparelho)', async () => {
+  for (const X of [G2, J]) {
+    X.view('conta'); await sleep(20);
+    const b = (v) => X.q(`#v-conta [data-tema="${v}"]`), at = () => X.d.documentElement.getAttribute('data-tema'), ls = () => X.w.localStorage.getItem('entregas_tema');
+    assert.ok(b('claro') && b('escuro') && b('auto')); assert.ok(b('auto').classList.contains('on'));
+    b('escuro').click(); assert.equal(at(), 'escuro'); assert.equal(ls(), 'escuro'); assert.ok(b('escuro').classList.contains('on')); assert.ok(!b('auto').classList.contains('on'));
+    b('claro').click(); assert.equal(at(), 'claro'); assert.equal(ls(), 'claro');
+    b('auto').click(); assert.equal(at(), null); assert.equal(ls(), null); assert.ok(b('auto').classList.contains('on'));
+  }
+  assert.match(html, /prefers-color-scheme:dark\)\{:root:not\(\[data-tema=claro\]\)/); assert.match(html, /:root\[data-tema=escuro\]/);
+  const pre = await abrir('chefe@x.com', { storage: { entregas_tema: 'escuro' } }); // aplicado antes de desenhar
+  assert.equal(pre.d.documentElement.getAttribute('data-tema'), 'escuro');
+});
+await T('motorista não edita preço nem bônus manual; gestor edita', async () => {
+  J.view('res'); J.q('#add').click();
+  assert.equal(J.lab('Valor por pacote').readOnly, true); assert.equal([...J.d.querySelectorAll('#rotas label')].some((l) => l.textContent.startsWith('Bônus manual')), false); J.q('#x').click();
+  G2.view('res'); G2.q('#add').click();
+  assert.equal(G2.lab('Valor por pacote').readOnly, false); assert.ok([...G2.d.querySelectorAll('#rotas label')].some((l) => l.textContent.startsWith('Bônus manual'))); G2.q('#x').click();
+});
+await T('fechamento de mês pela tela: motorista bloqueado até o gestor liberar', async () => {
+  const mes = G2.js('hoje().slice(0,7)'), hj = G2.js('hoje()'), idJ = J.js('eu.id'), nomeMes = G2.js('cap(mname(hoje().slice(0,7)))');
+  G2.view('cfg'); G2.tab('ct', 'fech'); await sleep(30);
+  const linha = () => [...G2.d.querySelectorAll('#l-fech .row')].find((r) => r.textContent.includes(nomeMes));
+  linha().querySelector('button').click(); await sleep(300);
+  assert.match(linha().textContent, /Fechado/); assert.equal(linha().querySelector('button').textContent, 'Reabrir');
+  const M = await abrir('joao@x.com'); M.view('dias'); await sleep(60);
+  assert.match(M.q('#dias-list').textContent, /Mês fechado/); assert.ok(M.q('#dias-list .it').textContent.includes('🔒'));
+  M.q('#dias-list .it').click(); assert.equal(M.q('#dlg').open, false); assert.match(M.q('#toast').textContent, /Mês fechado/);
+  M.q('#add').click(); assert.match(M.q('#fmsg').textContent, /fechado/); M.q('#x').click();
+  // gestor libera o mês para o João
+  G2.type(G2.q('#lb_data'), hj); G2.q('#lb_mot').value = idJ; G2.ev(G2.q('#lb_mot'), 'change'); G2.q('#lb_esc').value = 'mes'; G2.ev(G2.q('#lb_esc'), 'change');
+  assert.match(G2.q('#lb_hint').textContent, /Libera de 01\/\d\d a \d\d\/\d\d/);
+  G2.q('#lb_go').click(); await sleep(300);
+  assert.match(G2.q('#l-lib').textContent, /João/); assert.match(G2.q('#cp-fech .cmsg').textContent, /Edição liberada/);
+  M.js('(carregar(true),1)'); await sleep(300); M.view('dias'); await sleep(60);
+  assert.match(M.q('#dias-list').textContent, /Edição liberada pelo gestor/); assert.ok(!M.q('#dias-list .it').textContent.includes('🔒'));
+  M.q('#dias-list .it').click(); assert.equal(M.q('#dlg').open, true); M.q('#x').click();
+  // revoga e reabre
+  [...G2.d.querySelectorAll('#l-lib button')].find((b) => b.textContent === 'Revogar').click(); await sleep(300);
+  assert.match(G2.q('#l-lib').textContent, /Nenhuma liberação ativa/);
+  linha().querySelector('button').click(); await sleep(300); assert.match(linha().textContent, /Aberto/);
+});
+await T('histórico de edições: lista geral e histórico do dia (só gestor)', async () => {
+  G2.view('cfg'); G2.tab('ct', 'hist'); await sleep(250);
+  const t = G2.q('#l-hist').textContent; assert.match(t, /Fechou o mês/); assert.match(t, /Liberou a edição/); assert.match(t, /Criou o dia|Editou o dia/); assert.match(t, /por /);
+  G2.q('#h_mot').value = G2.js('meta.motoristas.find(m=>m.nome==="João").id'); G2.ev(G2.q('#h_mot'), 'change'); await sleep(250);
+  assert.ok(G2.q('#l-hist').textContent.length > 0); assert.equal(/Fechou o mês/.test(G2.q('#l-hist').textContent), false);
+  G2.view('dias'); await sleep(40);
+  G2.q('#dias-list .it').click(); assert.equal(G2.q('#hist_dia').hidden, false);
+  G2.q('#hist_dia').open = true; G2.ev(G2.q('#hist_dia'), 'toggle'); await sleep(250);
+  assert.match(G2.q('#l-hd').textContent, /por |Nenhuma alteração/); G2.q('#x').click();
+  J.q('#add').click(); assert.equal(J.q('#hist_dia').hidden, true); J.q('#x').click(); // motorista não vê histórico
+});
+await T('abertura com 90 dias: mês antigo é carregado ao ser escolhido', async () => {
+  const idJ = J.js('eu.id');
+  const r = await handle(new Request(`https://a.com/api/dias/${idJ}/2025-01-10`, { method: 'PUT', headers: { 'x-app': '1', 'content-type': 'application/json', 'cf-access-jwt-assertion': em.emitir('chefe@x.com') }, body: JSON.stringify({ rotas: [{ emp: J.js('meta.empresas[0].id'), ent: 33, fal: 1 }] }) }), env);
+  assert.equal(r.status, 200);
+  const M = await abrir('joao@x.com');
+  assert.equal(M.js("Object.keys(docs).includes('2025-01-10')"), false); assert.equal(M.js("mesesSrv.includes('2025-01')"), true);
+  M.view('dias'); M.q('#mes').value = '2025-01'; M.ev(M.q('#mes'), 'change');
+  assert.match(M.q('#dias-list').textContent, /Carregando/); await sleep(300);
+  assert.match(M.q('#dias-list').textContent, /10\/01/); assert.match(M.q('#dias-list').textContent, /33 entregues/); assert.equal(M.js("Object.keys(docs).includes('2025-01-10')"), true);
+  M.view('rel'); await sleep(30); assert.ok([...M.d.querySelectorAll('#rmes option')].some((o) => o.value === '2025-01'));
+  await handle(new Request(`https://a.com/api/dias/${idJ}/2025-01-10`, { method: 'DELETE', headers: { 'x-app': '1', 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), env);
 });
 await T('conta e usuários desativados', async () => {
   G2.view('conta'); assert.match(G2.q('#v-conta').textContent, /chefe@x\.com/); assert.ok(G2.btn(G2.q('#v-conta'), 'Sair'));

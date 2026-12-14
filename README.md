@@ -89,3 +89,15 @@ cd tests && npm install && npm test
 ```
 
 Precisa do Node 22 ou mais novo. A pasta `tests/` não é usada pelo Cloudflare Pages.
+
+
+## Recursos de controle (gestor)
+
+- **Ganhos recalculados no servidor:** o cálculo de horas, bônus e ganho fica em `public/lib/calc.js`, o mesmo arquivo usado pelo app e pela API. O motorista não altera preço por pacote, valor fixo nem bônus manual; esses valores vêm da empresa (o gestor pode ajustar por dia).
+- **Histórico de edições:** *Configurações › Histórico* mostra quem alterou o quê e quando (dias, empresas, usuários, fechamento, liberações, backups). Cada dia também tem o seu histórico no formulário.
+- **Fechamento de mês:** *Configurações › Fechamento*. Com o mês fechado, o motorista não inclui, edita nem exclui dias dele. O gestor libera por dia, semana (segunda a domingo) ou mês, para um motorista ou todos. A liberação vale por 7 dias e pode ser revogada.
+- **Carga de 90 dias:** o app abre com os últimos 90 dias. Meses mais antigos são buscados quando escolhidos em *Dias* ou *Relatórios*. O backup baixado inclui tudo.
+- **Tema:** *Conta › Tema* (Claro, Escuro ou Automático), guardado no aparelho.
+- **CSP:** a política de conteúdo está em `public/_headers`. Se você incluir scripts de outros endereços no app, é preciso liberá-los ali.
+
+As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela API (`CREATE TABLE IF NOT EXISTS`).

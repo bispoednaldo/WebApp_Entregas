@@ -1,5 +1,5 @@
-const V='entregas-p1';
-const FILES=['./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-monochrome-512.png','./apple-touch-icon.png','./favicon-48.png','./lib/jspdf.umd.min.js','./lib/xlsx.full.min.js'];
+const V='entregas-p2';
+const FILES=['./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-monochrome-512.png','./apple-touch-icon.png','./favicon-48.png','./lib/calc.js','./lib/jspdf.umd.min.js','./lib/xlsx.full.min.js'];
 // só guarda respostas que realmente vieram deste site (nunca a tela de login do Access)
 const boa=r=>r&&r.ok&&new URL(r.url).origin===location.origin&&!/cloudflareaccess\.com/.test(r.url);
 const clean=r=>r.redirected?new Response(r.body,{status:r.status,statusText:r.statusText,headers:r.headers}):r;
@@ -19,6 +19,10 @@ self.addEventListener('fetch',e=>{
       if(boa(res)&&!res.redirected){const c=res.clone();caches.open(V).then(x=>x.put('./',c))}
       return res;
     }).catch(()=>caches.match('./').then(r=>r||new Response('Sem conexão e sem cópia guardada. Abra o app uma vez com internet.',{status:503,headers:{'content-type':'text/plain; charset=utf-8'}}))));
+    return;
+  }
+  if(u.pathname.endsWith('/lib/calc.js')){ // cálculo do app: rede primeiro, para nunca ficar diferente do servidor
+    e.respondWith(fetch(req).then(res=>{if(boa(res)){const c=clean(res.clone());caches.open(V).then(x=>x.put(req,c))}return res}).catch(()=>caches.match(req,{ignoreSearch:true})));
     return;
   }
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(req).then(res=>{
