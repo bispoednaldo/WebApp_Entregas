@@ -105,7 +105,9 @@ const n = (x) => (isFinite(+x) ? +x : 0);
 const idc = (x) => String(x == null ? '' : x).replace(/[^\w-]/g, '').slice(0, 40);
 const tm = (x) => (/^\d{1,2}:\d{2}$/.test(x || '') ? x : '');
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
-const CATS = ['Combustível', 'Alimentação', 'Manutenção', 'Pedágio / Estacionamento', 'Lavagem', 'Multa', 'Outros'];
+// Despesas são do motorista: ficam só no aparelho dele e NUNCA são gravadas nem devolvidas pelo servidor.
+// `semDesp` também limpa registros antigos que ainda tenham o campo.
+const semDesp = (d) => (d && (d.desp || d.dep) ? { ...d, desp: [], dep: 0 } : d);
 
 export function cleanRegra(r) {
   r = r || {};
@@ -133,8 +135,6 @@ export function cleanConfig(c) {
 export function cleanDiaBackup(v, u) {
   v = v || {};
   const mot = u.id, mn = String(u.nome || u.email || '').slice(0, 40);
-  const desp = (Array.isArray(v.desp) ? v.desp : []).slice(0, 60)
-    .map((d) => ({ cat: CATS.includes(d && d.cat) ? d.cat : 'Outros', val: n(d && d.val), mot })).filter((d) => d.val > 0);
   const rotas = (Array.isArray(v.rotas) ? v.rotas : []).slice(0, 30).map((r) => ({
     nome: String((r && r.nome) || '').slice(0, 40), emp: idc(r && r.emp), en: String((r && r.en) || '').slice(0, 40),
     mot, mn, un: n(r && r.un), fx: n(r && r.fx), ent: n(r && r.ent), fal: n(r && r.fal), par: n(r && r.par),
@@ -143,7 +143,7 @@ export function cleanDiaBackup(v, u) {
   const o = {
     ent: n(v.ent), fal: n(v.fal), par: n(v.par), km: n(v.km), ini: tm(v.ini), fim: tm(v.fim), hr: n(v.hr), bex: n(v.bex),
     bon: n(v.bon), gan: n(v.gan), obs: String(v.obs || '').slice(0, 500),
-    dep: desp.length ? desp.reduce((a, d) => a + d.val, 0) : 0, un: n(v.un), rotas, desp,
+    dep: 0, un: n(v.un), rotas, desp: [],
     bonL: (Array.isArray(v.bonL) ? v.bonL : []).slice(0, 60).map((b) => ({ m: mot, e: idc(b && b.e), v: n(b && b.v) })),
   };
   o.bonE = {}; o.bonL.forEach((b) => { o.bonE[b.e] = (o.bonE[b.e] || 0) + b.v; });
@@ -172,10 +172,8 @@ export function cleanDia(v, u, ctx) {
     return { nome: String(r.nome || '').slice(0, 40), emp, en: String(r.en || '').slice(0, 40), mot, mn, un, fx, ent: nn(r.ent), fal: nn(r.fal), par: nn(r.par),
       km: nn(r.km), bex, ini: tm(r.ini), fim: tm(r.fim), hr: nn(r.hr) };
   });
-  const desp = (Array.isArray(v.desp) ? v.desp : []).slice(0, 60)
-    .map((d) => ({ cat: CATS.includes(d && d.cat) ? d.cat : 'Outros', val: nn(d && d.val), mot })).filter((d) => d.val > 0);
   const empNome = (id, r) => ((E.find((x) => x.id === id) || {}).nome) || (r && r.en) || 'Empresa';
-  const dia = CALC.montarDia(ctx.data, rotas, desp, String(v.obs || '').slice(0, 500), ctx.antigo || null, { E, mdef: mot, empNome, motNome: () => mn });
+  const dia = CALC.montarDia(ctx.data, rotas, [], String(v.obs || '').slice(0, 500), ctx.antigo || null, { E, mdef: mot, empNome, motNome: () => mn });
   delete dia.base;
   return dia;
 }
@@ -188,7 +186,6 @@ function resumoDia(a, b) {
   if (a.ent !== b.ent) m.push(`pacotes ${a.ent}→${b.ent}`);
   if (a.fal !== b.fal) m.push(`insucessos ${a.fal}→${b.fal}`);
   if (Math.abs((a.gan || 0) - b.gan) > 0.004) m.push(`ganho ${brl(a.gan)}→${brl(b.gan)}`);
-  if (Math.abs((a.dep || 0) - b.dep) > 0.004) m.push(`despesas ${brl(a.dep)}→${brl(b.dep)}`);
   if (a.km !== b.km) m.push(`km ${a.km}→${b.km}`);
   if (a.hr !== b.hr) m.push(`horas ${a.hr}→${b.hr}`);
   return 'Editou o dia: ' + (m.length ? m.join('; ') : 'ajustes nas rotas ou observações');
@@ -325,7 +322,7 @@ export async function handle(request, env) {
       return J({
         eu: uOut(eu), config, usuarios, desde: cut, meses: meses.map((x) => x.m),
         fechamento: { fechados, liberacoes: libs.map((l) => ({ id: l.id, mot: l.mot_id, escopo: l.escopo, ini: l.ini, fim: l.fim, expira: l.expira })) },
-        dias: dias.map((d) => ({ mot: d.usuario_id, data: d.data, dia: JSON.parse(d.json) })),
+        dias: dias.map((d) => ({ mot: d.usuario_id, data: d.data, dia: semDesp(JSON.parse(d.json)) })),
       });
     }
 
@@ -336,7 +333,7 @@ export async function handle(request, env) {
       if ((dUTC(ate) - dUTC(de)) / 864e5 > 400) return erro(400, 'periodo_grande');
       const q = souG ? env.DB.prepare('SELECT usuario_id,data,json FROM dias WHERE data>=? AND data<=? ORDER BY data').bind(de, ate)
         : env.DB.prepare('SELECT usuario_id,data,json FROM dias WHERE usuario_id=? AND data>=? AND data<=? ORDER BY data').bind(eu.id, de, ate);
-      return J({ dias: (await q.all()).results.map((d) => ({ mot: d.usuario_id, data: d.data, dia: JSON.parse(d.json) })) });
+      return J({ dias: (await q.all()).results.map((d) => ({ mot: d.usuario_id, data: d.data, dia: semDesp(JSON.parse(d.json)) })) });
     }
 
     // PUT /api/config  (gestor)
@@ -434,7 +431,7 @@ export async function handle(request, env) {
         if (antigo) {
           await env.DB.batch([
             env.DB.prepare('DELETE FROM dias WHERE usuario_id=? AND data=?').bind(mid, data),
-            audCmd(env, eu, { acao: 'dia', alvo: mid, data, resumo: resumoDia(antigo, null), antes: antigo }),
+            audCmd(env, eu, { acao: 'dia', alvo: mid, data, resumo: resumoDia(antigo, null), antes: semDesp(antigo) }),
           ]);
         }
         return J({ ok: true });
@@ -450,8 +447,8 @@ export async function handle(request, env) {
         if (!permitidas.includes(r.emp) && !jaTinha.includes(r.emp)) return erro(403, 'empresa_nao_liberada', { emp: r.emp });
       }
       const cmds = [env.DB.prepare(SQL_UPSERT).bind(mid, data, JSON.stringify(dia))];
-      if (JSON.stringify(antigo) !== JSON.stringify(dia)) {
-        cmds.push(audCmd(env, eu, { acao: 'dia', alvo: mid, data, resumo: resumoDia(antigo, dia), antes: antigo, depois: dia }));
+      if (JSON.stringify(semDesp(antigo)) !== JSON.stringify(dia)) {
+        cmds.push(audCmd(env, eu, { acao: 'dia', alvo: mid, data, resumo: resumoDia(antigo, dia), antes: semDesp(antigo), depois: dia }));
       }
       await env.DB.batch(cmds);
       return J({ ok: true, dia });
@@ -512,7 +509,7 @@ export async function handle(request, env) {
       if (data) { w.push('data=?'); a.push(data); }
       if (antes) { w.push('id<?'); a.push(antes); }
       const r = (await env.DB.prepare(`SELECT id,em,por_id,por_nome,alvo_id,data,acao,resumo FROM auditoria ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ORDER BY id DESC LIMIT ${lim + 1}`).bind(...a).all()).results;
-      return J({ itens: r.slice(0, lim), mais: r.length > lim });
+      return J({ itens: r.slice(0, lim).map((x) => ({ ...x, resumo: String(x.resumo || '').replace(/;? ?despesas R\$[^;|]*/g, '') })), mais: r.length > lim });
     }
 
     // POST /api/recalcular  (gestor): refaz bônus e ganho de todos os dias com as regras atuais
@@ -527,7 +524,7 @@ export async function handle(request, env) {
         const b = cleanDia(a, { id: r.usuario_id, nome: r.nome, email: r.email }, { data: r.data, E: cfg.empresas, antigo: a, restringe: false });
         if (Math.abs(b.gan - (+a.gan || 0)) > 0.004 || (a.bonE && JSON.stringify(b.bonE) !== JSON.stringify(a.bonE))) {
           cmds.push(env.DB.prepare(SQL_UPSERT).bind(r.usuario_id, r.data, JSON.stringify(b)));
-          cmds.push(audCmd(env, eu, { acao: 'recalcular', alvo: r.usuario_id, data: r.data, resumo: `Recalculou o bônus: ganho ${brl(a.gan)}→${brl(b.gan)}`, antes: a, depois: b }));
+          cmds.push(audCmd(env, eu, { acao: 'recalcular', alvo: r.usuario_id, data: r.data, resumo: `Recalculou o bônus: ganho ${brl(a.gan)}→${brl(b.gan)}`, antes: semDesp(a), depois: b }));
         }
       }
       for (let i = 0; i < cmds.length; i += 40) await env.DB.batch(cmds.slice(i, i + 40));
@@ -542,7 +539,7 @@ export async function handle(request, env) {
         const dias = (await env.DB.prepare('SELECT usuario_id,data,json FROM dias ORDER BY data').all()).results;
         const email = Object.fromEntries(us.map((u) => [u.id, u.email]));
         return J({ v: 3, em: new Date().toISOString(), config: await cfgGeral(env), usuarios: us.map(uOut),
-          dias: dias.map((d) => ({ email: email[d.usuario_id], data: d.data, dia: JSON.parse(d.json) })) });
+          dias: dias.map((d) => ({ email: email[d.usuario_id], data: d.data, dia: semDesp(JSON.parse(d.json)) })) });
       }
       if (m === 'POST') {
         const b = await corpo(request);

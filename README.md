@@ -108,3 +108,13 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - **Atalhos de empresa:** até 5 botões acima do Resumo. O gestor escolhe quais pelo botão de ajustes (ao lado dos atalhos); sem escolha, valem as 5 primeiras empresas. Ao tocar numa empresa, o Resumo mostra só ela (ganho **bruto**, porque despesas são lançadas por dia e não por empresa). "Geral" volta à visão completa. A escolha dos atalhos vale por aparelho. Com uma única empresa cadastrada, os atalhos não aparecem.
 - **Ícones:** o app usa ícones SVG embutidos (sprite no `index.html`), sem emojis. Para trocar um ícone, edite o `<symbol id="i-...">` correspondente.
 - **Mobile:** botões e campos com pelo menos 44 px, campos com fonte de 16 px (evita zoom no iPhone), cabeçalho fixo, formulário em folha inferior no celular e respeito às áreas seguras (notch e barra de gestos).
+
+## Despesas: exclusivas do motorista (só no aparelho)
+
+- As despesas **nunca são enviadas ao servidor nem gravadas no D1**. Ficam no `localStorage` do aparelho do motorista (chave `entregas_desp_<id>`) e entram só no líquido e nos relatórios pessoais dele.
+- O servidor ignora qualquer despesa recebida (`desp: []`, `dep: 0`) e remove despesas de registros antigos em todas as leituras (boot, `/api/dias`, backup, histórico de edições).
+- O **gestor vê apenas o ganho bruto** (pacotes, valor fixo e bônus): Resumo, Dias, PDF, XLSX, CSV e cópia de dados não têm despesas nem líquido.
+- Quem é **gestor e motorista** ao mesmo tempo alterna em Conta → "Modo de uso". No modo Motorista vê só os próprios dias e registra despesas.
+- Conta → "Despesas deste aparelho": baixar/restaurar backup das despesas (JSON). Trocar de aparelho ou limpar os dados do navegador apaga as despesas locais, por isso o backup.
+- Backup antigo (v2) com despesas: elas só são importadas quando o motorista escolhido é o próprio usuário logado, e ficam apenas no aparelho.
+- O D1 de produção foi conferido: não havia despesas gravadas, então não foi necessária migração.

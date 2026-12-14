@@ -57,7 +57,7 @@ await T('motorista não acessa rotas de gestor', async () => {
 const dia = (emp, ent) => ({ rotas: [{ nome: 'R1', emp, en: 'x', mot: 'FORJADO', un: 4.5, ent, fal: 2, ini: '08:00', fim: '12:30' }], desp: [{ cat: 'Combustível', val: 40, mot: 'FORJADO' }, { cat: 'Hack', val: 5 }], gan: ent * 4.5, bonL: [{ m: 'FORJADO', e: emp, v: 0 }], ent });
 await T('motorista grava o próprio dia; mot é forçado', async () => {
   const r = await call('joao@x.com', 'PUT', `/api/dias/${idJoao}/2026-12-01`, dia('ea', 80)); assert.equal(r.s, 200);
-  assert.equal(r.j.dia.rotas[0].mot, idJoao); assert.equal(r.j.dia.desp[0].mot, idJoao); assert.equal(r.j.dia.desp[1].cat, 'Outros'); assert.equal(r.j.dia.bonL[0].m, idJoao); assert.equal(r.j.dia.dep, 45);
+  assert.equal(r.j.dia.rotas[0].mot, idJoao); assert.deepEqual(r.j.dia.desp, [], 'servidor ignora despesas'); assert.equal(r.j.dia.bonL[0].m, idJoao); assert.equal(r.j.dia.dep, 0);
 });
 await T('motorista não grava para outro nem em empresa não liberada', async () => {
   assert.equal((await call('joao@x.com', 'PUT', `/api/dias/${idMaria}/2026-12-01`, dia('eb', 10))).j.erro, 'so_proprios_dados');
@@ -212,5 +212,31 @@ await T('DEV_EMAIL só vale em localhost', async () => {
 await T('config de exemplo não passa por produção', async () => {
   const r = await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': 'a.b.c' } }), { ...env, TEAM_DOMAIN: 'SUA-EQUIPE.cloudflareaccess.com', POLICY_AUD: 'COLE-AQUI' });
   assert.equal(r.status, 500);
+});
+await T('despesas nunca ficam no D1 nem chegam ao gestor (dia, boot, /dias, backup, histórico)', async () => {
+  await env.DB.prepare("INSERT INTO usuarios (id,email,nome,gestor,motorista,emps,ativo) VALUES ('ug2','g2@x.com','G2',1,0,'[]',1)").run();
+  const cru = async () => (await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE json LIKE '%\"desp\":[{%' OR json LIKE '%\"dep\":4%'").first()).c;
+  const a = await call('joao@x.com', 'PUT', `/api/dias/${idJoao}/2026-12-09`, { ...dia('ea', 100), dep: 99 });
+  assert.equal(a.s, 200); assert.deepEqual(a.j.dia.desp, []); assert.equal(a.j.dia.dep, 0);
+  assert.equal(await cru(), 0, 'nada de despesas gravado');
+  const aud = (await env.DB.prepare('SELECT antes,depois,resumo FROM auditoria').all()).results.map((r) => (r.antes || '') + (r.depois || '') + r.resumo).join('|');
+  assert.equal(/"desp":\[\{|despesas/.test(aud), false, 'histórico sem despesas');
+  // linha antiga com despesas (de antes desta regra): ninguém recebe o campo
+  await env.DB.prepare("UPDATE dias SET json=json_set(json,'$.desp',json('[{\"cat\":\"Multa\",\"val\":300}]'),'$.dep',300) WHERE usuario_id=? AND data=?").bind(idJoao, '2026-12-09').run();
+  assert.ok((await env.DB.prepare("SELECT json FROM dias WHERE usuario_id=? AND data='2026-12-09'").bind(idJoao).first()).json.includes('Multa'));
+  const vistos = [
+    (await call('g2@x.com', 'GET', '/api/boot')).j.dias, (await call('joao@x.com', 'GET', '/api/boot')).j.dias,
+    (await call('g2@x.com', 'GET', '/api/dias?de=2026-12-01&ate=2026-12-31')).j.dias,
+    (await call('g2@x.com', 'GET', '/api/backup')).j.dias,
+  ];
+  for (const [qi, L] of vistos.entries()) { assert.ok(L.length > 0, 'lista vazia #' + qi); assert.equal(JSON.stringify(L).includes('Multa'), false); L.forEach((d) => { assert.deepEqual(d.dia.desp, []); assert.equal(d.dia.dep, 0); }); }
+  // restaurar backup/importar antigo com despesas também não grava
+  const bk = (await call('g2@x.com', 'GET', '/api/backup')).j; bk.dias[0].dia.desp = [{ cat: 'Multa', val: 50 }]; bk.dias[0].dia.dep = 50;
+  assert.equal((await call('g2@x.com', 'POST', '/api/backup', bk)).s, 200);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE json LIKE '%Multa%' AND data<>'2026-12-09'").first()).c, 0);
+  // texto antigo do histórico é limpo na leitura
+  await env.DB.prepare("INSERT INTO auditoria (por_id,por_nome,acao,resumo) VALUES ('x','x','dia','Editou o dia: pacotes 1→2; despesas R$ 0,00→R$ 40,00; km 1→2')").run();
+  const h = (await call('g2@x.com', 'GET', '/api/auditoria?limite=200')).j.itens.map((i) => i.resumo).join('|');
+  assert.equal(h.includes('despesas'), false); assert.match(h, /pacotes 1→2.*km 1→2/);
 });
 console.log(`\n${ok} testes de servidor OK`);

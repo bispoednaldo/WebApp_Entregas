@@ -265,7 +265,7 @@ await T('resumo: comparativo com o mês anterior e avisos do gestor', async () =
     docs=bak; rebuild(); render(); return JSON.stringify({comp,av,av2,metaSuc:emp.metaSuc});
   })()`);
   const o = JSON.parse(r);
-  assert.match(o.comp, /Em relação ao mesmo período de .* líquido .*#i-up.*50%.* pacotes .*#i-up.*50%/);
+  assert.match(o.comp, /Em relação ao mesmo período de .* ganho .*#i-up.*50%.* pacotes .*#i-up.*50%/);
   assert.ok(o.metaSuc > 0 && /taxa 60%/.test(o.av.replace(/,0%/, '%')) || /taxa 60,0%/.test(o.av), o.av);
   assert.match(o.av2, /sem registro há 5 dias/);
 });
@@ -297,7 +297,7 @@ await T('resumo do gestor: ranking em 3 visões, atalhos de empresas e filtro po
   G2.q('#v-res [data-emp=b]').click();
   assert.match(G2.q('#v-res').textContent, /Ganho bruto · Beta/); assert.deepEqual(nomes(), ['Ana']); assert.equal(/Por empresa/.test(G2.q('#v-res').textContent), false);
   assert.equal(G2.q('#v-res [data-emp=b]').getAttribute('aria-pressed'), 'true'); assert.match(G2.q('#v-res .kpi').textContent, /50/);
-  G2.q('#v-res [data-emp=""]').click(); assert.match(G2.q('#v-res').textContent, /Ganhos líquidos no mês/); assert.equal(nomes().length, 2);
+  G2.q('#v-res [data-emp=""]').click(); assert.match(G2.q('#v-res').textContent, /Ganho no mês/); assert.equal(nomes().length, 2);
   // escolha das empresas do acesso rápido: máximo 5
   G2.js(`(()=>{meta.empresas=[...'abcdefg'].map(c=>({id:c,nome:'Emp '+c,un:4,metaGanho:0,metaSuc:0,regras:[]}));localStorage.removeItem(ATK+eu.id);resEmp='a';render();return 1})()`);
   assert.deepEqual([...G2.d.querySelectorAll('#v-res .chips [data-emp]')].map((b) => b.dataset.emp), ['', 'a', 'b', 'c', 'd', 'e']);
@@ -320,6 +320,67 @@ await T('resumo do gestor: ranking em 3 visões, atalhos de empresas e filtro po
 await T('motorista não vê ranking nem atalhos de empresa', async () => {
   J.view('res'); await sleep(30);
   assert.equal(J.q('#v-res .rk'), null); assert.equal(J.q('#v-res .chips'), null); assert.equal(J.q('#at-edit'), null);
+});
+const submit = (X) => X.q('#frm').dispatchEvent(new X.w.Event('submit', { cancelable: true }));
+await T('despesas ficam só no aparelho do motorista: não vão ao servidor, ao D1 nem ao gestor', async () => {
+  const K = await abrir('joao@x.com'), idJ = K.js('eu.id'), bodies = [], f0 = K.w.fetch;
+  K.w.fetch = async (u, o = {}) => { if (o.body) bodies.push(o.body); return f0(u, o); };
+  K.view('dias'); K.q('#add').click(); assert.equal(K.q('#dwrap').hidden, false); assert.match(K.q('#dwrap').textContent, /só neste aparelho/);
+  K.type(K.lab('Pacotes entregues'), '50'); K.type(K.lab('Início'), '08:00'); K.type(K.lab('Término'), '12:00'); K.type(K.q('#f_date'), '2026-12-10');
+  K.q('#dadd').click(); const lin = K.q('#desps .row'), sel = lin.querySelector('select'); sel.value = 'Multa'; K.ev(sel, 'change'); K.type(lin.querySelector('input'), '35');
+  submit(K); await sleep(250);
+  assert.deepEqual(JSON.parse(K.w.localStorage.getItem('entregas_desp_' + idJ))['2026-12-10'], [{ cat: 'Multa', val: 35 }]);
+  assert.ok(bodies.length > 0); bodies.forEach((b) => { const o = JSON.parse(b); assert.deepEqual(o.desp, []); assert.equal(o.dep, 0); assert.equal(b.includes('Multa'), false); });
+  assert.equal(K.w.localStorage.getItem('entregas_pendentes') || '', '');
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE json LIKE '%Multa%'").first()).c, 0);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM auditoria WHERE antes LIKE '%Multa%' OR depois LIKE '%Multa%'").first()).c, 0);
+  // para o motorista conta como despesa (líquido); o dia guardado no servidor segue bruto
+  assert.equal(K.js("entries['2026-12-10'].dep"), 35); assert.equal(K.js("entries['2026-12-10'].gan"), 225);
+  K.view('res'); assert.match(K.q('#v-res').textContent, /Líquido por hora/);
+  // reabrir o app no mesmo aparelho: as despesas continuam
+  const K2 = await abrir('joao@x.com', { storage: { ['entregas_desp_' + idJ]: K.w.localStorage.getItem('entregas_desp_' + idJ) } });
+  assert.equal(K2.js("entries['2026-12-10'].dep"), 35);
+  K2.view('dias'); K2.q('#dias-list .it').click(); assert.equal(K2.js('ddraft.length'), K2.js("(docs[Object.keys(docs).sort().reverse()[0]]||{})[eu.id].desp.length")); K2.q('#x').click();
+  // outro aparelho (sem a cópia local): o servidor não tem despesas
+  const K3 = await abrir('joao@x.com'); assert.equal(K3.js("entries['2026-12-10'].dep"), 0);
+  // o gestor não vê despesa nenhuma, nem líquido
+  await G2.js('carregar(true)'); await sleep(250); G2.view('res');
+  assert.equal(G2.js("Object.values(docs).flatMap(m=>Object.values(m)).every(d=>!d.dep&&!(d.desp||[]).length)"), true);
+  assert.equal(/espesa|[Ll]íquido/.test(G2.q('#v-res').textContent), false, 'Resumo do gestor sem despesas/líquido');
+  G2.js(`(()=>{openForm('2026-12-10','${idJ}');return 1})()`); assert.equal(G2.q('#dlg').open, true); assert.equal(G2.q('#dwrap').hidden, true); G2.q('#x').click();
+  G2.view('dias'); assert.equal(/espesa|[Ll]íquido|bruto/.test(G2.q('#dias-list').textContent), false);
+  const R = G2.js("(()=>{const R=relData('m','2026-12',{t:'g'});return JSON.stringify({sd:R.semDesp,b:R.bruto,dep:R.dias.reduce((t,d)=>t+d.dep,0),cats:R.cats.length,kp:kp(R).map(x=>x[0])})})()");
+  const o = JSON.parse(R); assert.equal(o.sd, true); assert.equal(o.dep, 0); assert.equal(o.cats, 0); assert.equal(o.kp.some((x) => /espesa/.test(x)), false);
+});
+await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motorista', async () => {
+  const empId = G2.js('meta.empresas[0].id');
+  const rr = await handle(new Request('https://a.com/api/usuarios', { method: 'POST', headers: { 'x-app': '1', 'content-type': 'application/json', 'cf-access-jwt-assertion': em.emitir('chefe@x.com') }, body: JSON.stringify({ email: 'dual@x.com', nome: 'Dual', gestor: true, motorista: true, emps: [empId] }) }), env);
+  assert.equal(rr.status, 200);
+  const D = await abrir('dual@x.com');
+  assert.match(D.q('#st').textContent, /gestor/); assert.equal(D.q('#menu [data-v=cfg]').hidden, false);
+  D.view('conta'); assert.equal(D.d.querySelectorAll('#v-conta [data-modo]').length, 2); assert.equal(/Despesas deste aparelho/.test(D.q('#v-conta').textContent), false);
+  D.q('#v-conta [data-modo=motorista]').click();
+  assert.equal(D.js('isG()'), false); assert.match(D.q('#st').textContent, /motorista/); assert.equal(D.q('#menu [data-v=cfg]').hidden, true);
+  assert.match(D.q('#v-conta').textContent, /Despesas deste aparelho/); assert.equal(D.js('Object.keys(docs).length'), 0);
+  D.view('dias'); D.q('#add').click(); assert.equal(D.q('#dwrap').hidden, false); assert.equal(D.q('#f_motw').hidden, true);
+  D.type(D.lab('Pacotes entregues'), '40'); D.type(D.lab('Início'), '08:00'); D.type(D.lab('Término'), '12:00'); D.type(D.q('#f_date'), '2026-12-11');
+  D.q('#dadd').click(); D.type(D.q('#desps input'), '20'); submit(D); await sleep(250);
+  const idD = D.js('eu.id'); assert.deepEqual(JSON.parse(D.w.localStorage.getItem('entregas_desp_' + idD))['2026-12-11'].map((x) => x.val), [20]);
+  assert.equal(D.js("entries['2026-12-11'].dep"), 20);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE usuario_id=? AND json LIKE '%\"val\":20%'").bind(idD).first()).c, 0);
+  // volta ao modo Gestor: vê todos os motoristas, sem nenhuma despesa
+  D.view('conta'); D.q('#v-conta [data-modo=gestor]').click();
+  assert.equal(D.js('isG()'), true); assert.match(D.q('#st').textContent, /gestor/); assert.equal(D.q('#menu [data-v=cfg]').hidden, false);
+  assert.equal(D.js("Object.values(docs).flatMap(m=>Object.values(m)).every(d=>!d.dep)"), true); assert.ok(D.js('Object.keys(docs).length') > 0);
+  D.view('res'); assert.equal(/espesa|[Ll]íquido/.test(D.q('#v-res').textContent), false);
+  // importação de backup antigo (com despesas) para si mesmo: despesas ficam neste aparelho, nunca no D1
+  D.view('cfg'); D.tab('ct', 'bkp'); D.tab('bt', 'imp'); D.q('#bk_mot').value = idD; assert.equal(D.q('#bk_mot').value, idD);
+  D.type(D.q('#bk_txt'), JSON.stringify({ v: 2, e: { '2026-10-02': { ent: 40, fal: 1, gan: 180, un: 4.5, ini: '08:00', fim: '12:00', desp: [{ cat: 'Combustível', val: 30 }] } } })); D.q('#bk_imp').click(); await sleep(300);
+  assert.match(D.d.querySelector('#bp-imp .cmsg').textContent, /despesas ficaram só neste aparelho/);
+  assert.equal(JSON.parse(D.w.localStorage.getItem('entregas_desp_' + idD))['2026-10-02'][0].val, 30);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE json LIKE '%Combust%'").first()).c, 0);
+  // limpeza de dados vindos de arquivo
+  assert.deepEqual(JSON.parse(D.js("JSON.stringify(limparDesp({'2026-01-02':[{cat:'X',val:5},{cat:'Multa',val:-3},{val:'a'}],'ruim':[{cat:'Multa',val:1}],'2026-01-03':'x'}))")), { out: { '2026-01-02': [{ cat: 'Outros', val: 5 }] }, n: 1 });
 });
 assert.deepEqual(errs, [], 'erros no navegador simulado: ' + errs.join(' | '));
 console.log(`\n${ok} testes de front-end OK`);

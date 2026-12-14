@@ -1,4 +1,4 @@
-const V='entregas-p3';
+const V='entregas-p4';
 const FILES=['./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-monochrome-512.png','./apple-touch-icon.png','./favicon-48.png','./lib/calc.js','./lib/jspdf.umd.min.js','./lib/xlsx.full.min.js'];
 // só guarda respostas que realmente vieram deste site (nunca a tela de login do Access)
 const boa=r=>r&&r.ok&&new URL(r.url).origin===location.origin&&!/cloudflareaccess\.com/.test(r.url);
