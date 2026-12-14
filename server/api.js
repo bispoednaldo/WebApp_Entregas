@@ -89,7 +89,7 @@ export function cleanConfig(c) {
     un: n(e && e.un), fx: n(e && e.fx), metaGanho: n(e && e.metaGanho), metaSuc: n(e && e.metaSuc),
     regras: (Array.isArray(e && e.regras) ? e.regras : []).slice(0, 40).map(cleanRegra),
   }));
-  return { empresas: emps, ganho: n(c.ganho), suc: n(c.suc) || 98 };
+  return { empresas: emps };
 }
 
 // `u` = usuário dono do dia. mot/mn são sempre forçados para o dono.
@@ -196,8 +196,8 @@ export async function handle(request, env) {
       } else {
         const me = all.find((x) => x.id === eu.id);
         usuarios = [{ ...me, email: undefined }];
-        // motorista: só as empresas dele e sem metas
-        config = { empresas: cfg.empresas.filter((e) => me.emps.includes(e.id)).map((e) => ({ ...e, metaGanho: 0, metaSuc: 0 })), ganho: 0, suc: 0 };
+        // motorista: só as empresas dele; vê a meta de taxa de sucesso, mas não a meta de ganhos
+        config = { empresas: cfg.empresas.filter((e) => me.emps.includes(e.id)).map((e) => ({ ...e, metaGanho: 0 })) };
         dias = (await env.DB.prepare('SELECT usuario_id,data,json FROM dias WHERE usuario_id=? ORDER BY data').bind(eu.id).all()).results;
       }
       return J({
@@ -323,7 +323,7 @@ export async function handle(request, env) {
           const E = b.e && typeof b.e === 'object' ? b.e : {};
           let cfgAtual = await cfgGeral(env), emp = 0;
           if (b.m && Array.isArray(b.m.empresas) && b.m.empresas.length && !cfgAtual.empresas.length) {
-            cfgAtual = cleanConfig({ empresas: b.m.empresas, ganho: b.m.ganho, suc: b.m.suc });
+            cfgAtual = cleanConfig({ empresas: b.m.empresas });
             await env.DB.prepare("INSERT INTO config (chave,valor) VALUES ('geral',?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor").bind(JSON.stringify(cfgAtual)).run();
             emp = cfgAtual.empresas.length;
           }

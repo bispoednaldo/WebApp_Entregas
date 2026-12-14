@@ -58,7 +58,7 @@ h2{font-size:16px;margin:4px 0 12px;text-transform:capitalize}
 .sub{margin:0 0 12px;padding-left:10px;border-left:3px solid var(--bd)}
 .cmsg{min-height:1.2em}
 #gate{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
-#gate[hidden],#toast[hidden]{display:none}
+#gate[hidden],#toast[hidden],[hidden]{display:none!important}
 #toast{position:fixed;left:12px;right:12px;bottom:80px;background:#14181f;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:60;text-align:center}
 </style>
 <script src="lib/jspdf.umd.min.js"></script>
@@ -119,13 +119,6 @@ h2{font-size:16px;margin:4px 0 12px;text-transform:capitalize}
         <div class="mut" style="margin-bottom:10px">Cadastre as empresas para as quais você faz rotas. Toque em <b>Editar</b> para definir metas, bonificação e valores de cada uma. Para uma empresa aparecer nas rotas, libere-a a um motorista na aba Usuários.</div>
         <div id="l-emp"></div>
         <button type="button" id="eadd" style="width:100%;margin-bottom:12px">+ Adicionar empresa</button>
-        <div class="card" style="margin-bottom:12px"><b>Metas gerais do mês</b>
-          <div class="f2" style="margin:8px 0">
-            <div><label>Ganhos líquidos (R$)</label><input type="number" id="m_gan" inputmode="decimal"></div>
-            <div><label>Taxa de sucesso (%)</label><input type="number" id="m_suc" value="98" inputmode="decimal"></div>
-          </div>
-          <div class="mut">Valem para todos os motoristas e empresas somados e aparecem no Resumo do gestor. A meta de cada empresa fica em Editar › Metas.</div>
-        </div>
         <button type="button" class="p csave">Salvar</button>
         <p class="mut cmsg"></p>
       </div>
@@ -293,7 +286,7 @@ async function enviar(method,path,body){
 /* ---------- dados ---------- */
 function aplicarBoot(b){
   eu=b.eu;USERS=b.usuarios||[];
-  meta={ganho:b.config.ganho||0,suc:b.config.suc||0,empresas:b.config.empresas||[],
+  meta={empresas:b.config.empresas||[],
     motoristas:USERS.filter(u=>u.motorista).map(u=>({id:u.id,nome:u.nome,veic:u.veic,placa:u.placa,emps:u.emps||[]}))};
   docs={};(b.dias||[]).forEach(d=>{(docs[d.data]||(docs[d.data]={}))[d.mot]=d.dia});
   rebuild();
@@ -397,15 +390,22 @@ document.querySelectorAll('#menu [data-v]').forEach(b=>b.onclick=()=>setView(b.d
 
 function renderRes(){
   const cur=hoje().slice(0,7), rows=inMonth(cur), list=rows.map(r=>r[1]), s=calc(list);
-  const meta$=+meta.ganho||0, p=meta$?Math.min(100,Math.max(0,s.liq/meta$*100)):0;
+  const E0=empresas(), pe0=porEmpresa(list,true);
+  const meta$=E0.reduce((t,x)=>t+(+x.metaGanho||0),0), p=meta$?Math.min(100,Math.max(0,s.liq/meta$*100)):0;
   let h=`<h2>Resumo · ${mname(cur)}</h2>`;
   h+=`<div class="card"><div class="mut">Ganhos líquidos no mês</div><div style="font-size:30px;font-weight:800">${brl(s.liq)}</div>
     <div class="mut">Bruto ${brl(s.ger)} · despesas ${brl(s.dep)} · ${s.dias} dia(s) · ${s.rotas} rota(s)</div>
     ${meta$?`<div class="prog"><i style="width:${p}%"></i></div><div class="mut">${num(p,0)}% da meta de ${brl(meta$)}</div>`:(isG()?`<div class="mut">Defina uma meta em Configurações › Empresas</div>`:'')}</div>`;
-  const sucOk=!isNaN(s.suc)&&s.suc*100>=(+meta.suc||0);
+  // meta de sucesso = a das empresas (média ponderada pelos pacotes do mês; sem pacotes, média simples)
+  let metaSuc=0;{
+    const c=pe0.filter(o=>+o.metaSuc>0), w=c.reduce((t,o)=>t+o.ent+o.fal,0);
+    metaSuc=!c.length?0:w?c.reduce((t,o)=>t+o.metaSuc*(o.ent+o.fal),0)/w:c.reduce((t,o)=>t+o.metaSuc,0)/c.length;
+  }
+  const sucOk=!isNaN(s.suc)&&metaSuc>0&&s.suc*100>=metaSuc;
+  const metaSucTxt=metaSuc>0?String(Math.round(metaSuc*10)/10).replace('.',','):'—';
   h+=`<div class="grid">
     ${kpi('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${num(s.fal,0)} insucessos`)}
-    ${kpi('Taxa de sucesso',pct(s.suc),`meta ${meta.suc||'—'}%`,isNaN(s.suc)?'':sucOk?'pos':'neg')}
+    ${kpi('Taxa de sucesso',pct(s.suc),`meta ${metaSucTxt}%`,isNaN(s.suc)||!(metaSuc>0)?'':sucOk?'pos':'neg')}
     ${kpi('Ganho por pacote',isNaN(s.ppp)?'—':brl(s.ppp),`líquido ${isNaN(s.lpp)?'—':brl(s.lpp)}`)}
     ${kpi('Líquido por hora',isNaN(s.rh)?'—':brl(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}
     ${kpi('Líquido por km',isNaN(s.rkm)?'—':brl(s.rkm),`${num(s.km,0)} km no mês`)}
@@ -912,14 +912,13 @@ $('#eadd').onclick=()=>{const id=newId('e');edraft.push({id,nome:'',un:0,fx:0,me
 $('#eback').onclick=()=>{cfgS.eid=null;showCfg()};
 $('#edel').onclick=()=>{const em=empAtual();if(!em)return;edraft=edraft.filter(e=>e!==em);cfgS.eid=null;showCfg()};
 function openCfg(){
-  $('#m_gan').value=meta.ganho||'';$('#m_suc').value=meta.suc||98;
   edraft=(meta.empresas||[]).map(cloneEmp);cfgS.uid=null;udraft=null;
   showCfg();
 }
 async function aplicarCfg(){
   const empresas=edraft.map((e,i)=>({id:e.id,nome:empTitulo(e,i),un:+e.un||0,fx:+e.fx||0,metaGanho:+e.metaGanho||0,metaSuc:+e.metaSuc||0,regras:(e.regras||[]).filter(r=>+r.val).map((r,n)=>({nome:String(r.nome||'').trim().slice(0,40)||('Bonificação '+(n+1)),dia:+r.dia,min:+r.min||0,tipo:r.tipo,val:+r.val,modo:r.modo==='cond'?'cond':'acum',...(r.temVal?{ini:r.ini||'',fim:r.fim||''}:{})}))}));
   for(const e of empresas)for(const r of e.regras){if('ini' in r&&(!r.ini||!r.fim||r.fim<r.ini)){cfgS.ct='emp';cfgS.eid=e.id;cfgS.st='bon';showCfg();cmsg('Informe início e fim da validade (o fim não pode ser antes do início) na bonificação de '+e.nome+'.');return false}}
-  try{await api('PUT','/config',{empresas,ganho:+$('#m_gan').value||0,suc:+$('#m_suc').value||0});await carregar(true);return true}
+  try{await api('PUT','/config',{empresas});await carregar(true);return true}
   catch(e){cmsg(errMsg(e));return false}
 }
 document.querySelectorAll('.csave').forEach(b=>b.onclick=async()=>{if(await aplicarCfg()){openCfg();cmsg('Configurações salvas.')}});
