@@ -12,10 +12,10 @@
 <style>
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#5b6270;--bd:#e3e5ea;--bdi:#dde0e6;--ac:#d93a1d;--acb:#d93a1d;--act:#d93a1d;--ok:#0f7b3f;--trk:#e6e8ed;--seg:#eef0f3;--acl:#f2b8a9;--okbg:#eef7f1;--okt:#0b5b2e;--oks:#2f5d41;--chip:#fdeeea;--chipt:#a32a0d;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;--warnbg:#ffeb9c;--warnbd:#9c5700;--hero:#14161a;--bluebg:#eaf1fe;--bluet:#1d4ed8;--ring:#ff6b47;--barra:#0f7b3f;--dgbg:#eef7f1;--dgt:#0b5b2e;--dabg:#ffeb9c;--dat:#9c5700;color-scheme:light}
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#5b6270;--bd:#e3e5ea;--bdi:#dde0e6;--ac:#d93a1d;--acb:#d93a1d;--act:#d93a1d;--ok:#0f7b3f;--trk:#e6e8ed;--seg:#eef0f3;--acl:#f2b8a9;--okbg:#eef7f1;--okt:#0b5b2e;--oks:#2f5d41;--chip:#fdeeea;--chipt:#a32a0d;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;--warnbg:#ffeb9c;--warnbd:#9c5700;--hero:#14161a;--bluebg:#eaf1fe;--bluet:#1d4ed8;--ring:#ff6b47;--barra:#0f7b3f;--dgbg:#eef7f1;--dgt:#0b5b2e;--dabg:#ffeb9c;--dat:#9c5700;--fabsh:#d63a1c66;color-scheme:light}
 /* tema: claro, escuro ou automático (segue o sistema) — escolhido em Conta */
-@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--barra:#3b82f6;--dgbg:#12233f;--dgt:#9cc2ff;--dabg:#12233f;--dat:#9cc2ff;color-scheme:dark}}
-:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--barra:#3b82f6;--dgbg:#12233f;--dgt:#9cc2ff;--dabg:#12233f;--dat:#9cc2ff;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--barra:#3b82f6;--dgbg:#10261a;--dgt:#7fe0a6;--dabg:#3a2e0b;--dat:#f5c451;--fabsh:#2563eb66;color-scheme:dark}}
+:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--barra:#3b82f6;--dgbg:#10261a;--dgt:#7fe0a6;--dabg:#3a2e0b;--dat:#f5c451;--fabsh:#2563eb66;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 html{-webkit-text-size-adjust:100%}
@@ -156,7 +156,7 @@ dialog .dtt{font-size:20px;font-weight:800}
 #nav .tb{border:0;background:none;flex:1;max-width:84px;min-height:56px;padding:0;flex-direction:column;gap:2px;font-size:11px;font-weight:600;color:var(--mut);border-radius:12px}
 #nav .tb .ic{width:22px;height:22px}
 #nav .tb.on{color:var(--act);font-weight:700}
-#add{width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;margin-top:-22px;flex:none;box-shadow:0 6px 16px #d63a1c66}
+#add{width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;margin-top:-22px;flex:none;box-shadow:0 6px 16px var(--fabsh)}
 #add .ic{width:26px;height:26px;stroke-width:2.6}
 .msel{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:2px 4px;margin-bottom:14px;height:48px}
 .msel button{border:0;background:none;width:44px;padding:0}
@@ -1273,6 +1273,8 @@ function drawRotas(){
 $('#radd2').onclick=()=>{rotasDraft.push(novaRota());drawRotas();preview()};
 const chkTrava=()=>{const k=$('#f_date').value,t=!!k&&travado(k,formMot);$('#fmsg').textContent=t?(fech.fechados.includes(k.slice(0,7))?'Este mês está fechado. Peça ao gestor para liberar a edição.':'Lançamento retroativo: peça ao gestor para liberar este dia.'):'';return t};
 $('#f_date').addEventListener('input',()=>{dataChip();preview();chkTrava()});
+// o campo de data fica por cima do botão (invisível): abre o calendário ao tocar/clicar em qualquer ponto
+$('#f_date').addEventListener('click',()=>{try{$('#f_date').showPicker()}catch(e){}});
 function openForm(k,mot){
   if(!(meta.empresas||[]).length){aviso(isG()?'Cadastre uma empresa em Configurações › Empresas.':'Nenhuma empresa liberada para você. Fale com o gestor.');return}
   const M=meta.motoristas||[];
