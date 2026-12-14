@@ -293,7 +293,7 @@ function renderPf(kind){
     const pm=porMotorista(list,false).filter(o=>o.rotas>0).sort((a,b)=>b.ganho-a.ganho);
     // o bloco só aparece depois de tocar no nome de um motorista do ranking, e mostra um motorista por vez
     const dm=S.dm&&S.dm.emp===S.id&&S.dm.mes===mes?S.dm.mot:'', sel=pm.filter(o=>o.id===dm);
-    if(sel.length)h+=`<div class="card" id="pf-dm"><div class="row sp"><b>Desempenho por motorista</b><button type="button" class="lk" data-dmx="1" aria-label="Fechar desempenho do motorista">Fechar</button></div>${sel.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=em.metaSuc&&!isNaN(tx)?tx*100>=+em.metaSuc:null;
+    if(sel.length)h+=`<div class="card" id="pf-dm"><div class="row sp"><b>Desempenho por motorista</b><button type="button" class="fx" data-dmx="1" aria-label="Fechar desempenho do motorista" title="Fechar">${ic('x')}</button></div>${sel.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=em.metaSuc&&!isNaN(tx)?tx*100>=+em.metaSuc:null;
       return `<div class="sub"><div class="sbh"><b>${esc(o.nome)}</b><b>${brl(o.ganho)}</b></div>
         <div class="sg">${[['Entregues',num(o.ent,0),''],['Insucessos',num(o.fal,0),''],['Taxa de sucesso',pct(tx),ok===null?'':ok?'pos':'neg'],['Rotas',String(o.rotas),''],['Horas',fmtH(o.hr),''],['Bônus',brl(o.bon+o.bex),'']].map(([l,v,c])=>`<div><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')}</div></div>`}).join('')}</div>`;
   }

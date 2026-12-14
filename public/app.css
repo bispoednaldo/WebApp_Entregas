@@ -96,7 +96,11 @@ dialog .dtt{font-size:20px;font-weight:800}
 .rk2 .rr .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk2 .tr{height:8px;border-radius:4px;background:var(--trk);margin-top:6px;overflow:hidden}
 .rk2 .tr i{display:block;height:100%}
-.lk{background:none;border:0;padding:0;min-height:32px;font:inherit;font-weight:600;color:var(--tx);cursor:pointer;display:inline;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-align:left}
+.lk{background:none;border:0;padding:0;min-height:32px;font:inherit;font-weight:600;color:var(--tx);cursor:pointer;display:inline;text-decoration:none;text-align:left}
+.lk:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:6px}
+.fx{background:none;border:0;padding:0;width:32px;height:32px;min-height:32px;border-radius:50%;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.fx:hover,.fx:focus-visible{background:var(--seg);color:var(--tx)}
+.fx .ic{width:18px;height:18px}
 .ebar{height:8px;border-radius:4px;background:var(--trk);margin:6px 0 4px;overflow:hidden}.ebar i{display:block;height:100%;background:var(--barra)}
 .sub{background:var(--seg);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:10px}
 .sub .sbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
