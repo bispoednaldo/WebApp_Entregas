@@ -291,8 +291,10 @@ function renderPf(kind){
   }else{
     h+=rankingHtml(list,S.id);
     const pm=porMotorista(list,false).filter(o=>o.rotas>0).sort((a,b)=>b.ganho-a.ganho);
-    if(pm.length)h+=`<div class="card" id="pf-dm"><b>Desempenho por motorista</b>${pm.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=em.metaSuc&&!isNaN(tx)?tx*100>=+em.metaSuc:null;
-      return `<div class="sub"><div class="sbh"><button type="button" class="lk" data-rkm="${esc(o.id)}" aria-label="Abrir desempenho de ${esc(o.nome)}"><b>${esc(o.nome)}</b></button><b>${brl(o.ganho)}</b></div>
+    // o bloco só aparece depois de tocar no nome de um motorista do ranking, e mostra um motorista por vez
+    const dm=S.dm&&S.dm.emp===S.id&&S.dm.mes===mes?S.dm.mot:'', sel=pm.filter(o=>o.id===dm);
+    if(sel.length)h+=`<div class="card" id="pf-dm"><div class="row sp"><b>Desempenho por motorista</b><button type="button" class="lk" data-dmx="1" aria-label="Fechar desempenho do motorista">Fechar</button></div>${sel.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=em.metaSuc&&!isNaN(tx)?tx*100>=+em.metaSuc:null;
+      return `<div class="sub"><div class="sbh"><b>${esc(o.nome)}</b><b>${brl(o.ganho)}</b></div>
         <div class="sg">${[['Entregues',num(o.ent,0),''],['Insucessos',num(o.fal,0),''],['Taxa de sucesso',pct(tx),ok===null?'':ok?'pos':'neg'],['Rotas',String(o.rotas),''],['Horas',fmtH(o.hr),''],['Bônus',brl(o.bon+o.bex),'']].map(([l,v,c])=>`<div><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')}</div></div>`}).join('')}</div>`;
   }
   if(rows.length){
@@ -307,7 +309,10 @@ function renderPf(kind){
   const box=$('#v-'+kind);
   box.addEventListener('click',ev=>{
     const S=PF[kind],km=ev.target.closest('[data-rkm]'),m=ev.target.closest('[data-pfm]'),ve=ev.target.closest('[data-ev]'),r=ev.target.closest('[data-rk]'),re=ev.target.closest('[data-rke]');
-    if(km)abrirMot(km.dataset.rkm,S.mes);
+    if(km&&kind==='emp'){const id=km.dataset.rkm,igual=S.dm&&S.dm.emp===S.id&&S.dm.mes===S.mes&&S.dm.mot===id;S.dm=igual?null:{emp:S.id,mes:S.mes,mot:id};renderPf('emp');
+      const bl=$('#pf-dm');if(bl){if(bl.scrollIntoView)bl.scrollIntoView({block:'nearest',behavior:(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'auto':'smooth'});anunciar('Desempenho de '+((km.textContent||'').replace(/^\d+\.\s*/,'').trim()))}}
+    else if(ev.target.closest('[data-dmx]')){S.dm=null;renderPf('emp')}
+    else if(km)abrirMot(km.dataset.rkm,S.mes);
     else if(m){if(m.disabled)return;const n=dMes(S.mes,+m.dataset.pfm);S.mes=n;const pc=garantirMes(n);renderPf(kind);reFoco('data-pfm',m.dataset.pfm);pc.then(ch=>{if(ch&&view===kind&&S.mes===n)renderPf(kind)})}
     else if(ve){evoV=ve.dataset.ev==='sem'?'sem':'dia';try{localStorage.setItem(EVOK,evoV)}catch(e){}renderPf(kind);reFoco('data-ev',evoV)}
     else if(re){rankVE=re.dataset.rke;try{localStorage.setItem(RANKE,rankVE)}catch(e){}renderPf(kind);reFoco('data-rke',rankVE)}

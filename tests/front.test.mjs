@@ -461,8 +461,18 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
   // top 5 com cores diferentes (sem vermelho); sub-blocos por motorista; destaques coloridos; clique no nome abre o Motorista
   { const barras = [...G4.d.querySelectorAll('#v-emp .rk2 .tr i')]; assert.ok(barras.length >= 1 && barras.length <= 5);
     const cores = barras.map((b) => b.style.background); assert.equal(new Set(cores).size, cores.length, 'cores diferentes'); assert.ok(!cores.some((c) => /d92d20|f97066|ee4d2d|d93a1d|rgb\(2[0-9]{2}, ?(4|5|6)\d, ?\d{1,2}\)/i.test(c)), 'sem vermelho: ' + cores);
-    assert.ok(G4.d.querySelectorAll('#v-emp #pf-dm .sub').length >= 1); assert.ok(G4.q('#v-emp #pf-dm .sub .sg .l')); assert.ok(G4.q('#v-emp .dst.g') && G4.q('#v-emp .dst.b') && G4.q('#v-emp .dst.a'));
-    const nm = G4.q('#v-emp [data-rkm]'); assert.ok(nm); const idm = nm.dataset.rkm; nm.click(); await sleep(40);
+    // "Desempenho por motorista": oculto até tocar no nome no ranking; mostra um motorista por vez
+    assert.equal(G4.q('#v-emp #pf-dm'), null, 'oculto por padrão'); assert.ok(G4.q('#v-emp .dst.g') && G4.q('#v-emp .dst.b') && G4.q('#v-emp .dst.a'));
+    const nomes = [...G4.d.querySelectorAll('#v-emp [data-rkm]')]; assert.ok(nomes.length >= 1);
+    const n1 = nomes[0]; n1.click(); await sleep(30);
+    assert.equal(G4.d.querySelectorAll('#v-emp #pf-dm').length, 1); assert.equal(G4.d.querySelectorAll('#v-emp #pf-dm .sub').length, 1, 'um motorista por vez'); assert.ok(G4.q('#v-emp #pf-dm .sub .sg .l'));
+    assert.equal(G4.q('#v-emp').hidden, false, 'continua em Empresas');
+    const nomeSel = G4.q('#v-emp #pf-dm .sbh b').textContent; assert.ok(n1.textContent.includes(nomeSel));
+    const outros = [...G4.d.querySelectorAll('#v-emp [data-rkm]')]; if (outros.length > 1) { outros[1].click(); await sleep(30); assert.equal(G4.d.querySelectorAll('#v-emp #pf-dm .sub').length, 1); assert.notEqual(G4.q('#v-emp #pf-dm .sbh b').textContent, nomeSel); G4.d.querySelectorAll('#v-emp [data-rkm]')[1].click(); }
+    else n1.click();
+    await sleep(30); assert.equal(G4.q('#v-emp #pf-dm'), null, 'tocar de novo no mesmo nome oculta');
+    G4.d.querySelector('#v-emp [data-rkm]').click(); await sleep(30); G4.q('#v-emp [data-dmx]').click(); await sleep(30); assert.equal(G4.q('#v-emp #pf-dm'), null, 'Fechar oculta');
+    const idm = nomes[0].dataset.rkm; G4.js("abrirMot('" + idm + "')"); await sleep(40);
     assert.equal(G4.q('#v-mot').hidden, false); assert.equal(G4.q('#v-mot #pf-sel').value, idm); assert.ok(G4.q('#v-mot .dst.g')); assert.ok(G4.q('#v-mot .ebar'), 'barra por empresa'); assert.match(G4.q('#v-mot').textContent, /% do ganho bruto/); }
   G4.view('res'); await sleep(20); assert.equal(G4.q('#v-mot').hidden, true);
   // motorista não tem as seções do gestor
