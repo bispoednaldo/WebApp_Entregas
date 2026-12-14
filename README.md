@@ -75,7 +75,8 @@ npx wrangler dev
 
 ## Arquivos
 ```
-public/            app (index.html, sw.js, manifest, ícones, bibliotecas de PDF/Excel)
+public/            app: index.html (só a estrutura), app.css, js/ (base, dados, telas, form, config, relatorios), lib/, sw.js, manifest, ícones
+                   (PDF/Excel só são baixados na primeira exportação)
 functions/api/     entrada da API (Pages Functions)
 server/api.js      regras da API: validação do token, perfis, usuários, dias, backup
 schema.sql         tabelas do D1
@@ -148,3 +149,15 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - **Banco:** a coluna `km` saiu da tabela `dias` (o km continua em `dia_rotas`). Bancos já migrados perdem a coluna sozinhos na primeira requisição (`ALTER TABLE dias DROP COLUMN km`).
 - **Por empresa (motorista):** barra e % de contribuição de cada empresa para a receita líquida (proporcional ao ganho, pois despesas são do motorista).
 - **Gestor:** rankings de motoristas e empresas mostram só o top 5, com cores distintas (sem vermelho); tocar no nome do motorista abre a seção Motorista; em Empresas, "Desempenho por motorista" tem um sub-bloco por motorista; "Destaques do mês" usa verde, azul e âmbar nos temas claro e escuro.
+
+## Melhorias de robustez (v. atual)
+
+- **Código separado**: HTML, CSS e scripts em arquivos próprios; a CSP agora é `script-src 'self'` (sem `unsafe-inline` em scripts).
+- **Pedido de liberação**: em dia bloqueado o motorista toca em "Pedir liberação"; o gestor vê em Configurações › Fechamento e no painel de atenção, e libera ou recusa.
+- **Alertas e projeção** no painel do gestor (abaixo da meta, sem registro, pedidos pendentes, liberações a vencer, projeção do mês).
+- **"Hoje"** vem do relógio do servidor (Brasília), igual para front e API.
+- **Manutenção automática**: liberações vencidas há 30 dias, pedidos resolvidos há 90 e auditoria com mais de 2 anos são apagados; índices extras no D1.
+- **Observabilidade**: erros internos devolvem um código (`e` + 10 hex) também gravado no log do Worker; `GET /api/saude` (só gestor) mostra latência do banco, esquema e contagens.
+- **Acessibilidade**: anúncio de troca de tela (aria-live), tabela alternativa para o gráfico de evolução, `prefers-reduced-motion`, esqueleto de carregamento e erro com "Tentar de novo".
+- **Offline**: lançamentos feitos sem internet ficam em fila no aparelho e sobem sozinhos ao reconectar. Lembrete mensal para fazer backup das despesas (que ficam só no aparelho).
+- Testes novos: fluxo completo de liberação, estados de carregamento/erro, contraste WCAG dos temas (`tests/contraste.test.mjs`).

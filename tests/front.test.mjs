@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
+import { montarHtml } from './montar.mjs';
 import { handle } from '../server/api.js';
 import { novoD1 } from './d1shim.mjs';
 import { criarEmissor } from './jwt.mjs';
@@ -14,7 +15,7 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, ...r) => String(u).includes('/cdn-cgi/access/certs') ? new Response(JSON.stringify(em.jwks)) : realFetch(u, ...r);
 const dump = async () => JSON.stringify(await Promise.all(['dias', 'dia_rotas', 'dia_bonus', 'auditoria'].map(async (t) => (await env.DB.prepare(`SELECT * FROM ${t}`).all()).results)));
 const env = { DB: novoD1(new URL('../schema.sql', import.meta.url).pathname), TEAM_DOMAIN: TEAM, POLICY_AUD: AUD, GESTOR_INICIAL: 'chefe@x.com' };
-const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace('<script src="lib/calc.js"></script>', () => '<script>' + fs.readFileSync(new URL('../public/lib/calc.js', import.meta.url), 'utf8') + '</script>').replace(/<script src=[^>]*><\/script>/g, '');
+const html = montarHtml(), CSS = fs.readFileSync(new URL('../public/app.css', import.meta.url), 'utf8');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const errs = [];
 
@@ -179,7 +180,7 @@ await T('tema claro/escuro/automático nos dois perfis (guardado no aparelho)', 
     b('claro').click(); assert.equal(at(), 'claro'); assert.equal(ls(), 'claro');
     b('auto').click(); assert.equal(at(), null); assert.equal(ls(), null); assert.ok(b('auto').classList.contains('on'));
   }
-  assert.match(html, /prefers-color-scheme:dark\)\{:root:not\(\[data-tema=claro\]\)/); assert.match(html, /:root\[data-tema=escuro\]/);
+  { const css = fs.readFileSync(new URL('../public/app.css', import.meta.url), 'utf8'); assert.match(css, /prefers-color-scheme:dark\)\{:root:not\(\[data-tema=claro\]\)/); assert.match(css, /:root\[data-tema=escuro\]/); }
   const pre = await abrir('chefe@x.com', { storage: { entregas_tema: 'escuro' } }); // aplicado antes de desenhar
   assert.equal(pre.d.documentElement.getAttribute('data-tema'), 'escuro');
 });
@@ -197,7 +198,7 @@ await T('fechamento de mês pela tela: motorista bloqueado até o gestor liberar
   assert.match(linha().textContent, /Fechado/); assert.equal(linha().querySelector('button').textContent, 'Reabrir');
   const M = await abrir('joao@x.com'); M.view('dias'); await sleep(60);
   assert.match(M.q('#dias-list').textContent, /Mês fechado/); assert.ok(M.q('#dias-list .it use[href="#i-lock"]'));
-  M.q('#dias-list .it').click(); assert.equal(M.q('#dlg').open, false); assert.match(M.q('#toast').textContent, /Mês fechado/);
+  M.q('#dias-list .it').click(); assert.equal(M.q('#dlg').open, false); assert.equal(M.q('#dlg-pl').open, true); assert.match(M.q('#pl-txt').textContent, /fechado/); M.q('#pl-cancel').click();
   M.q('#add').click(); assert.match(M.q('#fmsg').textContent, /fechado/); M.q('#x').click();
   // gestor libera o mês para o João
   G2.type(G2.q('#lb_data'), hj); G2.q('#lb_mot').value = idJ; G2.ev(G2.q('#lb_mot'), 'change'); G2.q('#lb_esc').value = 'mes'; G2.ev(G2.q('#lb_esc'), 'change');
@@ -425,7 +426,7 @@ await T('novo layout: abas, seletor de mês, Meta local, donut, Paradas', async 
   const G3 = await abrir('chefe@x.com'); G3.view('res'); await sleep(20);
   assert.equal(G3.q('#nav [data-v=meta]').hidden, true); assert.equal(G3.q('#nav [data-v=mais]').hidden, false);
   assert.ok(G3.q('#v-res .hero')); assert.equal(G3.d.querySelectorAll('#v-res .rk').length >= 1, true);
-  assert.match(html, /--warnbg:#ffeb9c/); assert.match(html, /--warnbd:#9c5700/); assert.match(html, /--warnbg:#3a2e0b/); assert.match(html, /--warnbd:#f5c451/);
+  assert.match(CSS, /--warnbg:#ffeb9c/); assert.match(CSS, /--warnbd:#9c5700/); assert.match(CSS, /--warnbg:#3a2e0b/); assert.match(CSS, /--warnbd:#f5c451/);
 });
 await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', async () => {
   const G4 = await abrir('chefe@x.com');
@@ -445,7 +446,7 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
   assert.equal(/Observações|\bkm\b/i.test(t), false);
   const ids = [...G4.q('#v-mot #pf-sel').options].map((o) => o.value);
   for (const id of ids) { const sel = G4.q('#v-mot #pf-sel'); await sleep(1); sel.value = id; sel.dispatchEvent(new G4.w.Event('change', { bubbles: true })); assert.equal(G4.q('#v-mot #pf-sel').value, id); }
-  G4.q('#v-mot [data-ev=sem]').click(); assert.match(G4.q('#v-mot svg.evo').getAttribute('aria-label'), /Ganho por semana/);
+  G4.q('#v-mot [data-ev=sem]').click(); assert.match(G4.q('#v-mot svg.evo').getAttribute('aria-label'), /por semana/); assert.match(G4.q('#v-mot table.sr caption').textContent, /Ganho por semana/);
   // valores do motorista escolhido batem com o total dele nos registros
   const joao = G4.js('meta.motoristas.find(m=>m.nome==="João").id'); { const sel = G4.q('#v-mot #pf-sel'); sel.value = joao; sel.dispatchEvent(new G4.w.Event('change', { bubbles: true })); }
   const esperado = G4.js(`(()=>{const L=inMonth(hoje().slice(0,7)).map(([k,e])=>visao(e,{mot:${JSON.stringify(joao)}})).filter(Boolean);return calc(L).ger})()`);
@@ -491,6 +492,41 @@ await T('empresa de valor fixo: Registrar dia não pede valor por pacote nem avi
   M.q('#x').click();
   M.js('(()=>{const e=meta.empresas[0];e.un=4.5;e.fx=0;return 1})()');
   M.q('#add').click(); assert.match(M.q('#rotas').textContent, /Valor por pacote \(R\$\)/);
+});
+await T('fluxo completo: motorista pede liberação de dia retroativo, gestor libera, motorista lança', async () => {
+  const M = await abrir('joao@x.com'); await sleep(60);
+  M.q('#add').click(); M.type(M.lab('Entregues'), '12'); M.type(M.q('#f_date'), '2026-11-02');
+  assert.equal(M.q('#f_pedir').hidden, false); M.q('#f_pedir').click(); assert.equal(M.q('#dlg-pl').open, true);
+  M.type(M.q('#pl-motivo'), 'Esqueci de lançar'); M.q('#pl-ok').click(); await sleep(150);
+  assert.equal(M.q('#dlg-pl').open, false); assert.equal(M.q('#f_pedir').hidden, true); assert.match(M.q('#fmsg').textContent, /Pedido enviado/);
+  M.q('#frm').dispatchEvent(new M.w.Event('submit', { cancelable: true })); await sleep(100);
+  assert.equal(M.js('Object.keys(entries).includes("2026-11-02")'), false, 'segue bloqueado até o gestor liberar');
+  const G = await abrir('chefe@x.com'); await sleep(60);
+  assert.match(G.q('#v-res').textContent, /pedido\(s\) de liberação aguardando/);
+  G.q('#v-res [data-ped]').click(); await sleep(30);
+  assert.match(G.q('#l-ped').textContent, /02\/11/); assert.match(G.q('#l-ped').textContent, /Esqueci de lançar/);
+  [...G.q('#l-ped').querySelectorAll('button')].find((b) => b.textContent === 'Liberar').click(); await sleep(200);
+  assert.match(G.q('#l-ped').textContent, /Nenhum pedido/);
+  await M.js('carregar(true)'); await sleep(200);
+  assert.equal(M.js('travado("2026-11-02",eu.id)'), false, 'liberado');
+  M.q('#frm').dispatchEvent(new M.w.Event('submit', { cancelable: true })); await sleep(250);
+  assert.equal(M.js('Object.keys(entries).includes("2026-11-02")'), true, 'lançou o dia retroativo');
+});
+await T('mês antigo: esqueleto enquanto carrega; erro com "Tentar de novo" e recuperação', async () => {
+  const G = await abrir('chefe@x.com'); await sleep(60);
+  G.view('mot'); await sleep(20);
+  G.w.__modo = 'offline'; G.js("(()=>{PF.mot.mes='2025-06';return 1})()");
+  const pc = G.js("garantirMes('2025-06')"); G.js('renderPf("mot")');
+  assert.ok(G.q('#v-mot .sk'), 'esqueleto enquanto carrega'); assert.equal(G.q('#v-mot .sk').getAttribute('aria-busy'), 'true');
+  await sleep(60);
+  assert.ok(G.q('#v-mot [data-retry]'), 'erro com botão'); assert.match(G.q('#v-mot').textContent, /Não foi possível carregar/); assert.equal(G.q('#v-mot .hero'), null);
+  G.w.__modo = 'ok'; G.q('#v-mot [data-retry]').click(); await sleep(150);
+  assert.equal(G.q('#v-mot [data-retry]'), null); assert.ok(G.q('#v-mot .hero'), 'voltou a mostrar o mês');
+});
+await T('"hoje" segue o fuso de Brasília e o relógio do servidor', async () => {
+  const G = await abrir('chefe@x.com'); await sleep(40);
+  assert.equal(G.js('hoje()'), '2026-12-01');
+  assert.equal(G.js('(()=>{const a=SKEW;SKEW=14*3600e3;const h=hoje();SKEW=a;return h})()'), '2026-12-02', 'relógio do aparelho atrasado é corrigido pelo servidor');
 });
 await T('Usuários: empresas liberadas em lista suspensa; metas empilhadas', async () => {
   const G6 = await abrir('chefe@x.com'); G6.view('cfg'); await sleep(20); G6.tab('ct', 'mot'); await sleep(20);

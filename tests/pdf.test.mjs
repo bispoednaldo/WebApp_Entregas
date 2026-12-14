@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
+import { montarHtml } from './montar.mjs';
 import { handle } from '../server/api.js';
 import { novoD1 } from './d1shim.mjs';
 import { criarEmissor } from './jwt.mjs';
@@ -14,7 +15,7 @@ const call = async (email, m, p, b) => (await handle(new Request('https://a.com'
 await call('g@x.com', 'PUT', '/api/config', { empresas: [{ id: 'ea', nome: 'Alfa', un: 4.5 }, { id: 'eb', nome: 'Beta', un: 5 }] });
 const j = (await call('g@x.com', 'POST', '/api/usuarios', { email: 'j@x.com', nome: 'João', motorista: true, emps: ['ea', 'eb'] })).id;
 for (let d = 1; d <= 20; d++) await call('j@x.com', 'PUT', `/api/dias/${j}/2026-12-${String(d).padStart(2, '0')}`, { rotas: [{ emp: d % 2 ? 'ea' : 'eb', un: 4.5, ent: 60 + d, fal: 2, ini: '08:00', fim: '13:00' }], gan: (60 + d) * 4.5, desp: [{ cat: 'Combustível', val: 30 }] });
-const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace('<script src="lib/calc.js"></script>', () => '<script>' + fs.readFileSync(new URL('../public/lib/calc.js', import.meta.url), 'utf8') + '</script>').replace(/<script src=[^>]*><\/script>/g, '');
+const html = montarHtml();
 for (const email of ['g@x.com', 'j@x.com']) {
   const saidas = [];
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://app.exemplo.com/', pretendToBeVisual: true, beforeParse(w) {

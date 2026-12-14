@@ -1,5 +1,5 @@
-const V='entregas-p6';
-const FILES=['./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-monochrome-512.png','./apple-touch-icon.png','./favicon-48.png','./fonts/inter-latin-wght-normal.woff2','./fonts/inter-latin-ext-wght-normal.woff2','./lib/calc.js','./lib/jspdf.umd.min.js','./lib/xlsx.full.min.js'];
+const V='entregas-p14';
+const FILES=['./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-monochrome-512.png','./apple-touch-icon.png','./favicon-48.png','./fonts/inter-latin-wght-normal.woff2','./fonts/inter-latin-ext-wght-normal.woff2','./app.css','./js/tema.js','./js/base.js','./js/dados.js','./js/telas.js','./js/form.js','./js/config.js','./js/relatorios.js','./js/sw-registro.js','./lib/calc.js','./lib/jspdf.umd.min.js','./lib/xlsx.full.min.js'];
 // só guarda respostas que realmente vieram deste site (nunca a tela de login do Access)
 const boa=r=>r&&r.ok&&new URL(r.url).origin===location.origin&&!/cloudflareaccess\.com/.test(r.url);
 const clean=r=>r.redirected?new Response(r.body,{status:r.status,statusText:r.statusText,headers:r.headers}):r;
@@ -21,7 +21,7 @@ self.addEventListener('fetch',e=>{
     }).catch(()=>caches.match('./').then(r=>r||new Response('Sem conexão e sem cópia guardada. Abra o app uma vez com internet.',{status:503,headers:{'content-type':'text/plain; charset=utf-8'}}))));
     return;
   }
-  if(u.pathname.endsWith('/lib/calc.js')){ // cálculo do app: rede primeiro, para nunca ficar diferente do servidor
+  if(u.pathname.endsWith('/lib/calc.js')||u.pathname.endsWith('/app.css')||/\/js\/[^/]+\.js$/.test(u.pathname)){ // código do app e cálculo: rede primeiro (nunca fica diferente do servidor); sem rede, usa a cópia guardada
     e.respondWith(fetch(req).then(res=>{if(boa(res)){const c=clean(res.clone());caches.open(V).then(x=>x.put(req,c))}return res}).catch(()=>caches.match(req,{ignoreSearch:true})));
     return;
   }

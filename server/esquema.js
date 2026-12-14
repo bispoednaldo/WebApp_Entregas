@@ -43,6 +43,13 @@ export const TABELAS = [
   `CREATE TABLE IF NOT EXISTS fechamentos (mes TEXT PRIMARY KEY, por_id TEXT, em TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS liberacoes (id TEXT PRIMARY KEY, mot_id TEXT NOT NULL, escopo TEXT NOT NULL, ini TEXT NOT NULL, fim TEXT NOT NULL,
      por_id TEXT, criada TEXT NOT NULL DEFAULT (datetime('now')), expira TEXT NOT NULL)`,
+  'CREATE INDEX IF NOT EXISTS ix_lib_mot ON liberacoes(mot_id, ini, fim)',
+  'CREATE INDEX IF NOT EXISTS ix_lib_exp ON liberacoes(expira)',
+  // pedido do motorista para lançar/editar um dia retroativo ou de mês fechado; o gestor libera ou recusa
+  `CREATE TABLE IF NOT EXISTS pedidos_liberacao (id TEXT PRIMARY KEY, mot_id TEXT NOT NULL, data TEXT NOT NULL, motivo TEXT NOT NULL DEFAULT '',
+     status TEXT NOT NULL DEFAULT 'aberto', criado TEXT NOT NULL DEFAULT (datetime('now')), resolvido TEXT)`,
+  "CREATE UNIQUE INDEX IF NOT EXISTS ix_ped_aberto ON pedidos_liberacao(mot_id, data) WHERE status='aberto'",
+  'CREATE INDEX IF NOT EXISTS ix_ped_status ON pedidos_liberacao(status, criado)',
 ];
 
 const N = (c, p, d = 0) => `COALESCE(json_extract(${c},'${p}'),${d})`;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { handle } from '../server/api.js';
+import { handle, _manutencao } from '../server/api.js';
 import { novoD1 } from './d1shim.mjs';
 import { criarEmissor } from './jwt.mjs';
 
@@ -153,6 +153,41 @@ await T('lançamento retroativo: motorista só com liberação do gestor; hoje e
   assert.equal((await pw('2026-11-25')).s, 200, 'liberado');
   assert.equal((await pw('2026-11-24')).j.erro, 'retroativo', 'só o dia liberado');
   assert.equal((await call('joao@x.com', 'PUT', `/api/dias/${idJoao}/2026-11-25`, dia('ea', 5))).j.erro, 'retroativo', 'outro motorista não herda');
+});
+await T('pedido de liberação: motorista pede, gestor libera ou recusa; /boot traz o "hoje" oficial', async () => {
+  const b = (await call('chefe@x.com', 'GET', '/api/boot')).j; assert.equal(b.hoje, '2026-12-01'); assert.ok(b.agora > 0); assert.deepEqual(b.pedidos, []);
+  assert.equal((await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-12-02' })).j.erro, 'nao_precisa_de_liberacao', 'futuro não precisa');
+  assert.equal((await call('chefe@x.com', 'POST', '/api/pedidos', { data: '2026-11-10' })).j.erro, 'so_motorista');
+  let r = await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-10', motivo: 'Esqueci de lançar' }); assert.equal(r.s, 200); const pid = r.j.id;
+  assert.equal((await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-10' })).j.repetido, true, 'não duplica pedido aberto');
+  assert.equal((await call('carlos@x.com', 'GET', '/api/boot')).j.pedidos.length, 1);
+  assert.equal((await call('chefe@x.com', 'GET', '/api/boot')).j.pedidos[0].motivo, 'Esqueci de lançar');
+  assert.equal((await call('carlos@x.com', 'POST', `/api/pedidos/${pid}`, { acao: 'liberar' })).j.erro, 'so_gestor');
+  assert.equal((await call('chefe@x.com', 'POST', `/api/pedidos/${pid}`, { acao: 'x' })).j.erro, 'acao_invalida');
+  assert.equal((await call('chefe@x.com', 'POST', `/api/pedidos/${pid}`, { acao: 'liberar' })).s, 200);
+  assert.equal((await call('carlos@x.com', 'PUT', `/api/dias/${idCar}/2026-11-10`, { rotas: [{ emp: 'ea', ent: 4, fal: 0 }] })).s, 200, 'liberado');
+  assert.equal((await call('chefe@x.com', 'GET', '/api/boot')).j.pedidos.length, 0);
+  r = await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-11' }); const p2 = r.j.id;
+  assert.equal((await call('chefe@x.com', 'POST', `/api/pedidos/${p2}`, { acao: 'recusar' })).s, 200);
+  assert.equal((await call('carlos@x.com', 'GET', '/api/boot')).j.pedidos.find((x) => x.id === p2).status, 'recusado');
+  assert.equal((await call('carlos@x.com', 'PUT', `/api/dias/${idCar}/2026-11-11`, { rotas: [{ emp: 'ea', ent: 4, fal: 0 }] })).j.erro, 'retroativo');
+  // liberação feita pela tela de liberações também fecha o pedido aberto
+  await call('carlos@x.com', 'POST', '/api/pedidos', { data: '2026-11-12' });
+  await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'semana', data: '2026-11-12' });
+  assert.equal((await call('chefe@x.com', 'GET', '/api/boot')).j.pedidos.length, 0);
+});
+await T('manutenção apaga o que venceu; /saude (gestor) e erro com identificador', async () => {
+  await env.DB.prepare("INSERT INTO liberacoes (id,mot_id,escopo,ini,fim,expira) VALUES ('velha','x','dia','2020-01-01','2020-01-01','2020-01-08 00:00:00')").run();
+  await env.DB.prepare("INSERT INTO auditoria (em,acao,resumo) VALUES ('2020-01-01 00:00:00','x','velha')").run();
+  await _manutencao(env);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM liberacoes WHERE id='velha'").first()).c, 0);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM auditoria WHERE resumo='velha'").first()).c, 0);
+  assert.equal((await call('carlos@x.com', 'GET', '/api/saude')).j.erro, 'so_gestor');
+  const h = (await call('chefe@x.com', 'GET', '/api/saude')).j; assert.equal(h.ok, true); assert.equal(h.esquema.dias_sem_km, true); assert.equal(h.esquema.dias_sem_json, true); assert.ok(h.linhas.dias >= 1);
+  const ruim = { ...env, DB: { prepare() { throw new Error('banco caiu'); }, batch() { throw new Error('banco caiu'); } } };
+  const orig = console.error; let log = ''; console.error = (x) => { log += x; };
+  const rr = await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), ruim); console.error = orig;
+  const jr = await rr.json(); assert.equal(rr.status, 500); assert.equal(jr.erro, 'erro_interno'); assert.match(jr.id, /^e[0-9a-f]{10}$/); assert.ok(log.includes(jr.id));
 });
 
 await T('histórico de edições: quem, quando, o quê; só gestor vê; reenvio igual não duplica', async () => {

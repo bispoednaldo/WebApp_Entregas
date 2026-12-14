@@ -2,13 +2,14 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
+import { montarHtml } from './montar.mjs';
 import { handle } from '../server/api.js';
 import { novoD1 } from './d1shim.mjs';
 import { criarEmissor } from './jwt.mjs';
 const TEAM='e.cloudflareaccess.com',AUD='a',em=criarEmissor(TEAM,AUD);
 const rf=globalThis.fetch;globalThis.fetch=async(u,...r)=>String(u).includes('certs')?new Response(JSON.stringify(em.jwks)):rf(u,...r);
 const env={DB:novoD1(new URL('../schema.sql',import.meta.url).pathname),TEAM_DOMAIN:TEAM,POLICY_AUD:AUD,GESTOR_INICIAL:'g@x.com'};
-const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8').replace('<script src="lib/calc.js"></script>', () => '<script>' + fs.readFileSync(new URL('../public/lib/calc.js', import.meta.url), 'utf8') + '</script>').replace(/<script src=[^>]*><\/script>/g,'');
+const html = montarHtml();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://app.exemplo.com/',pretendToBeVisual:true,beforeParse(w){
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};w.scrollTo=()=>{};

@@ -228,6 +228,31 @@ async function bloqueado(env, eu, motId, data) {
   return l ? null : motivo;
 }
 
+// limpeza leve (no máximo 1x por hora por instância): liberações vencidas há 30 dias, pedidos resolvidos há 90 e auditoria com mais de 2 anos
+let ultimaManutencao = 0;
+async function manutencao(env) {
+  if (Date.now() - ultimaManutencao < 3600e3) return;
+  ultimaManutencao = Date.now();
+  try {
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM liberacoes WHERE expira < datetime('now','-30 day')"),
+      env.DB.prepare("DELETE FROM pedidos_liberacao WHERE status<>'aberto' AND criado < datetime('now','-90 day')"),
+      env.DB.prepare("DELETE FROM auditoria WHERE em < datetime('now','-730 day')"),
+    ]);
+  } catch (e) { console.error('manutencao', e && e.message); }
+}
+export const _manutencao = (env) => { ultimaManutencao = 0; return manutencao(env); }; // gancho para os testes
+// libera um dia para um motorista (usado pela tela de liberações e pela resposta a um pedido)
+function cmdsLiberar(env, eu, mot, nome, escopo, data) {
+  const [ini, fim] = faixa(escopo, data), id = novoId();
+  return { ini, fim, id, cmds: [
+    env.DB.prepare("INSERT INTO liberacoes (id,mot_id,escopo,ini,fim,por_id,expira) VALUES (?,?,?,?,?,?,datetime('now','+7 day'))").bind(id, mot, escopo, ini, fim, eu.id),
+    mot === '*' ? env.DB.prepare("UPDATE pedidos_liberacao SET status='liberado',resolvido=datetime('now') WHERE status='aberto' AND data>=? AND data<=?").bind(ini, fim)
+      : env.DB.prepare("UPDATE pedidos_liberacao SET status='liberado',resolvido=datetime('now') WHERE status='aberto' AND mot_id=? AND data>=? AND data<=?").bind(mot, ini, fim),
+    audCmd(env, eu, { acao: 'liberar', alvo: mot === '*' ? null : mot, data: ini, resumo: `Liberou a edição ${ini === fim ? 'do dia ' + dbr(ini) : 'de ' + dbr(ini) + ' a ' + dbr(fim)} para ${nome} (vale por 7 dias)` }),
+  ] };
+}
+
 const MAXBODY = 2 * 1024 * 1024;
 async function corpo(request) {
   const t = await request.text();
@@ -321,7 +346,13 @@ export async function handle(request, env) {
         libs = (await env.DB.prepare("SELECT * FROM liberacoes WHERE (mot_id=? OR mot_id='*') AND expira>datetime('now') ORDER BY criada DESC").bind(eu.id).all()).results;
       }
       const fechados = (await env.DB.prepare('SELECT mes FROM fechamentos ORDER BY mes').all()).results.map((x) => x.mes);
+      if (souG) await manutencao(env);
+      const ped = souG
+        ? (await env.DB.prepare("SELECT id,mot_id,data,motivo,criado FROM pedidos_liberacao WHERE status='aberto' ORDER BY criado").all()).results
+        : (await env.DB.prepare("SELECT id,mot_id,data,motivo,criado,status FROM pedidos_liberacao WHERE mot_id=? AND (status='aberto' OR resolvido>datetime('now','-7 day')) ORDER BY criado").bind(eu.id).all()).results;
       return J({
+        hoje: hojeBR(), agora: Date.now(),
+        pedidos: ped.map((x) => ({ id: x.id, mot: x.mot_id, data: x.data, motivo: x.motivo, criado: x.criado, status: x.status || 'aberto' })),
         eu: uOut(eu, (await mapaEmps(env))[eu.id]), config, usuarios, desde: cut, meses: meses.map((x) => x.m),
         fechamento: { fechados, liberacoes: libs.map((l) => ({ id: l.id, mot: l.mot_id, escopo: l.escopo, ini: l.ini, fim: l.fim, expira: l.expira })) },
         dias: dias.map((d) => ({ mot: d.mot, data: d.data, dia: d.dia })),
@@ -468,6 +499,45 @@ export async function handle(request, env) {
       }
       return J({ ok: true });
     }
+    // POST /api/pedidos  { data, motivo }  (motorista pede ao gestor a liberação de um dia bloqueado)
+    if (seg[0] === 'pedidos' && seg.length === 1 && m === 'POST') {
+      if (!souM) return erro(403, 'so_motorista');
+      const b = await corpo(request), data = String(b.data || ''), motivo = String(b.motivo || '').trim().slice(0, 200);
+      if (!dataReal(data)) return erro(400, 'data_invalida');
+      if (!(await bloqueado(env, eu, eu.id, data))) return erro(400, 'nao_precisa_de_liberacao');
+      const jaTem = await env.DB.prepare("SELECT id FROM pedidos_liberacao WHERE mot_id=? AND data=? AND status='aberto'").bind(eu.id, data).first();
+      if (jaTem) return J({ ok: true, id: jaTem.id, repetido: true });
+      const id = novoId();
+      await env.DB.batch([env.DB.prepare('INSERT INTO pedidos_liberacao (id,mot_id,data,motivo) VALUES (?,?,?,?)').bind(id, eu.id, data, motivo),
+        audCmd(env, eu, { acao: 'pedir_liberacao', alvo: eu.id, data, resumo: `Pediu liberação do dia ${dbr(data)}${motivo ? ': ' + motivo : ''}` })]);
+      return J({ ok: true, id });
+    }
+    // POST /api/pedidos/:id  { acao: 'liberar' | 'recusar' }
+    if (seg[0] === 'pedidos' && seg.length === 2 && m === 'POST') {
+      if (!souG) return erro(403, 'so_gestor');
+      const b = await corpo(request), acao = String(b.acao || '');
+      if (!['liberar', 'recusar'].includes(acao)) return erro(400, 'acao_invalida');
+      const pd = await env.DB.prepare("SELECT * FROM pedidos_liberacao WHERE id=? AND status='aberto'").bind(seg[1]).first();
+      if (!pd) return erro(404, 'pedido_inexistente');
+      const mot = await env.DB.prepare('SELECT nome FROM usuarios WHERE id=?').bind(pd.mot_id).first();
+      if (acao === 'recusar') {
+        await env.DB.batch([env.DB.prepare("UPDATE pedidos_liberacao SET status='recusado',resolvido=datetime('now') WHERE id=?").bind(pd.id),
+          audCmd(env, eu, { acao: 'recusar_pedido', alvo: pd.mot_id, data: pd.data, resumo: `Recusou o pedido de liberação do dia ${dbr(pd.data)}` })]);
+        return J({ ok: true });
+      }
+      const L = cmdsLiberar(env, eu, pd.mot_id, (mot && mot.nome) || 'motorista', 'dia', pd.data);
+      await env.DB.batch(L.cmds);
+      return J({ ok: true, ini: L.ini, fim: L.fim, id: L.id });
+    }
+    // GET /api/saude (gestor): confere banco, esquema e volume de dados
+    if (seg[0] === 'saude' && seg.length === 1 && m === 'GET') {
+      if (!souG) return erro(403, 'so_gestor');
+      const t0 = Date.now();
+      const cols = (await env.DB.prepare('PRAGMA table_info(dias)').all()).results.map((c) => c.name);
+      const cont = {};
+      for (const t of ['usuarios', 'empresas', 'dias', 'dia_rotas', 'auditoria', 'liberacoes', 'pedidos_liberacao']) cont[t] = (await env.DB.prepare(`SELECT COUNT(*) c FROM ${t}`).first()).c;
+      return J({ ok: true, banco_ms: Date.now() - t0, esquema: { dias_sem_json: !cols.includes('json'), dias_sem_km: !cols.includes('km') }, linhas: cont, hoje: hojeBR(), versao: 'api-3' });
+    }
     // POST /api/liberacoes  { mot: id | '*', escopo: dia|semana|mes, data }
     if (seg[0] === 'liberacoes' && seg.length === 1 && m === 'POST') {
       if (!souG) return erro(403, 'so_gestor');
@@ -480,9 +550,9 @@ export async function handle(request, env) {
         if (!d) return erro(400, 'motorista_inexistente');
         nome = d.nome;
       }
-      const [ini, fim] = faixa(escopo, data), id = novoId();
-      await env.DB.batch([env.DB.prepare("INSERT INTO liberacoes (id,mot_id,escopo,ini,fim,por_id,expira) VALUES (?,?,?,?,?,?,datetime('now','+7 day'))").bind(id, mot, escopo, ini, fim, eu.id),
-        audCmd(env, eu, { acao: 'liberar', alvo: mot === '*' ? null : mot, data: ini, resumo: `Liberou a edição ${ini === fim ? 'do dia ' + dbr(ini) : 'de ' + dbr(ini) + ' a ' + dbr(fim)} para ${nome} (vale por 7 dias)` })]);
+      const L = cmdsLiberar(env, eu, mot, nome, escopo, data);
+      await env.DB.batch(L.cmds);
+      const { ini, fim, id } = L;
       return J({ ok: true, id, ini, fim });
     }
     // DELETE /api/liberacoes/:id
@@ -590,7 +660,8 @@ export async function handle(request, env) {
     return erro(404, 'rota_inexistente');
   } catch (e) {
     if (e && e.http) return erro(e.http, e.message);
-    console.error(e && e.stack || e);
-    return erro(500, 'erro_interno');
+    const id = 'e' + crypto.randomUUID().replace(/-/g, '').slice(0, 10);
+    console.error(JSON.stringify({ nivel: 'erro', id, metodo: request.method, rota: new URL(request.url).pathname, msg: e && e.message, pilha: e && e.stack }));
+    return erro(500, 'erro_interno', { id });
   }
 }
