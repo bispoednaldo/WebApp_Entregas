@@ -125,7 +125,20 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - **Início:** seletor de mês em largura total; motorista com cartão escuro (anel de meta, líquido, bruto − despesas), cartão "Hoje" e donut de despesas (só neste aparelho).
 - **Meta (motorista):** meta mensal em R$ e meta de pacotes (semanal/mensal), salvas apenas no aparelho.
 - **Gestor:** "Ganho no mês" com comparativo contra o mesmo período do mês anterior, cartão "Precisa de atenção" (claro #FFEB9C/#9C5700; escuro #3A2E0B/#F5C451), rankings de motoristas e de empresas em blocos separados.
-- **Evolução mensal (motorista):** gráfico de barras do líquido dos últimos 6 meses, acima de "Por empresa".
+- **Evolução (motorista):** gráfico de barras do líquido do mês exibido, com botões Diário e Semanal (segunda a domingo), acima de "Por empresa".
+- **Comparativo:** os cartões "Ganho no mês" (gestor) e "Líquido no mês" (motorista) comparam com o mesmo período do mês anterior; o app carrega o mês anterior automaticamente.
 - **Registro do dia:** o campo Km foi substituído por **Paradas**; indicadores "por km" viraram "por parada" (valores antigos de km continuam guardados).
 - **Fonte:** Inter (variável, licença OFL) embutida em `public/fonts/` e carregada via `@font-face`, sem depender do Google Fonts (CSP `font-src 'self'`).
 - **Números:** valores em R$ e percentuais sempre com duas casas decimais.
+
+## Banco de dados em tabelas e colunas
+- `empresas` (nome, valor por pacote, valor fixo, metas) e `empresa_regras` (bonificações); `usuario_empresas` liga motorista a empresa.
+- `dias` guarda os totais do dia em **colunas** (pacotes, insucessos, paradas, km, horas, início, término, bônus, ganho…); `dia_rotas` e `dia_bonus` guardam as rotas e os bônus de cada dia. Não há JSON nessas tabelas e despesas nunca são gravadas.
+- Migração automática: na primeira requisição depois do deploy, a API detecta o banco antigo (dias com coluna `json`, empresas em `config`) e converte tudo em uma transação. A cópia antiga fica em `dias_legado_json` (e `config`) até você apagar. `schema.sql` é gerado de `server/esquema.js` e serve para criar um banco do zero.
+- O campo "Observações" do registro do dia foi removido.
+
+## Gestor: barra e seções
+- Barra: Início, **Motorista**, +, **Empresas**, Mais. "Dias" e "Relatórios" ficam em Mais.
+- Motorista: ganho do mês com comparativo, KPIs completos, comparação com a equipe, evolução (Diário/Semanal), por empresa e destaques.
+- Empresas: ganho com comparativo, KPIs, meta de ganhos, evolução, ranking e desempenho por motorista.
+- Campos de valor e percentual são digitados com vírgula e exibidos com duas casas (2,50).

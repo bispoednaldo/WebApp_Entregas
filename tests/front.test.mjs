@@ -10,6 +10,7 @@ import { criarEmissor } from './jwt.mjs';
 const TEAM = 'equipe.cloudflareaccess.com', AUD = 'aud123', em = criarEmissor(TEAM, AUD);
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, ...r) => String(u).includes('/cdn-cgi/access/certs') ? new Response(JSON.stringify(em.jwks)) : realFetch(u, ...r);
+const dump = async () => JSON.stringify(await Promise.all(['dias', 'dia_rotas', 'dia_bonus', 'auditoria'].map(async (t) => (await env.DB.prepare(`SELECT * FROM ${t}`).all()).results)));
 const env = { DB: novoD1(new URL('../schema.sql', import.meta.url).pathname), TEAM_DOMAIN: TEAM, POLICY_AUD: AUD, GESTOR_INICIAL: 'chefe@x.com' };
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace('<script src="lib/calc.js"></script>', () => '<script>' + fs.readFileSync(new URL('../public/lib/calc.js', import.meta.url), 'utf8') + '</script>').replace(/<script src=[^>]*><\/script>/g, '');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -61,7 +62,7 @@ await T('gestor cadastra empresa com bônus condicional pela tela', async () => 
   G.view('cfg'); G.tab('ct', 'emp'); G.btn(G.q('#ep-list'), '+ Adicionar empresa').click();
   G.type(G.q('#e_nome'), 'Alfa');
   G.tab('st', 'bon');
-  const add = (min, tipo, val, modo) => { G.btn(G.q('#l-bon'), '+ Adicionar regra').click(); G.q(`#l-bon button[data-modo=${modo}]`).click(); G.q('#l-bon button[data-val=nao]').click(); const f = G.d.querySelectorAll('#l-bon .f2'), rr = f[f.length - 1], se = rr.querySelectorAll('select'), ip = [...rr.querySelectorAll('input')].filter((i) => i.type === 'number'); G.type(ip[0], min); se[1].value = tipo; G.ev(se[1], 'change'); G.type(ip[1], val) };
+  const add = (min, tipo, val, modo) => { G.btn(G.q('#l-bon'), '+ Adicionar regra').click(); G.q(`#l-bon button[data-modo=${modo}]`).click(); G.q('#l-bon button[data-val=nao]').click(); const f = G.d.querySelectorAll('#l-bon .f2'), rr = f[f.length - 1], se = rr.querySelectorAll('select'), ip = [...rr.querySelectorAll('input')].filter((i) => i.type === 'number' || i.inputMode === 'decimal'); G.type(ip[0], min); se[1].value = tipo; G.ev(se[1], 'change'); G.type(ip[1], val) };
   add(70, 'fixo', 50, 'cond'); add(120, 'todos', 1, 'cond');
   G.tab('st', 'val'); G.tab('vt', 'pct'); G.type(G.q('#l-pct input'), '4.5');
   G.tab('st', 'met'); { const ni = [...G.d.querySelectorAll('#l-met input')]; G.type(ni[0], '5000'); G.type(ni[1], '97.5'); }
@@ -206,10 +207,8 @@ await T('histórico de edições: lista geral e histórico do dia (só gestor)',
   G2.q('#h_mot').value = G2.js('meta.motoristas.find(m=>m.nome==="João").id'); G2.ev(G2.q('#h_mot'), 'change'); await sleep(250);
   assert.ok(G2.q('#l-hist').textContent.length > 0); assert.equal(/Fechou o mês/.test(G2.q('#l-hist').textContent), false);
   G2.view('dias'); await sleep(40);
-  G2.q('#dias-list .it').click(); assert.equal(G2.q('#hist_dia').hidden, false);
-  G2.q('#hist_dia').open = true; G2.ev(G2.q('#hist_dia'), 'toggle'); await sleep(250);
-  assert.match(G2.q('#l-hd').textContent, /por |Nenhuma alteração/); G2.q('#x').click();
-  J.q('#add').click(); assert.equal(J.q('#hist_dia').hidden, true); J.q('#x').click(); // motorista não vê histórico
+  G2.q('#dias-list .it').click(); assert.equal(G2.q('#hist_dia'), null, 'sem histórico/observações no registro do dia'); assert.equal(G2.q('#f_obs'), null); assert.equal(/Observações/.test(G2.q('#dlg').textContent), false); G2.q('#x').click();
+  J.q('#add').click(); assert.equal(J.q('#f_obs'), null); J.q('#x').click();
 });
 await T('abertura com 90 dias: mês antigo é carregado ao ser escolhido', async () => {
   const idJ = J.js('eu.id');
@@ -337,7 +336,7 @@ await T('despesas ficam só no aparelho do motorista: não vão ao servidor, ao 
   assert.deepEqual(JSON.parse(K.w.localStorage.getItem('entregas_desp_' + idJ))['2026-12-10'], [{ cat: 'Multa', val: 35 }]);
   assert.ok(bodies.length > 0); bodies.forEach((b) => { const o = JSON.parse(b); assert.deepEqual(o.desp, []); assert.equal(o.dep, 0); assert.equal(b.includes('Multa'), false); });
   assert.equal(K.w.localStorage.getItem('entregas_pendentes') || '', '');
-  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE json LIKE '%Multa%'").first()).c, 0);
+  assert.equal((await dump()).includes('Multa'), false);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM auditoria WHERE antes LIKE '%Multa%' OR depois LIKE '%Multa%'").first()).c, 0);
   // para o motorista conta como despesa (líquido); o dia guardado no servidor segue bruto
   assert.equal(K.js("entries['2026-12-10'].dep"), 35); assert.equal(K.js("entries['2026-12-10'].gan"), 225);
@@ -372,7 +371,7 @@ await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motoris
   D.q('#dadd').click(); D.type(D.q('#desps input'), '20'); submit(D); await sleep(250);
   const idD = D.js('eu.id'); assert.deepEqual(JSON.parse(D.w.localStorage.getItem('entregas_desp_' + idD))['2026-12-11'].map((x) => x.val), [20]);
   assert.equal(D.js("entries['2026-12-11'].dep"), 20);
-  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE usuario_id=? AND json LIKE '%\"val\":20%'").bind(idD).first()).c, 0);
+  assert.equal((await dump()).includes('"val":20'), false);
   // volta ao modo Gestor: vê todos os motoristas, sem nenhuma despesa
   D.view('conta'); D.q('#v-conta [data-modo=gestor]').click();
   assert.equal(D.js('isG()'), true); assert.match(D.q('#st').textContent, /gestor/); assert.equal(D.q('#nav [data-v=mais]').hidden, false);
@@ -383,7 +382,7 @@ await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motoris
   D.type(D.q('#bk_txt'), JSON.stringify({ v: 2, e: { '2026-10-02': { ent: 40, fal: 1, gan: 180, un: 4.5, ini: '08:00', fim: '12:00', desp: [{ cat: 'Combustível', val: 30 }] } } })); D.q('#bk_imp').click(); await sleep(300);
   assert.match(D.d.querySelector('#bp-imp .cmsg').textContent, /despesas ficaram só neste aparelho/);
   assert.equal(JSON.parse(D.w.localStorage.getItem('entregas_desp_' + idD))['2026-10-02'][0].val, 30);
-  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE json LIKE '%Combust%'").first()).c, 0);
+  assert.equal((await dump()).includes('Combust'), false);
   // limpeza de dados vindos de arquivo
   assert.deepEqual(JSON.parse(D.js("JSON.stringify(limparDesp({'2026-01-02':[{cat:'X',val:5},{cat:'Multa',val:-3},{val:'a'}],'ruim':[{cat:'Multa',val:1}],'2026-01-03':'x'}))")), { out: { '2026-01-02': [{ cat: 'Outros', val: 5 }] }, n: 1 });
 });
@@ -393,7 +392,7 @@ await T('novo layout: abas, seletor de mês, Meta local, donut, Paradas', async 
   assert.equal(J2.q('#nav [data-v=mais]').hidden, true); assert.equal(J2.q('#nav [data-v=meta]').hidden, false);
   J2.view('res'); await sleep(20);
   assert.equal(J2.d.querySelectorAll('#v-res .msel').length, 1); assert.equal(J2.q('#v-res [data-rm="1"]').disabled, true, 'não passa do mês atual');
-  assert.ok(J2.q('#v-res .hero.rg'), 'hero com anel'); assert.ok(J2.q('#v-res svg.evo'), 'gráfico de evolução mensal'); { const t = J2.q('#v-res').textContent; assert.ok(t.indexOf('Evolução mensal') > 0 && t.indexOf('Evolução mensal') < t.indexOf('Por empresa') || !/Por empresa/.test(t), 'evolução acima de Por empresa'); } assert.equal(/\bkm\b/i.test(J2.q('#v-dias').textContent + J2.q('#v-res').textContent), false, 'sem km'); assert.match(J2.q('#v-res').textContent, /Líquido no mês/);
+  assert.ok(J2.q('#v-res .hero.rg'), 'hero com anel'); assert.ok(J2.q('#v-res svg.evo'), 'gráfico de evolução'); { const t = J2.q('#v-res').textContent; assert.ok(t.indexOf('Evolução') > 0 && t.indexOf('Evolução') < t.indexOf('Por empresa') || !/Por empresa/.test(t), 'evolução acima de Por empresa'); } assert.equal(/\bkm\b/i.test(J2.q('#v-dias').textContent + J2.q('#v-res').textContent), false, 'sem km'); assert.match(J2.q('#v-res').textContent, /Líquido no mês/); { const hero = J2.q('#v-res .hero.rg').textContent; assert.equal(/bruto|despesas|meta R|dia\(s\)/.test(hero), false, 'hero do motorista sem bruto/despesas/meta/dias'); assert.match(hero, /vs mesmo período de|para comparar|Carregando comparativo/, 'hero do motorista com comparativo'); assert.equal(J2.q('#v-res svg[aria-hidden] text').getAttribute('font-size'), '15', 'texto do anel menor'); assert.match(J2.q('#v-res').textContent, /Evolução/); assert.equal(/Evolução mensal/.test(J2.q('#v-res').textContent), false); const bts = [...J2.d.querySelectorAll('#v-res [data-ev]')].map(b => b.textContent); assert.deepEqual(bts, ['Diário', 'Semanal']); J2.q('#v-res [data-ev=sem]').click(); assert.equal(J2.q('#v-res [data-ev=sem]').getAttribute('aria-pressed'), 'true', 'semanal ativo'); assert.match(J2.q('#v-res svg.evo').getAttribute('aria-label'), /por semana/); J2.q('#v-res [data-ev=dia]').click(); assert.match(J2.q('#v-res svg.evo').getAttribute('aria-label'), /por dia/); }
   J2.js(`(()=>{docs={...docs,[dMes(hoje().slice(0,7),-1)+'-05']:docs[Object.keys(docs)[0]]};rebuild();render();return 1})()`);
   J2.q('#v-res [data-rm="-1"]').click(); await sleep(30); assert.equal(J2.q('#v-res [data-rm="1"]').disabled, false); assert.match(J2.q('#v-res .msel b').textContent, /^\p{Lu}\p{L}+ de \d{4}$/u);
   J2.js('(()=>{resMes=hoje().slice(0,7);render();return 1})()');
@@ -405,7 +404,7 @@ await T('novo layout: abas, seletor de mês, Meta local, donut, Paradas', async 
   J2.btn(J2.q('#v-meta'), 'Salvar metas').click();
   const m = JSON.parse(J2.js('localStorage.getItem(metaK())')); assert.deepEqual(m, { mes: 3000, pt: 'mes', pv: 900 });
   assert.equal(J2.js('JSON.stringify(sessionStorage)').includes('3000'), false);
-  J2.view('res'); await sleep(20); assert.match(J2.q('#v-res').textContent, /meta R\$\s?3\.000,00/);
+  J2.view('res'); await sleep(20); assert.match(J2.q('#v-res .hero.rg svg text').textContent, /^\d+,\d{2}%$/, 'anel mostra % da meta mensal');
   // Paradas no lugar de Km no registro
   J2.q('#add').click(); await sleep(30);
   const labs = [...J2.d.querySelectorAll('#dlg label')].map((l) => l.textContent);
@@ -416,6 +415,48 @@ await T('novo layout: abas, seletor de mês, Meta local, donut, Paradas', async 
   assert.equal(G3.q('#nav [data-v=meta]').hidden, true); assert.equal(G3.q('#nav [data-v=mais]').hidden, false);
   assert.ok(G3.q('#v-res .hero')); assert.equal(G3.d.querySelectorAll('#v-res .rk').length >= 1, true);
   assert.match(html, /--warnbg:#ffeb9c/); assert.match(html, /--warnbd:#9c5700/); assert.match(html, /--warnbg:#3a2e0b/); assert.match(html, /--warnbd:#f5c451/);
+});
+await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', async () => {
+  const G4 = await abrir('chefe@x.com');
+  const vis = [...G4.d.querySelectorAll('#nav [data-v]')].filter((b) => !b.hidden).map((b) => b.dataset.v);
+  assert.deepEqual(vis, ['res', 'mot', 'emp', 'mais'], 'barra do gestor');
+  assert.deepEqual([...G4.d.querySelectorAll('#nav .tb')].filter((b) => !b.hidden).map((b) => b.textContent.trim()), ['Início', 'Motorista', 'Empresas', 'Mais']);
+  G4.view('mais'); await sleep(20);
+  assert.deepEqual([...G4.d.querySelectorAll('#v-mais .mrow b')].map((b) => b.textContent), ['Dias', 'Relatórios', 'Configurações', 'Conta']);
+  G4.q('#v-mais [data-v=dias]').click(); await sleep(20); assert.equal(G4.q('#v-dias').hidden, false); assert.ok(G4.q('#nav [data-v=mais]').classList.contains('on'), 'Mais fica ativo em Dias');
+  G4.view('mais'); G4.q('#v-mais [data-v=rel]').click(); await sleep(20); assert.equal(G4.q('#v-rel').hidden, false); assert.ok(G4.q('#nav [data-v=mais]').classList.contains('on'));
+  // Motorista
+  G4.view('mot'); await sleep(40);
+  const t = G4.q('#v-mot').textContent;
+  for (const x of ['Motorista', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por hora', 'Ganho por pacote', 'Paradas', 'Horas trabalhadas', 'Dias com rota', 'Bônus', 'Evolução', 'Destaques do mês']) assert.ok(t.includes(x), 'Motorista: falta ' + x);
+  assert.ok(G4.q('#v-mot #pf-sel').options.length >= 2); assert.ok(G4.q('#v-mot .msel')); assert.deepEqual([...G4.d.querySelectorAll('#v-mot [data-ev]')].map((b) => b.textContent), ['Diário', 'Semanal']);
+  assert.match(G4.q('#v-mot .hero').textContent, /vs mesmo período de|para comparar|Carregando comparativo/);
+  assert.equal(/Observações|\bkm\b/i.test(t), false);
+  const ids = [...G4.q('#v-mot #pf-sel').options].map((o) => o.value);
+  for (const id of ids) { const sel = G4.q('#v-mot #pf-sel'); await sleep(1); sel.value = id; sel.dispatchEvent(new G4.w.Event('change', { bubbles: true })); assert.equal(G4.q('#v-mot #pf-sel').value, id); }
+  G4.q('#v-mot [data-ev=sem]').click(); assert.match(G4.q('#v-mot svg.evo').getAttribute('aria-label'), /Ganho por semana/);
+  // valores do motorista escolhido batem com o total dele nos registros
+  const joao = G4.js('meta.motoristas.find(m=>m.nome==="João").id'); { const sel = G4.q('#v-mot #pf-sel'); sel.value = joao; sel.dispatchEvent(new G4.w.Event('change', { bubbles: true })); }
+  const esperado = G4.js(`(()=>{const L=inMonth(hoje().slice(0,7)).map(([k,e])=>visao(e,{mot:${JSON.stringify(joao)}})).filter(Boolean);return calc(L).ger})()`);
+  assert.ok(G4.q('#v-mot .hero .hv').textContent.replace(/\s/g, ' ').includes(esperado.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })), 'ganho do motorista: ' + G4.q('#v-mot .hero .hv').textContent + ' vs ' + esperado);
+  G4.q('#v-mot [data-pfm="-1"]').click(); await sleep(30); assert.equal(G4.q('#v-mot [data-pfm="1"]').disabled, false);
+  // Empresas
+  G4.view('emp'); await sleep(40);
+  const te = G4.q('#v-emp').textContent;
+  for (const x of ['Empresas', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por pacote', 'Paradas', 'Bônus', 'Evolução', 'Ranking de motoristas']) assert.ok(te.includes(x), 'Empresas: falta ' + x);
+  assert.ok(G4.q('#v-emp #pf-sel').options.length >= 1); assert.ok(G4.q('#v-emp .rk'));
+  G4.q('#v-emp [data-rk=pac]').click(); assert.ok(G4.q('#v-emp [data-rk=pac]').classList.contains('on'));
+  G4.view('res'); await sleep(20); assert.equal(G4.q('#v-mot').hidden, true);
+  // motorista não tem as seções do gestor
+  const J3 = await abrir('joao@x.com'); assert.equal(J3.q('#nav [data-v=mot]').hidden, true); assert.equal(J3.q('#nav [data-v=emp]').hidden, true);
+  assert.deepEqual([...J3.d.querySelectorAll('#nav [data-v]')].filter((b) => !b.hidden).map((b) => b.dataset.v), ['res', 'dias', 'rel', 'meta']);
+});
+await T('valores em reais e percentuais sempre com duas casas nos campos', async () => {
+  const G5 = await abrir('chefe@x.com'); G5.view('cfg'); await sleep(20); G5.tab('ct', 'emp'); await sleep(20);
+  G5.q('#l-emp .it, #l-emp [data-eid], #l-emp button').click(); await sleep(20);
+  const un = [...G5.d.querySelectorAll('#v-cfg input')].find((i) => i.placeholder === '0,00');
+  assert.ok(un, 'campo de valor'); G5.type(un, '2.5'); un.dispatchEvent(new G5.w.Event('blur')); assert.equal(un.value, '2,50');
+  G5.type(un, '3,456'); un.dispatchEvent(new G5.w.Event('blur')); assert.equal(un.value, '3,46');
 });
 console.log(`\n${ok} testes de front-end OK`);
 process.exit(0);

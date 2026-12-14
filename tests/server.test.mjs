@@ -214,16 +214,13 @@ await T('config de exemplo não passa por produção', async () => {
   assert.equal(r.status, 500);
 });
 await T('despesas nunca ficam no D1 nem chegam ao gestor (dia, boot, /dias, backup, histórico)', async () => {
-  await env.DB.prepare("INSERT INTO usuarios (id,email,nome,gestor,motorista,emps,ativo) VALUES ('ug2','g2@x.com','G2',1,0,'[]',1)").run();
-  const cru = async () => (await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE json LIKE '%\"desp\":[{%' OR json LIKE '%\"dep\":4%'").first()).c;
+  await env.DB.prepare("INSERT INTO usuarios (id,email,nome,gestor,motorista,ativo) VALUES ('ug2','g2@x.com','G2',1,0,1)").run();
+  const cols = async (t) => (await env.DB.prepare(`PRAGMA table_info(${t})`).all()).results.map((c) => c.name);
+  for (const t of ['dias', 'dia_rotas', 'dia_bonus']) { const c = await cols(t); assert.equal(c.some((x) => /desp|^dep$|json|obs/.test(x)), false, 'sem coluna de despesas/json em ' + t); }
   const a = await call('joao@x.com', 'PUT', `/api/dias/${idJoao}/2026-12-09`, { ...dia('ea', 100), dep: 99 });
   assert.equal(a.s, 200); assert.deepEqual(a.j.dia.desp, []); assert.equal(a.j.dia.dep, 0);
-  assert.equal(await cru(), 0, 'nada de despesas gravado');
   const aud = (await env.DB.prepare('SELECT antes,depois,resumo FROM auditoria').all()).results.map((r) => (r.antes || '') + (r.depois || '') + r.resumo).join('|');
   assert.equal(/"desp":\[\{|despesas/.test(aud), false, 'histórico sem despesas');
-  // linha antiga com despesas (de antes desta regra): ninguém recebe o campo
-  await env.DB.prepare("UPDATE dias SET json=json_set(json,'$.desp',json('[{\"cat\":\"Multa\",\"val\":300}]'),'$.dep',300) WHERE usuario_id=? AND data=?").bind(idJoao, '2026-12-09').run();
-  assert.ok((await env.DB.prepare("SELECT json FROM dias WHERE usuario_id=? AND data='2026-12-09'").bind(idJoao).first()).json.includes('Multa'));
   const vistos = [
     (await call('g2@x.com', 'GET', '/api/boot')).j.dias, (await call('joao@x.com', 'GET', '/api/boot')).j.dias,
     (await call('g2@x.com', 'GET', '/api/dias?de=2026-12-01&ate=2026-12-31')).j.dias,
@@ -233,10 +230,63 @@ await T('despesas nunca ficam no D1 nem chegam ao gestor (dia, boot, /dias, back
   // restaurar backup/importar antigo com despesas também não grava
   const bk = (await call('g2@x.com', 'GET', '/api/backup')).j; bk.dias[0].dia.desp = [{ cat: 'Multa', val: 50 }]; bk.dias[0].dia.dep = 50;
   assert.equal((await call('g2@x.com', 'POST', '/api/backup', bk)).s, 200);
-  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE json LIKE '%Multa%' AND data<>'2026-12-09'").first()).c, 0);
+  assert.equal(JSON.stringify((await call('g2@x.com', 'GET', '/api/backup')).j).includes('Multa'), false);
   // texto antigo do histórico é limpo na leitura
   await env.DB.prepare("INSERT INTO auditoria (por_id,por_nome,acao,resumo) VALUES ('x','x','dia','Editou o dia: pacotes 1→2; despesas R$ 0,00→R$ 40,00; km 1→2')").run();
   const h = (await call('g2@x.com', 'GET', '/api/auditoria?limite=200')).j.itens.map((i) => i.resumo).join('|');
   assert.equal(h.includes('despesas'), false); assert.match(h, /pacotes 1→2.*km 1→2/);
+});
+
+await T('tabelas próprias: empresas, regras, vínculos e o dia em colunas (sem JSON)', async () => {
+  const E = (await env.DB.prepare('SELECT id,nome,un,meta_ganho,meta_suc FROM empresas ORDER BY ordem').all()).results;
+  assert.deepEqual(E.map((e) => e.id), ['ea', 'eb']); assert.equal(E[0].un, 4.5); assert.equal(E[0].meta_ganho, 5000); assert.equal(E[0].meta_suc, 98);
+  const rg = (await env.DB.prepare("SELECT tipo,val,min,modo FROM empresa_regras WHERE empresa_id='ea'").all()).results; assert.equal(rg.length, 1); assert.equal(rg[0].val, 50); assert.equal(rg[0].modo, 'cond');
+  assert.deepEqual((await env.DB.prepare('SELECT empresa_id FROM usuario_empresas WHERE usuario_id=?').bind(idJoao).all()).results.map((r) => r.empresa_id), ['ea']);
+  const d = await env.DB.prepare("SELECT * FROM dias WHERE usuario_id=? AND data='2026-12-01'").bind(idJoao).first();
+  assert.equal(d.ent, 80); assert.equal(d.fal, 2); assert.equal(d.ini, '08:00'); assert.equal(d.hr, 4.5); assert.ok(d.gan > 0);
+  const r = (await env.DB.prepare("SELECT * FROM dia_rotas WHERE usuario_id=? AND data='2026-12-01'").bind(idJoao).all()).results;
+  assert.equal(r.length, 1); assert.equal(r[0].emp_id, 'ea'); assert.equal(r[0].un, 4.5); assert.equal(r[0].ent, 80);
+  const b = (await env.DB.prepare("SELECT * FROM dia_bonus WHERE usuario_id=? AND data='2026-12-01'").bind(idJoao).all()).results;
+  assert.equal(b.length, 1); assert.equal(b[0].val, d.bon);
+  // regravar o dia troca as linhas filhas (não duplica)
+  await call('joao@x.com', 'PUT', `/api/dias/${idJoao}/2026-12-01`, dia('ea', 90));
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dia_rotas WHERE usuario_id=? AND data='2026-12-01'").bind(idJoao).first()).c, 1);
+  assert.equal((await env.DB.prepare("SELECT ent FROM dias WHERE usuario_id=? AND data='2026-12-01'").bind(idJoao).first()).ent, 90);
+  // excluir o dia leva as rotas e bônus
+  await call('joao@x.com', 'DELETE', `/api/dias/${idJoao}/2026-12-01`);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dia_rotas WHERE usuario_id=? AND data='2026-12-01'").bind(idJoao).first()).c, 0);
+  await call('joao@x.com', 'PUT', `/api/dias/${idJoao}/2026-12-01`, dia('ea', 80));
+});
+await T('banco antigo (JSON) é migrado sozinho para as tabelas novas, sem perder dados', async () => {
+  const old = novoD1(new URL('./schema_legado.sql', import.meta.url).pathname), e2 = { ...env, DB: old };
+  const c = { empresas: [{ id: 'ea', nome: 'Empresa A', un: 4.5, fx: 0, metaGanho: 5000, metaSuc: 98, regras: [{ nome: 'Meta 70', dia: -1, min: 70, tipo: 'fixo', val: 50, modo: 'cond' }, { dia: 6, min: 0, tipo: 'todos', val: 0.5, modo: 'acum', ini: '2026-12-01', fim: '2026-12-31' }] }, { id: 'eb', nome: 'Empresa B', un: 5, regras: [] }] };
+  await old.prepare("INSERT INTO config (chave,valor) VALUES ('geral',?)").bind(JSON.stringify(c)).run();
+  await old.prepare("INSERT INTO usuarios (id,email,nome,gestor,motorista,emps,ativo) VALUES ('ux','joao@x.com','João',0,1,?,1)").bind(JSON.stringify(['ea', 'fantasma'])).run();
+  await old.prepare("INSERT INTO usuarios (id,email,nome,gestor,motorista,emps,ativo) VALUES ('uc','chefe@x.com','Chefe',1,0,'[]',1)").run();
+  const dj = { rotas: [{ nome: 'R1', emp: 'ea', en: 'Empresa A', mot: 'ux', mn: 'João', un: 4.5, fx: 0, ent: 80, fal: 2, par: 40, km: 30, bex: 0, ini: '08:00', fim: '12:30', hr: 4.5 }, { nome: 'R2', emp: 'eb', en: 'Empresa B', mot: 'ux', mn: 'João', un: 5, ent: 20, fal: 0, ini: '', fim: '', hr: 1, bex: 5 }],
+    ent: 100, fal: 2, par: 40, km: 30, hr: 5.5, ini: '08:00', fim: '12:30', bex: 5, obs: 'texto antigo', desp: [], dep: 0, un: 4.6, bon: 50, gan: 565, bonE: { ea: 50 }, bonL: [{ m: 'ux', e: 'ea', v: 50 }, { m: 'ux', e: 'eb', v: 0 }] };
+  await old.prepare("INSERT INTO dias (usuario_id,data,json) VALUES ('ux','2026-12-02',?)").bind(JSON.stringify(dj)).run();
+  const r = await handle(new Request('https://app.exemplo.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), e2);
+  assert.equal(r.status, 200); const j = await r.json();
+  assert.deepEqual(j.config.empresas.map((x) => x.id), ['ea', 'eb']);
+  const ea = j.config.empresas[0]; assert.equal(ea.metaGanho, 5000); assert.equal(ea.regras.length, 2); assert.deepEqual(ea.regras[1], { nome: '', dia: 6, min: 0, tipo: 'todos', val: 0.5, modo: 'acum', ini: '2026-12-01', fim: '2026-12-31' });
+  assert.deepEqual(j.usuarios.find((u) => u.id === 'ux').emps, ['ea'], 'vínculo inexistente é descartado');
+  const d = j.dias[0].dia; assert.equal(j.dias.length, 1); assert.equal(d.ent, 100); assert.equal(d.gan, 565); assert.equal(d.rotas.length, 2); assert.equal(d.rotas[1].bex, 5); assert.equal(d.rotas[0].mot, 'ux');
+  assert.deepEqual(d.bonL, dj.bonL); assert.deepEqual(d.bonE, { ea: 50, eb: 0 }); assert.equal(d.obs, '');
+  const cols = async (t) => (await old.prepare(`PRAGMA table_info(${t})`).all()).results.map((x) => x.name);
+  assert.equal((await cols('dias')).includes('json'), false); assert.equal((await cols('usuarios')).includes('emps'), false);
+  assert.equal((await old.prepare('SELECT COUNT(*) c FROM dias_legado_json').first()).c, 1, 'cópia do JSON antigo preservada');
+  // mesmas colunas que o schema.sql de um banco novo
+  const novo = novoD1(new URL('../schema.sql', import.meta.url).pathname);
+  for (const t of ['usuarios', 'empresas', 'empresa_regras', 'usuario_empresas', 'dias', 'dia_rotas', 'dia_bonus']) {
+    const a = (await novo.prepare(`PRAGMA table_info(${t})`).all()).results.map((x) => x.name + ':' + x.type).sort();
+    const b = (await old.prepare(`PRAGMA table_info(${t})`).all()).results.map((x) => x.name + ':' + x.type).sort();
+    assert.deepEqual(b, a, t);
+  }
+  // segunda requisição: nada a migrar, tudo continua igual
+  assert.equal((await (await handle(new Request('https://app.exemplo.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), { ...e2, DB: old })).json()).dias.length, 1);
+  // a conta do servidor aceita o dia migrado (recalcula com as regras da tabela)
+  const rc = await handle(new Request('https://app.exemplo.com/api/recalcular', { method: 'POST', headers: { 'x-app': '1', 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), e2);
+  assert.equal(rc.status, 200);
 });
 console.log(`\n${ok} testes de servidor OK`);

@@ -1,6 +1,8 @@
 // API do Entregas Gerencial (Cloudflare Pages Functions + D1).
 // Autenticação: Cloudflare Access (JWT). Autorização: tabela `usuarios`, gerida pelo gestor no app.
 import CALC from '../public/lib/calc.js'; // o mesmo cálculo do app: o servidor refaz a conta ao salvar
+import { TABELAS, MIGRAR } from './esquema.js';
+import { lerConfig, cmdsConfig, empsDe, mapaEmps, cmdsEmps, cmdsDias, cmdApagarDia, lerDias, lerDia, estavel, blocos } from './repo.js';
 
 const J = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -65,20 +67,17 @@ async function emailDaRequisicao(request, env) {
   return verificarJwt(t, env);
 }
 
-/* ---------------- tabelas extras (criadas sozinhas na primeira requisição) ---------------- */
-const ESQUEMA = [
-  `CREATE TABLE IF NOT EXISTS auditoria (id INTEGER PRIMARY KEY AUTOINCREMENT, em TEXT NOT NULL DEFAULT (datetime('now')),
-     por_id TEXT, por_nome TEXT, alvo_id TEXT, data TEXT, acao TEXT NOT NULL, resumo TEXT, antes TEXT, depois TEXT)`,
-  'CREATE INDEX IF NOT EXISTS ix_aud_alvo ON auditoria(alvo_id, data)',
-  'CREATE INDEX IF NOT EXISTS ix_aud_em ON auditoria(em)',
-  `CREATE TABLE IF NOT EXISTS fechamentos (mes TEXT PRIMARY KEY, por_id TEXT, em TEXT NOT NULL DEFAULT (datetime('now')))`,
-  `CREATE TABLE IF NOT EXISTS liberacoes (id TEXT PRIMARY KEY, mot_id TEXT NOT NULL, escopo TEXT NOT NULL, ini TEXT NOT NULL, fim TEXT NOT NULL,
-     por_id TEXT, criada TEXT NOT NULL DEFAULT (datetime('now')), expira TEXT NOT NULL)`,
-];
+/* ---------------- esquema do banco ---------------- */
 const prontos = new WeakSet();
+const legado_ = async (env) => (await env.DB.prepare('PRAGMA table_info(dias)').all()).results.some((c) => c.name === 'json');
 async function garantirEsquema(env) {
   if (prontos.has(env.DB)) return;
-  await env.DB.batch(ESQUEMA.map((q) => env.DB.prepare(q)));
+  // banco antigo (dias em JSON, empresas em `config`): migra uma vez, numa transação
+  if (await legado_(env)) {
+    try { await env.DB.batch(MIGRAR.map((q) => env.DB.prepare(q))); }
+    catch (e) { if (await legado_(env)) throw e; } // outra requisição migrou primeiro
+  }
+  await env.DB.batch(TABELAS.map((q) => env.DB.prepare(q)));
   prontos.add(env.DB);
 }
 
@@ -142,7 +141,7 @@ export function cleanDiaBackup(v, u) {
   }));
   const o = {
     ent: n(v.ent), fal: n(v.fal), par: n(v.par), km: n(v.km), ini: tm(v.ini), fim: tm(v.fim), hr: n(v.hr), bex: n(v.bex),
-    bon: n(v.bon), gan: n(v.gan), obs: String(v.obs || '').slice(0, 500),
+    bon: n(v.bon), gan: n(v.gan), obs: '',
     dep: 0, un: n(v.un), rotas, desp: [],
     bonL: (Array.isArray(v.bonL) ? v.bonL : []).slice(0, 60).map((b) => ({ m: mot, e: idc(b && b.e), v: n(b && b.v) })),
   };
@@ -173,7 +172,7 @@ export function cleanDia(v, u, ctx) {
       km: nn(r.km), bex, ini: tm(r.ini), fim: tm(r.fim), hr: nn(r.hr) };
   });
   const empNome = (id, r) => ((E.find((x) => x.id === id) || {}).nome) || (r && r.en) || 'Empresa';
-  const dia = CALC.montarDia(ctx.data, rotas, [], String(v.obs || '').slice(0, 500), ctx.antigo || null, { E, mdef: mot, empNome, motNome: () => mn });
+  const dia = CALC.montarDia(ctx.data, rotas, [], '', ctx.antigo || null, { E, mdef: mot, empNome, motNome: () => mn });
   delete dia.base;
   return dia;
 }
@@ -188,7 +187,7 @@ function resumoDia(a, b) {
   if (Math.abs((a.gan || 0) - b.gan) > 0.004) m.push(`ganho ${brl(a.gan)}→${brl(b.gan)}`);
   if (a.km !== b.km) m.push(`km ${a.km}→${b.km}`);
   if (a.hr !== b.hr) m.push(`horas ${a.hr}→${b.hr}`);
-  return 'Editou o dia: ' + (m.length ? m.join('; ') : 'ajustes nas rotas ou observações');
+  return 'Editou o dia: ' + (m.length ? m.join('; ') : 'ajustes nas rotas');
 }
 // comando de auditoria (vai junto com a alteração, na mesma transação)
 const audCmd = (env, eu, o) => env.DB.prepare('INSERT INTO auditoria (por_id,por_nome,alvo_id,data,acao,resumo,antes,depois) VALUES (?,?,?,?,?,?,?,?)')
@@ -222,7 +221,6 @@ async function bloqueado(env, eu, motId, data) {
   const l = await env.DB.prepare("SELECT 1 x FROM liberacoes WHERE (mot_id=? OR mot_id='*') AND ini<=? AND fim>=? AND expira>datetime('now')").bind(motId, data, data).first();
   return !l;
 }
-const SQL_UPSERT = "INSERT INTO dias (usuario_id,data,json,atualizado) VALUES (?,?,?,datetime('now')) ON CONFLICT(usuario_id,data) DO UPDATE SET json=excluded.json, atualizado=excluded.atualizado";
 
 const MAXBODY = 2 * 1024 * 1024;
 async function corpo(request) {
@@ -231,12 +229,9 @@ async function corpo(request) {
   try { return JSON.parse(t || '{}'); } catch { const e = new Error('json'); e.http = 400; throw e; }
 }
 
-// grava vários dias de uma vez (batch, em blocos: o plano gratuito limita as consultas por requisição)
+// grava vários dias de uma vez (em blocos: o plano gratuito limita as consultas por requisição)
 async function gravarDias(env, lista) {
-  const sql = "INSERT INTO dias (usuario_id,data,json) VALUES (?,?,?) ON CONFLICT(usuario_id,data) DO UPDATE SET json=excluded.json, atualizado=datetime('now')";
-  for (let i = 0; i < lista.length; i += 40) {
-    await env.DB.batch(lista.slice(i, i + 40).map((x) => env.DB.prepare(sql).bind(x.id, x.data, JSON.stringify(x.dia))));
-  }
+  for (const parte of blocos(cmdsDias(env, lista), 40)) await env.DB.batch(parte);
 }
 // registro antigo (sem rotas) vira uma rota única
 function legado(v, emp, en) {
@@ -248,10 +243,14 @@ function legado(v, emp, en) {
 }
 
 /* ---------------- usuários ---------------- */
-const uOut = (r) => ({
+const uOut = (r, emps) => ({
   id: r.id, email: r.email, nome: r.nome, gestor: !!r.gestor, motorista: !!r.motorista,
-  veic: r.veic, placa: r.placa, emps: JSON.parse(r.emps || '[]'), ativo: !!r.ativo,
+  veic: r.veic, placa: r.placa, emps: emps || [], ativo: !!r.ativo,
 });
+const usuariosOut = async (env) => {
+  const m = await mapaEmps(env);
+  return (await env.DB.prepare('SELECT * FROM usuarios ORDER BY nome COLLATE NOCASE').all()).results.map((r) => uOut(r, m[r.id]));
+};
 const perfis = (o) => [o.gestor ? 'gestor' : '', o.motorista ? 'motorista' : ''].filter(Boolean).join(' e ');
 const novoId = () => 'u' + crypto.randomUUID().replace(/-/g, '').slice(0, 14);
 const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 120;
@@ -262,18 +261,15 @@ async function achar(env, email) {
     const ini = String(env.GESTOR_INICIAL || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
     if (ini.includes(email)) {
       const id = novoId();
-      await env.DB.prepare('INSERT INTO usuarios (id,email,nome,gestor,motorista,emps,ativo) VALUES (?,?,?,?,?,?,1)')
-        .bind(id, email, email.split('@')[0], 1, 0, '[]').run();
+      await env.DB.prepare('INSERT INTO usuarios (id,email,nome,gestor,motorista,ativo) VALUES (?,?,?,?,?,1)')
+        .bind(id, email, email.split('@')[0], 1, 0).run();
       u = await env.DB.prepare('SELECT * FROM usuarios WHERE id=?').bind(id).first();
     }
   }
   return u;
 }
 
-const cfgGeral = async (env) => {
-  const r = await env.DB.prepare("SELECT valor FROM config WHERE chave='geral'").first();
-  try { return cleanConfig(r ? JSON.parse(r.valor) : {}); } catch { return cleanConfig({}); }
-};
+const cfgGeral = (env) => lerConfig(env);
 const gestoresAtivos = async (env) =>
   (await env.DB.prepare('SELECT COUNT(*) c FROM usuarios WHERE gestor=1 AND ativo=1').first()).c;
 
@@ -301,12 +297,12 @@ export async function handle(request, env) {
     // GET /api/boot -> tudo que o app precisa para abrir
     if (m === 'GET' && seg[0] === 'boot' && seg.length === 1) {
       const cfg = await cfgGeral(env);
-      const all = (await env.DB.prepare('SELECT * FROM usuarios ORDER BY nome COLLATE NOCASE').all()).results.map(uOut);
+      const all = await usuariosOut(env);
       const cut = corte();
       let usuarios, config, dias, meses, libs;
       if (souG) {
         usuarios = all; config = cfg;
-        dias = (await env.DB.prepare('SELECT usuario_id,data,json FROM dias WHERE data>=? ORDER BY data').bind(cut).all()).results;
+        dias = await lerDias(env, { de: cut });
         meses = (await env.DB.prepare('SELECT DISTINCT substr(data,1,7) m FROM dias ORDER BY m').all()).results;
         libs = (await env.DB.prepare("SELECT * FROM liberacoes WHERE expira>datetime('now') ORDER BY criada DESC").all()).results;
       } else {
@@ -314,15 +310,15 @@ export async function handle(request, env) {
         usuarios = [{ ...me, email: undefined }];
         // motorista: só as empresas dele; vê a meta de taxa de sucesso, mas não a meta de ganhos
         config = { empresas: cfg.empresas.filter((e) => me.emps.includes(e.id)).map((e) => ({ ...e, metaGanho: 0 })) };
-        dias = (await env.DB.prepare('SELECT usuario_id,data,json FROM dias WHERE usuario_id=? AND data>=? ORDER BY data').bind(eu.id, cut).all()).results;
+        dias = await lerDias(env, { mot: eu.id, de: cut });
         meses = (await env.DB.prepare('SELECT DISTINCT substr(data,1,7) m FROM dias WHERE usuario_id=? ORDER BY m').bind(eu.id).all()).results;
         libs = (await env.DB.prepare("SELECT * FROM liberacoes WHERE (mot_id=? OR mot_id='*') AND expira>datetime('now') ORDER BY criada DESC").bind(eu.id).all()).results;
       }
       const fechados = (await env.DB.prepare('SELECT mes FROM fechamentos ORDER BY mes').all()).results.map((x) => x.mes);
       return J({
-        eu: uOut(eu), config, usuarios, desde: cut, meses: meses.map((x) => x.m),
+        eu: uOut(eu, (await mapaEmps(env))[eu.id]), config, usuarios, desde: cut, meses: meses.map((x) => x.m),
         fechamento: { fechados, liberacoes: libs.map((l) => ({ id: l.id, mot: l.mot_id, escopo: l.escopo, ini: l.ini, fim: l.fim, expira: l.expira })) },
-        dias: dias.map((d) => ({ mot: d.usuario_id, data: d.data, dia: semDesp(JSON.parse(d.json)) })),
+        dias: dias.map((d) => ({ mot: d.mot, data: d.data, dia: d.dia })),
       });
     }
 
@@ -331,26 +327,16 @@ export async function handle(request, env) {
       const de = url.searchParams.get('de') || '', ate = url.searchParams.get('ate') || '';
       if (!dataReal(de) || !dataReal(ate) || ate < de) return erro(400, 'periodo_invalido');
       if ((dUTC(ate) - dUTC(de)) / 864e5 > 400) return erro(400, 'periodo_grande');
-      const q = souG ? env.DB.prepare('SELECT usuario_id,data,json FROM dias WHERE data>=? AND data<=? ORDER BY data').bind(de, ate)
-        : env.DB.prepare('SELECT usuario_id,data,json FROM dias WHERE usuario_id=? AND data>=? AND data<=? ORDER BY data').bind(eu.id, de, ate);
-      return J({ dias: (await q.all()).results.map((d) => ({ mot: d.usuario_id, data: d.data, dia: semDesp(JSON.parse(d.json)) })) });
+      return J({ dias: (await lerDias(env, { de, ate, mot: souG ? '' : eu.id })).map((d) => ({ mot: d.mot, data: d.data, dia: d.dia })) });
     }
 
     // PUT /api/config  (gestor)
     if (seg[0] === 'config' && seg.length === 1 && m === 'PUT') {
       if (!souG) return erro(403, 'so_gestor');
       const c = cleanConfig(await corpo(request)), antes = await cfgGeral(env);
-      await env.DB.prepare("INSERT INTO config (chave,valor) VALUES ('geral',?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor")
-        .bind(JSON.stringify(c)).run();
+      for (const parte of blocos(cmdsConfig(env, c), 40)) await env.DB.batch(parte);
       const rc = resumoConfig(antes, c);
       if (rc) await aud(env, eu, { acao: 'config', resumo: 'Empresas: ' + rc, antes, depois: c });
-      // remove empresas apagadas das associações dos motoristas
-      const ids = c.empresas.map((e) => e.id);
-      const us = (await env.DB.prepare('SELECT id,emps FROM usuarios').all()).results;
-      for (const u of us) {
-        const ant = JSON.parse(u.emps || '[]'), novo = ant.filter((x) => ids.includes(x));
-        if (novo.length !== ant.length) await env.DB.prepare('UPDATE usuarios SET emps=? WHERE id=?').bind(JSON.stringify(novo), u.id).run();
-      }
       return J({ ok: true, config: c });
     }
 
@@ -358,7 +344,7 @@ export async function handle(request, env) {
     if (seg[0] === 'usuarios') {
       if (!souG) return erro(403, 'so_gestor');
       if (m === 'GET' && seg.length === 1) {
-        return J({ usuarios: (await env.DB.prepare('SELECT * FROM usuarios ORDER BY nome COLLATE NOCASE').all()).results.map(uOut) });
+        return J({ usuarios: await usuariosOut(env) });
       }
       const campos = async () => {
         const b = await corpo(request);
@@ -382,8 +368,10 @@ export async function handle(request, env) {
         const { o, e } = await campos(); if (e) return e;
         if (await env.DB.prepare('SELECT 1 x FROM usuarios WHERE email=?').bind(o.email).first()) return erro(409, 'email_ja_cadastrado');
         const id = novoId();
-        await env.DB.prepare('INSERT INTO usuarios (id,email,nome,gestor,motorista,veic,placa,emps,ativo) VALUES (?,?,?,?,?,?,?,?,?)')
-          .bind(id, o.email, o.nome, o.gestor, o.motorista, o.veic, o.placa, JSON.stringify(o.emps), o.ativo).run();
+        await env.DB.batch([
+          env.DB.prepare('INSERT INTO usuarios (id,email,nome,gestor,motorista,veic,placa,ativo) VALUES (?,?,?,?,?,?,?,?)')
+            .bind(id, o.email, o.nome, o.gestor, o.motorista, o.veic, o.placa, o.ativo),
+          ...cmdsEmps(env, id, o.emps)]);
         await aud(env, eu, { acao: 'usuario', alvo: id, resumo: `Cadastrou o usuário ${o.nome} (${perfis(o)})` });
         return J({ ok: true, id });
       }
@@ -394,12 +382,15 @@ export async function handle(request, env) {
         if (o.email !== alvo.email && await env.DB.prepare('SELECT 1 x FROM usuarios WHERE email=? AND id<>?').bind(o.email, alvo.id).first()) return erro(409, 'email_ja_cadastrado');
         if (alvo.id === eu.id && (!o.gestor || !o.ativo)) return erro(400, 'nao_remover_proprio_gestor');
         if (alvo.gestor && alvo.ativo && (!o.gestor || !o.ativo) && (await gestoresAtivos(env)) <= 1) return erro(400, 'ultimo_gestor');
-        await env.DB.prepare('UPDATE usuarios SET email=?,nome=?,gestor=?,motorista=?,veic=?,placa=?,emps=?,ativo=? WHERE id=?')
-          .bind(o.email, o.nome, o.gestor, o.motorista, o.veic, o.placa, JSON.stringify(o.emps), o.ativo, alvo.id).run();
+        const empsAnt = await empsDe(env, alvo.id);
+        await env.DB.batch([
+          env.DB.prepare('UPDATE usuarios SET email=?,nome=?,gestor=?,motorista=?,veic=?,placa=?,ativo=? WHERE id=?')
+            .bind(o.email, o.nome, o.gestor, o.motorista, o.veic, o.placa, o.ativo, alvo.id),
+          ...cmdsEmps(env, alvo.id, o.emps)]);
         const ch = [];
         if (alvo.nome !== o.nome) ch.push('nome'); if (alvo.email !== o.email) ch.push('e-mail');
-        if (perfis(uOut(alvo)) !== perfis(o)) ch.push('perfil'); if (!!alvo.ativo !== !!o.ativo) ch.push(o.ativo ? 'reativado' : 'desativado');
-        if (JSON.stringify(JSON.parse(alvo.emps || '[]').sort()) !== JSON.stringify([...o.emps].sort())) ch.push('empresas liberadas');
+        if (perfis(alvo) !== perfis(o)) ch.push('perfil'); if (!!alvo.ativo !== !!o.ativo) ch.push(o.ativo ? 'reativado' : 'desativado');
+        if (JSON.stringify([...empsAnt].sort()) !== JSON.stringify([...o.emps].sort())) ch.push('empresas liberadas');
         if (alvo.veic !== o.veic || alvo.placa !== o.placa) ch.push('veículo/placa');
         if (ch.length) await aud(env, eu, { acao: 'usuario', alvo: alvo.id, resumo: `Alterou o usuário ${o.nome}: ${ch.join(', ')}` });
         return J({ ok: true });
@@ -410,7 +401,7 @@ export async function handle(request, env) {
         if (alvo.id === eu.id) return erro(400, 'nao_remover_proprio_gestor');
         const tem = await env.DB.prepare('SELECT COUNT(*) c FROM dias WHERE usuario_id=?').bind(alvo.id).first();
         if (tem.c > 0) return erro(409, 'tem_registros', { dias: tem.c });
-        await env.DB.prepare('DELETE FROM usuarios WHERE id=?').bind(alvo.id).run();
+        await env.DB.batch([env.DB.prepare('DELETE FROM usuario_empresas WHERE usuario_id=?').bind(alvo.id), env.DB.prepare('DELETE FROM usuarios WHERE id=?').bind(alvo.id)]);
         await aud(env, eu, { acao: 'usuario', alvo: alvo.id, resumo: `Excluiu o usuário ${alvo.nome}` });
         return J({ ok: true });
       }
@@ -425,12 +416,11 @@ export async function handle(request, env) {
       if (!dono) return erro(404, 'motorista_inexistente');
       if (!dono.motorista) return erro(400, 'usuario_nao_e_motorista');
       if (await bloqueado(env, eu, mid, data)) return erro(403, 'mes_fechado', { data });
-      const antRow = await env.DB.prepare('SELECT json FROM dias WHERE usuario_id=? AND data=?').bind(mid, data).first();
-      const antigo = antRow ? JSON.parse(antRow.json) : null;
+      const antigo = await lerDia(env, mid, data);
       if (m === 'DELETE') {
         if (antigo) {
           await env.DB.batch([
-            env.DB.prepare('DELETE FROM dias WHERE usuario_id=? AND data=?').bind(mid, data),
+            ...cmdApagarDia(env, mid, data),
             audCmd(env, eu, { acao: 'dia', alvo: mid, data, resumo: resumoDia(antigo, null), antes: semDesp(antigo) }),
           ]);
         }
@@ -440,14 +430,14 @@ export async function handle(request, env) {
       const dia = cleanDia(await corpo(request), dono, { data, E: cfg.empresas, antigo, restringe: !souG });
       if (!dia.rotas.length) return erro(400, 'sem_rotas');
       // empresa precisa estar liberada ao motorista (ou já constar no registro salvo)
-      const permitidas = JSON.parse(dono.emps || '[]'), existentes = cfg.empresas.map((e) => e.id);
+      const permitidas = await empsDe(env, mid), existentes = cfg.empresas.map((e) => e.id);
       const jaTinha = antigo ? (antigo.rotas || []).map((r) => r.emp) : [];
       for (const r of dia.rotas) {
         if (!existentes.includes(r.emp) && !jaTinha.includes(r.emp)) return erro(400, 'empresa_invalida', { emp: r.emp });
         if (!permitidas.includes(r.emp) && !jaTinha.includes(r.emp)) return erro(403, 'empresa_nao_liberada', { emp: r.emp });
       }
-      const cmds = [env.DB.prepare(SQL_UPSERT).bind(mid, data, JSON.stringify(dia))];
-      if (JSON.stringify(semDesp(antigo)) !== JSON.stringify(dia)) {
+      const cmds = cmdsDias(env, [{ id: mid, data, dia }]);
+      if (estavel(semDesp(antigo)) !== estavel(dia)) {
         cmds.push(audCmd(env, eu, { acao: 'dia', alvo: mid, data, resumo: resumoDia(antigo, dia), antes: semDesp(antigo), depois: dia }));
       }
       await env.DB.batch(cmds);
@@ -516,30 +506,30 @@ export async function handle(request, env) {
     if (seg[0] === 'recalcular' && seg.length === 1 && m === 'POST') {
       if (!souG) return erro(403, 'so_gestor');
       const cfg = await cfgGeral(env);
-      const rows = (await env.DB.prepare('SELECT d.usuario_id,d.data,d.json,u.nome,u.email FROM dias d JOIN usuarios u ON u.id=d.usuario_id ORDER BY d.data').all()).results;
-      const cmds = [];
+      const us = Object.fromEntries((await env.DB.prepare('SELECT id,nome,email FROM usuarios').all()).results.map((u) => [u.id, u]));
+      const rows = await lerDias(env), mudados = [], auds = [];
       for (const r of rows) {
-        const a = JSON.parse(r.json);
+        const a = r.dia;
         if (!Array.isArray(a.rotas) || !a.rotas.length) continue;
-        const b = cleanDia(a, { id: r.usuario_id, nome: r.nome, email: r.email }, { data: r.data, E: cfg.empresas, antigo: a, restringe: false });
-        if (Math.abs(b.gan - (+a.gan || 0)) > 0.004 || (a.bonE && JSON.stringify(b.bonE) !== JSON.stringify(a.bonE))) {
-          cmds.push(env.DB.prepare(SQL_UPSERT).bind(r.usuario_id, r.data, JSON.stringify(b)));
-          cmds.push(audCmd(env, eu, { acao: 'recalcular', alvo: r.usuario_id, data: r.data, resumo: `Recalculou o bônus: ganho ${brl(a.gan)}→${brl(b.gan)}`, antes: semDesp(a), depois: b }));
+        const b = cleanDia(a, us[r.mot], { data: r.data, E: cfg.empresas, antigo: a, restringe: false });
+        if (Math.abs(b.gan - (+a.gan || 0)) > 0.004 || estavel(b.bonE) !== estavel(a.bonE)) {
+          mudados.push({ id: r.mot, data: r.data, dia: b });
+          auds.push(audCmd(env, eu, { acao: 'recalcular', alvo: r.mot, data: r.data, resumo: `Recalculou o bônus: ganho ${brl(a.gan)}→${brl(b.gan)}`, antes: semDesp(a), depois: b }));
         }
       }
+      const cmds = [...cmdsDias(env, mudados), ...auds];
       for (let i = 0; i < cmds.length; i += 40) await env.DB.batch(cmds.slice(i, i + 40));
-      return J({ ok: true, alterados: cmds.length / 2 });
+      return J({ ok: true, alterados: mudados.length });
     }
 
     // /api/backup (gestor)
     if (seg[0] === 'backup' && seg.length === 1) {
       if (!souG) return erro(403, 'so_gestor');
       if (m === 'GET') {
-        const us = (await env.DB.prepare('SELECT * FROM usuarios').all()).results;
-        const dias = (await env.DB.prepare('SELECT usuario_id,data,json FROM dias ORDER BY data').all()).results;
+        const us = await usuariosOut(env), dias = await lerDias(env);
         const email = Object.fromEntries(us.map((u) => [u.id, u.email]));
-        return J({ v: 3, em: new Date().toISOString(), config: await cfgGeral(env), usuarios: us.map(uOut),
-          dias: dias.map((d) => ({ email: email[d.usuario_id], data: d.data, dia: semDesp(JSON.parse(d.json)) })) });
+        return J({ v: 3, em: new Date().toISOString(), config: await cfgGeral(env), usuarios: us,
+          dias: dias.map((d) => ({ email: email[d.mot], data: d.data, dia: d.dia })) });
       }
       if (m === 'POST') {
         const b = await corpo(request);
@@ -551,7 +541,7 @@ export async function handle(request, env) {
           let cfgAtual = await cfgGeral(env), emp = 0;
           if (b.m && Array.isArray(b.m.empresas) && b.m.empresas.length && !cfgAtual.empresas.length) {
             cfgAtual = cleanConfig({ empresas: b.m.empresas });
-            await env.DB.prepare("INSERT INTO config (chave,valor) VALUES ('geral',?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor").bind(JSON.stringify(cfgAtual)).run();
+            for (const parte of blocos(cmdsConfig(env, cfgAtual), 40)) await env.DB.batch(parte);
             emp = cfgAtual.empresas.length;
           }
           const d0 = cfgAtual.empresas[0] || { id: 'padrao', nome: 'Padrão' };
@@ -582,7 +572,7 @@ export async function handle(request, env) {
           const qtd = lista.length;
           await aud(env, eu, { acao: 'backup', resumo: `Restaurou ${qtd} dia(s) de um backup` });
           if (b.config && Array.isArray(b.config.empresas) && b.config.empresas.length) {
-            await env.DB.prepare("INSERT INTO config (chave,valor) VALUES ('geral',?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor").bind(JSON.stringify(cleanConfig(b.config))).run();
+            for (const parte of blocos(cmdsConfig(env, cleanConfig(b.config)), 40)) await env.DB.batch(parte);
           }
           return J({ ok: true, dias: qtd, ignorados: ign });
         }

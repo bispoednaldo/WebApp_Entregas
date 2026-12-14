@@ -22,7 +22,7 @@ assert.match(q('#l-bon').textContent,/acumulativa ou condicional/);
 q('#l-bon button[data-modo=acum]').click();
 assert.match(q('#l-bon').textContent,/tem validade/);
 q('#l-bon button[data-val=sim]').click();
-let r=q('#l-bon .f2');const ins=[...r.querySelectorAll('input')].filter(i=>i.type==='number');type(r.querySelector('input[type=text]'),'Campanha de Natal');
+let r=q('#l-bon .f2');const ins=[...r.querySelectorAll('input')].filter(i=>i.type==='number'||i.inputMode==='decimal');type(r.querySelector('input[type=text]'),'Campanha de Natal');
 assert.equal(r.querySelectorAll('input[type=date]').length,2);
 type(ins[0],70);const se=r.querySelectorAll('select');se[1].value='fixo';ev(se[1],'change');type(ins[1],50);
 // salvar sem datas -> bloqueia
@@ -32,7 +32,7 @@ const dts=[...q('#l-bon .f2').querySelectorAll('input[type=date]')];type(dts[0],
 // segunda regra recorrente
 btn(q('#l-bon'),'+ Adicionar regra').click();q('#l-bon button[data-modo=acum]').click();q('#l-bon button[data-val=nao]').click();
 const rr=[...d.querySelectorAll('#l-bon .f2')][1];assert.equal(rr.querySelectorAll('input[type=date]').length,0);
-const rin=[...rr.querySelectorAll('input')].filter(i=>i.type==='number');type(rr.querySelector('input[type=text]'),'Meta mensal');type(rin[0],100);const s2=rr.querySelectorAll('select');s2[1].value='fixo';ev(s2[1],'change');type(rin[1],10);
+const rin=[...rr.querySelectorAll('input')].filter(i=>i.type==='number'||i.inputMode==='decimal');type(rr.querySelector('input[type=text]'),'Meta mensal');type(rin[0],100);const s2=rr.querySelectorAll('select');s2[1].value='fixo';ev(s2[1],'change');type(rin[1],10);
 tab('st','val');tab('vt','pct');type(q('#l-pct input'),'4.5');
 q('#ep-edit .csave').click();await sleep(200);
 const regras=w.eval('meta.empresas[0].regras');

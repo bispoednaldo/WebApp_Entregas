@@ -212,6 +212,8 @@ h2{font-size:16px;margin:4px 0 12px}
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M2 21h20M8 8h3M8 12h3M8 16h3"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1.2 1.2C7.8 18.7 7 20.2 7 22M14 14.7V17c0 .6.5 1 1.2 1.2 1 .5 1.8 2 1.8 3.8M18 2H6v7a6 6 0 0 0 12 0V2z"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
@@ -257,10 +259,14 @@ h2{font-size:16px;margin:4px 0 12px}
   <section id="v-mais" hidden>
     <h2>Mais</h2>
     <div class="card" style="padding:4px 14px">
+      <button type="button" class="mrow" data-v="dias"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-cal"/></svg><div><b>Dias</b><div class="mut">Registros do mês: abrir, editar e excluir</div></div><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
+      <button type="button" class="mrow" data-v="rel"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><div><b>Relatórios</b><div class="mut">PDF, Excel e planilha do período</div></div><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
       <button type="button" class="mrow" data-v="cfg"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-gear"/></svg><div><b>Configurações</b><div class="mut">Empresas, usuários, fechamento, histórico e backup</div></div><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
       <button type="button" class="mrow" data-v="conta"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-user"/></svg><div><b>Conta</b><div class="mut">Tema, perfil e sair</div></div><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
     </div>
   </section>
+  <section id="v-mot" hidden></section>
+  <section id="v-emp" hidden></section>
   <section id="v-meta" hidden></section>
 
   <section id="v-conta" hidden></section>
@@ -381,8 +387,10 @@ h2{font-size:16px;margin:4px 0 12px}
 <nav id="nav" aria-label="Seções do app">
   <button class="tb" data-v="res"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-home"/></svg>Início</button>
   <button class="tb" data-v="dias"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-cal"/></svg>Dias</button>
+  <button class="tb" data-v="mot" hidden><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-truck"/></svg>Motorista</button>
   <button class="p" id="add" aria-label="Registrar dia"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
   <button class="tb" data-v="rel"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>Relatórios</button>
+  <button class="tb" data-v="emp" hidden><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-building"/></svg>Empresas</button>
   <button class="tb" data-v="meta"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-target"/></svg>Meta</button>
   <button class="tb" data-v="mais"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-more"/></svg>Mais</button>
 </nav>
@@ -408,8 +416,6 @@ h2{font-size:16px;margin:4px 0 12px}
     <div id="dwrap" class="dsh"><button type="button" id="dtog" class="dhd" aria-expanded="false" aria-controls="dbody"><span><svg class="ic sm" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> Despesas · só neste aparelho</span><b id="dtot">+ Adicionar</b></button><div id="dbody" hidden><div id="desps"></div><button type="button" id="dadd" class="g">+ Adicionar despesa</button><div class="mut">Ficam só neste aparelho: o gestor não as vê.</div></div></div>
     <div class="est" id="prev_g"></div>
     <p class="neg" id="fmsg" style="font-size:13px;margin:0"></p>
-    <details class="more" id="mais"><summary>Observações e histórico</summary><label style="margin-top:6px">Bônus / observações</label><textarea id="f_obs" rows="2"></textarea>
-    <details id="hist_dia" hidden style="margin-top:8px"><summary class="mut" style="cursor:pointer">Histórico deste dia</summary><div id="l-hd" class="mut" style="margin-top:6px"></div></details></details>
     <div class="row sp foot"><button type="button" id="del" class="g neg" style="display:none">Excluir</button><button class="p pl" id="sv">Salvar dia</button></div>
   </form>
 </dialog>
@@ -418,6 +424,15 @@ h2{font-size:16px;margin:4px 0 12px}
 <script>
 const $=s=>document.querySelector(s);
 const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
+// campos de valor/percentual: texto com vírgula, sempre exibidos com duas casas (2,50)
+const parseBR=x=>{let t=String(x==null?'':x).replace(/[\sR$%]/g,'');if(!t)return 0;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const v=parseFloat(t);return isFinite(v)?v:0};
+function moeda(n,v,set){
+  n.type='text';n.inputMode='decimal';n.autocomplete='off';n.removeAttribute('step');n.removeAttribute('min');n.removeAttribute('max');
+  n.value=(v===''||v==null||!(+v))?'':(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  n.addEventListener('input',()=>set(parseBR(n.value)));
+  n.addEventListener('blur',()=>{if(n.value.trim()!=='')n.value=(parseBR(n.value)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})});
+  return n;
+}
 const pf=n=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pct=n=>isFinite(n)?pf(n*100)+'%':'—';
 const brl=n=>(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -509,7 +524,7 @@ function mesclar(L){
   return {rotas:L.flatMap(d=>d.rotas||[]),desp:L.flatMap(d=>d.desp||[]),bonL:L.flatMap(d=>d.bonL||[]),bonE,
     ent,fal:s('fal'),par:s('par'),km:s('km'),hr:Math.round(s('hr')*100)/100,bex:s('bex'),bon:s('bon'),gan:s('gan'),dep:s('dep'),
     ini:L.map(d=>d.ini).filter(Boolean).sort()[0]||'',fim:L.map(d=>d.fim).filter(Boolean).sort().slice(-1)[0]||'',
-    obs:L.map(d=>d.obs).filter(Boolean).join(' | '),un:ent?Math.round(L.reduce((a,d)=>a+(+d.un||0)*(+d.ent||0),0)/ent*100)/100:0};
+    un:ent?Math.round(L.reduce((a,d)=>a+(+d.un||0)*(+d.ent||0),0)/ent*100)/100:0};
 }
 // um registro por (data, motorista) no banco; para os cálculos o dia é a soma de todos os motoristas
 function rebuild(){entries={};Object.keys(docs).forEach(k=>{const L=Object.values(docs[k]);if(L.length)entries[k]=L.length===1?L[0]:mesclar(L)})}
@@ -638,18 +653,18 @@ new MutationObserver(()=>{if(!a11yAg){a11yAg=true;Promise.resolve().then(a11y)}}
 a11y();
 function render(){
   if(!eu)return;
-  if((view==='cfg'||view==='mais')&&!isG())view='res';
+  if((view==='cfg'||view==='mais'||view==='mot'||view==='emp')&&!isG())view='res';
   document.querySelectorAll('section').forEach(x=>x.hidden=x.id!=='v-'+view);
   if(view==='meta'&&(isG()||!eu.motorista))view='res';
-  const maisb=document.querySelector('#nav [data-v="mais"]');if(maisb)maisb.hidden=!isG();
+  document.querySelectorAll('#nav [data-v]').forEach(b=>{const v=b.dataset.v;b.hidden=isG()?(v==='dias'||v==='rel'||v==='meta'):(v==='mot'||v==='emp'||v==='mais')});
   $('#cbtn').hidden=isG();$('#mpill').hidden=!(isG()&&view==='res');
-  const metb=document.querySelector('#nav [data-v="meta"]');if(metb)metb.hidden=isG()||!eu.motorista;
+  const metb=document.querySelector('#nav [data-v="meta"]');if(metb&&!isG())metb.hidden=!eu.motorista;
   const rm=document.querySelector('[data-rs="m"]');if(rm)rm.hidden=!isG();
-  document.querySelectorAll('#nav [data-v],#cbtn').forEach(b=>{const on=b.dataset.v===view||(b.dataset.v==='mais'&&(view==='cfg'||view==='conta'));b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(view==='res')renderRes();else if(view==='dias')renderDias();else if(view==='rel')fillRelMonths();else if(view==='conta')drawConta();else if(view==='meta')drawMeta();
+  document.querySelectorAll('#nav [data-v],#cbtn').forEach(b=>{const on=b.dataset.v===view||(b.dataset.v==='mais'&&isG()&&['cfg','conta','dias','rel'].includes(view));b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(view==='res')renderRes();else if(view==='dias')renderDias();else if(view==='rel')fillRelMonths();else if(view==='conta')drawConta();else if(view==='meta')drawMeta();else if(view==='mot'||view==='emp')renderPf(view);
 }
 function setView(v){
-  view=v;if(v==='res')resMes=hoje().slice(0,7);if(v==='meta')metaD=null;
+  view=v;if(v==='res')resMes=hoje().slice(0,7);if(v==='mot'||v==='emp')PF[v].mes=hoje().slice(0,7);if(v==='meta')metaD=null;
   if(v==='cfg'){cfgS.eid=null;openCfg()}
   if(v==='rel')syncRel();
   window.scrollTo(0,0);render();
@@ -670,13 +685,25 @@ function periodoAnt(cur){
   const dia=cur===hoje().slice(0,7)?+hoje().slice(8):new Date(+cur.slice(0,4),+cur.slice(5),0).getDate(),d=Math.min(dia,ult);
   return {pm,d,lim:pm+'-'+String(d).padStart(2,'0')};
 }
-function compHero(cur,s,comp){
-  const {pm,d,lim}=periodoAnt(cur),cnt=`${s.dias} dia(s) · ${s.rotas} rota(s)`;
-  const pl=inMonth(pm).filter(([k])=>k<=lim).map(r=>comp?visao(r[1],{emp:comp}):r[1]).filter(Boolean);
-  if(!pl.length)return `<div class="hl2" style="margin-top:6px">${cnt}</div>`;
-  const p=calc(pl),dp=p.ger>0?(s.ger-p.ger)/p.ger*100:NaN,nm=mname(pm).split(' ')[0];
-  return (isNaN(dp)?'':`<div class="cp ${dp>=0?'up':'dn'}">${ic(dp>=0?'up':'down','sm')} ${dp>=0?'+':'−'}${pf(Math.abs(dp))}% vs mesmo período de ${nm}</div>`)
-    +`<div class="hl2" style="margin-top:2px">1 a ${d} de ${nm}: ${brl(p.ger)} · ${cnt}</div>`;
+const compPend=new Set(),compCarga=new Set();
+// o mês anterior precisa estar carregado para comparar (o gestor só carrega o mês aberto)
+function carregaAnt(cur){
+  const pm=dMes(cur,-1);
+  if(!precisaCarga(pm)||compCarga.has(pm))return;
+  compCarga.add(pm);compPend.add(pm);
+  garantirMes(pm).then(ch=>{compPend.delete(pm);if(ch&&(view==='res'||view==='mot'||view==='emp'))render()},()=>compPend.delete(pm));
+}
+// campo: 'ger' (ganho bruto, gestor) ou 'liq' (líquido, motorista)
+function compHero(cur,s,comp,campo){
+  campo=campo||'ger';const f=comp&&typeof comp==='object'?comp:(comp?{emp:comp}:null);
+  const {pm,d,lim}=periodoAnt(cur),nm=mname(pm).split(' ')[0],cnt=campo==='ger'?`<div class="hl2" style="margin-top:2px">${s.dias} dia(s) · ${s.rotas} rota(s)</div>`:'';
+  if(compPend.has(pm))return `<div class="hl2" style="margin-top:8px">Carregando comparativo com ${nm}…</div>`+cnt;
+  const pl=inMonth(pm).filter(([k])=>k<=lim).map(r=>f?visao(r[1],f):r[1]).filter(Boolean);
+  const p=pl.length?calc(pl):null,base=p?p[campo]:0;
+  if(!(base>0))return `<div class="hl2" style="margin-top:8px">Sem registros de 1 a ${d} de ${nm} para comparar.</div>`+cnt;
+  const dp=(s[campo]-base)/base*100;
+  return `<div class="cp ${dp>=0?'up':'dn'}">${ic(dp>=0?'up':'down','sm')} ${dp>=0?'+':'−'}${pf(Math.abs(dp))}% vs mesmo período de ${nm}</div>`
+    +`<div class="hl2" style="margin-top:2px">1 a ${d} de ${nm}: ${brl(base)}${campo==='ger'?` · ${s.dias} dia(s) · ${s.rotas} rota(s)`:''}</div>`;
 }
 // avisos para o gestor: taxa abaixo da meta e motorista parado
 function metasMot(list){
@@ -739,9 +766,10 @@ const PALD=['#ee4d2d','#2563eb','#0b9a6a','#f5a524','#8b5cf6','#64748b','#ec4899
 const metaK=()=>'entregas_meta_'+(eu&&eu.id);
 function lerMeta(){try{const o=JSON.parse(localStorage.getItem(metaK())||'null');return o&&typeof o==='object'?{mes:Math.max(0,+o.mes||0),pt:o.pt==='mes'?'mes':'sem',pv:Math.max(0,+o.pv||0)}:{mes:0,pt:'sem',pv:0}}catch(e){return {mes:0,pt:'sem',pv:0}}}
 function gravMeta(o){try{localStorage.setItem(metaK(),JSON.stringify(o));return true}catch(e){aviso('Não foi possível salvar neste aparelho.');return false}}
-function mselHtml(){
+function mselHtml(mes,at){
+  mes=mes||resMes;at=at||'data-rm';
   const cur=hoje().slice(0,7),ms=months(),min=ms[ms.length-1]||cur;
-  return `<div class="msel" role="group" aria-label="Mês exibido"><button type="button" data-rm="-1" aria-label="Mês anterior"${resMes<=min?' disabled':''}>${ic('left')}</button><b>${cap(mname(resMes))}</b><button type="button" data-rm="1" aria-label="Próximo mês"${resMes>=cur?' disabled':''}>${ic('right')}</button></div>`;
+  return `<div class="msel" role="group" aria-label="Mês exibido"><button type="button" ${at}="-1" aria-label="Mês anterior"${mes<=min?' disabled':''}>${ic('left')}</button><b>${cap(mname(mes))}</b><button type="button" ${at}="1" aria-label="Próximo mês"${mes>=cur?' disabled':''}>${ic('right')}</button></div>`;
 }
 const kc=(l,v,s,cls='')=>`<div class="kpi kc"><div class="l">${l}</div><div class="v ${cls}">${v}</div><div class="s">${s||''}</div></div>`;
 function despDonut(ce,s){
@@ -754,21 +782,28 @@ function despDonut(ce,s){
     <div class="lg">${ce.map(([c,v])=>`<div><i style="background:${cor(c)}"></i><span>${esc(c)}</span><b>${brl(v)}</b><span class="mut" style="width:38px;text-align:right">${pf(v/tot*100)}%</span></div>`).join('')}</div></div>
     <div class="row sp" style="border-top:1px solid var(--bd);margin-top:12px;padding-top:10px"><span class="mut">Bruto ${brl(s.ger)} − despesas ${brl(s.dep)}</span><b>${brl(s.liq)}</b></div></div>`;
 }
-const MABR=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const evoCarga=new Set();
-function evoHtml(cur){
-  const ms=[];for(let i=5;i>=0;i--)ms.push(dMes(cur,-i));
-  const L=ms;
-  L.forEach(m=>{if(precisaCarga(m)&&!evoCarga.has(m)){evoCarga.add(m);garantirMes(m).then(ch=>{if(ch&&view==='res'&&!isG())renderRes()})}});
-  const V=L.map(m=>({m,v:calc(inMonth(m).map(r=>r[1])).liq})),mx=Math.max(1,...V.map(x=>x.v)),M=lerMeta().mes;
-  const W=320,H=150,top=22,bot=22,ph=H-top-bot,bw=Math.min(36,(W-20)/V.length-12),st=(W-20)/V.length;
-  const k=n=>n>=1000?pf(n/1000)+' mil':pf(n);
-  const bars=V.map((x,i)=>{const h=Math.max(2,x.v/mx*ph),cx=10+st*i+st/2,y=top+ph-h,on=x.m===cur;
-    return `<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${on?'var(--acb)':'var(--acl)'}"/><text x="${cx.toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--tx)">${x.v>0?k(x.v):''}</text><text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="${on?700:500}" fill="${on?'var(--tx)':'var(--mut)'}">${MABR[+x.m.slice(5)-1]}</text>`}).join('');
-  const ml=M>0&&M<=mx*1.05?`<line x1="10" x2="${W-10}" y1="${(top+ph-M/mx*ph).toFixed(1)}" y2="${(top+ph-M/mx*ph).toFixed(1)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="4 3"/>`:'';
-  const tot=V.map(x=>`${MABR[+x.m.slice(5)-1]} ${brl(x.v)}`).join(', ');
-  return `<div class="card"><div class="row sp"><b>Evolução mensal</b><span class="mut">líquido · últimos 6 meses</span></div>
-    <svg class="evo" role="img" aria-label="Líquido por mês: ${tot}" viewBox="0 0 ${W} ${H}">${ml}${bars}</svg>${ml?'<div class="mut" style="margin-top:2px"><span style="color:var(--ok)">- - -</span> meta mensal</div>':''}</div>`;
+const EVOK='entregas_evo';
+let evoV=(()=>{try{return localStorage.getItem(EVOK)==='sem'?'sem':'dia'}catch(e){return 'dia'}})();
+// líquido por dia ou por semana (segunda a domingo) do mês exibido
+function evoHtml(cur,o){
+  o=o||{};const campo=o.campo||'liq',rot=campo==='liq'?'líquido':'ganho';
+  const ult=new Date(+cur.slice(0,4),+cur.slice(5),0).getDate(),pd=n=>cur+'-'+String(n).padStart(2,'0');
+  const rows=o.rows||inMonth(cur),liqDe=(a,b)=>calc(rows.filter(([k])=>k>=pd(a)&&k<=pd(b)).map(r=>r[1]))[campo];
+  let V=[];
+  if(evoV==='dia'){for(let n=1;n<=ult;n++)V.push({a:n,b:n,t:String(n),v:liqDe(n,n)})}
+  else{let a=1;for(let n=1;n<=ult;n++){const dow=(new Date(+cur.slice(0,4),+cur.slice(5)-1,n).getDay()+6)%7;if(dow===6||n===ult){V.push({a,b:n,t:a===n?String(a):a+'–'+n,v:liqDe(a,n)});a=n+1}}}
+  const mx=Math.max(1,...V.map(x=>x.v)),W=320,H=150,top=22,bot=22,ph=H-top-bot,st=(W-20)/V.length,dia=evoV==='dia',bw=dia?Math.max(3,st-3):Math.min(36,st-12);
+  const k=n=>n>=1000?pf(n/1000)+' mil':pf(n),maxI=V.findIndex(x=>x.v===mx&&x.v>0);
+  const hojeK=hoje(),bars=V.map((x,i)=>{const h=Math.max(2,x.v/mx*ph),cx=10+st*i+st/2,y=top+ph-h,on=hojeK>=pd(x.a)&&hojeK<=pd(x.b),fut=pd(x.a)>hojeK&&cur===hojeK.slice(0,7);
+    const lab=dia?(i===maxI):x.v>0,tl=dia?(x.a===1||(x.a%5===0&&ult-x.a>=3)||x.a===ult):true;
+    return (fut?'':`<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${dia?2:5}" fill="${on?'var(--acb)':'var(--acl)'}"/>`)
+      +(lab&&x.v>0?`<text x="${Math.min(W-18,Math.max(18,cx)).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--tx)">${k(x.v)}</text>`:'')
+      +(tl?`<text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="${dia?10:11}" font-weight="${on?700:500}" fill="${on?'var(--tx)':'var(--mut)'}">${x.t}</text>`:'')}).join('');
+  const tot=V.filter(x=>x.v>0).map(x=>`${dia?'dia ':'semana '}${x.t} ${brl(x.v)}`).join(', ')||'sem registros';
+  const bt=[['dia','Diário'],['sem','Semanal']].map(([v,t])=>`<button type="button" data-ev="${v}" class="${v===evoV?'on':''}" aria-pressed="${v===evoV}">${t}</button>`).join('');
+  return `<div class="card"><div class="row sp"><b>Evolução</b><span class="mut">${rot} · ${mname(cur).split(' ')[0]}</span></div>
+    <div class="tabs s2" role="group" aria-label="Visualização da evolução" style="margin:10px 0 0">${bt}</div>
+    <svg class="evo" role="img" aria-label="${cap(rot)} ${dia?'por dia':'por semana'}: ${tot}" viewBox="0 0 ${W} ${H}">${bars}</svg></div>`;
 }
 function pillMes(cur){
   const sel=$('#mp-sel'),ms=months();if(!ms.includes(cur))ms.push(cur);
@@ -787,6 +822,7 @@ function renderRes(){
   if(comp)rows=rows.map(([k,e])=>[k,visao(e,{emp:comp})]).filter(r=>r[1]);
   const list=rows.map(r=>r[1]), s=calc(list);
   const pe0=porEmpresa(list,true);
+  carregaAnt(cur);
   let h=chipsHtml(comp)+(G?'':mselHtml());
   if(G)pillMes(cur);
   if(G){
@@ -795,8 +831,8 @@ function renderRes(){
     h+=`<div class="hero"><div class="hl2">${comp?'Ganho bruto · '+esc(em.nome):'Ganho no mês'}</div><div class="hv">${brl(s.ger)}</div>${compHero(cur,s,comp)}${comp&&bon?`<div class="hl2">bônus ${brl(bon)}</div>`:''}</div>`;
   }else{
     const M=lerMeta(),pm=M.mes>0?Math.min(100,Math.max(0,s.liq/M.mes*100)):0,C=2*Math.PI*40;
-    h+=`<div class="hero rg"><svg aria-hidden="true" width="92" height="92" viewBox="0 0 100 100" style="flex:none"><circle cx="50" cy="50" r="40" fill="none" stroke="#3a3f49" stroke-width="12"/>${M.mes>0?`<circle cx="50" cy="50" r="40" fill="none" stroke="#ff6b47" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pm/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="57" text-anchor="middle" font-weight="800" font-size="22" fill="#fff">${M.mes>0?pf(pm)+'%':'—'}</text></svg>
-      <div style="min-width:0"><div class="hl2">Líquido no mês</div><div class="hv m">${brl(s.liq)}</div><div class="hl2">bruto ${brl(s.ger)} · despesas ${brl(s.dep)}</div><div class="hl2">${M.mes>0?'meta '+brl(M.mes)+' · ':'sem meta mensal (aba Meta) · '}${s.dias} dia(s)</div></div></div>`;
+    h+=`<div class="hero rg"><svg aria-hidden="true" width="92" height="92" viewBox="0 0 100 100" style="flex:none"><circle cx="50" cy="50" r="40" fill="none" stroke="#3a3f49" stroke-width="12"/>${M.mes>0?`<circle cx="50" cy="50" r="40" fill="none" stroke="#ff6b47" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pm/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="55" text-anchor="middle" font-weight="800" font-size="15" fill="#fff">${M.mes>0?pf(pm)+'%':'—'}</text></svg>
+      <div style="min-width:0"><div class="hl2">Líquido no mês</div><div class="hv m">${brl(s.liq)}</div>${compHero(cur,s,'','liq')}</div></div>`;
     if(isCur){
       const hk=hoje(),mj=entries[hk];
       h+=`<div class="card hoje"><div><b>${mj?'Hoje: '+num(mj.ent,0)+' pacote(s) · '+brl((+mj.gan||0)-(+mj.dep||0))+' líquidos':'Hoje ainda sem registro'}</b><div class="mut">${mj?'Toque para conferir ou ajustar.':'Lance os pacotes ao fim da rota.'}</div></div><button type="button" class="p" data-hoje="1">${mj?'Abrir':'Registrar'}</button></div>`;
@@ -829,6 +865,73 @@ function renderRes(){
   if(!G){const cats={};list.forEach(e=>despDe(e).forEach(d=>cats[d.cat]=(cats[d.cat]||0)+(+d.val||0)));h+=despDonut(Object.entries(cats).sort((a,b)=>b[1]-a[1]),s)}
   $('#v-res').innerHTML=h;
 }
+/* ---------- gestor: seções Motorista e Empresas (KPIs, indicadores e desempenho da pessoa/empresa escolhida) ---------- */
+const PF={mot:{id:'',mes:hoje().slice(0,7)},emp:{id:'',mes:hoje().slice(0,7)}};
+// por motorista no mês: pacotes, horas, dias e ganho (base da comparação com a equipe)
+function equipeMot(mes){
+  const rows=inMonth(mes),out={},M0=motoristas()[0].id;
+  rows.forEach(([k,e])=>{const vistos=new Set();rotasDe(e).forEach(r=>{const id=r.mot||M0,o=out[id]||(out[id]={ent:0,fal:0,hr:0,dias:0,ganho:0});o.ent+=+r.ent||0;o.fal+=+r.fal||0;o.hr+=rotaHoras(r);if(!vistos.has(id)){vistos.add(id);o.dias++}})});
+  porMotorista(rows.map(r=>r[1]),false).forEach(o=>{if(out[o.id])out[o.id].ganho=o.ganho});
+  return out;
+}
+function compEquipe(mes,id){
+  const T=equipeMot(mes),ids=Object.keys(T).filter(x=>T[x].ent+T[x].fal>0);
+  if(!T[id]||!ids.includes(id)||ids.length<2)return '';
+  const MT=[['Taxa de sucesso',o=>(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,pct],['Pacotes por dia',o=>o.dias?o.ent/o.dias:NaN,v=>num(v,1)],['Ganho por hora',o=>o.hr?o.ganho/o.hr:NaN,brl]];
+  const R=MT.map(([l,f,fm])=>{
+    const vals=ids.map(x=>f(T[x])).filter(v=>!isNaN(v)),v=f(T[id]);if(isNaN(v))return '';
+    const med=vals.reduce((a,b)=>a+b,0)/vals.length,pos=vals.filter(x=>x>v).length+1,dp=med>0?(v-med)/med*100:NaN;
+    return `<div class="r"><div><div style="font-weight:600">${l}</div><div class="mut">equipe ${fm(med)} · ${pos}º de ${vals.length}</div></div><div style="text-align:right"><b>${fm(v)}</b>${isNaN(dp)?'':`<div class="${dp>=0?'pos':'neg'}" style="font-size:12px">${ic(dp>=0?'up':'down','sm')} ${pf(Math.abs(dp))}%</div>`}</div></div>`}).join('');
+  return `<div class="card kl"><b style="display:block;margin-bottom:2px">Comparação com a equipe</b><div class="mut" style="margin-bottom:2px">Média dos motoristas com registro no mês</div>${R}</div>`;
+}
+function renderPf(kind){
+  const box=$('#v-'+kind),S=PF[kind],isM=kind==='mot',L=isM?motoristas():(meta.empresas||[]);
+  const titulo=`<h2>${isM?'Motorista':'Empresas'}</h2>`;
+  if(!L.length){box.innerHTML=titulo+`<div class="card mut">${isM?'Nenhum motorista cadastrado. Cadastre em Mais › Configurações › Usuários.':'Nenhuma empresa cadastrada. Cadastre em Mais › Configurações › Empresas.'}</div>`;return}
+  if(!L.some(x=>x.id===S.id))S.id=L[0].id;
+  const mes=S.mes,pred=isM?{mot:S.id}:{emp:S.id},em=isM?null:L.find(x=>x.id===S.id);
+  carregaAnt(mes);
+  const rows=inMonth(mes).map(([k,e])=>[k,visao(e,pred)]).filter(r=>r[1]),list=rows.map(r=>r[1]),s=calc(list);
+  const nome=isM?motNome(S.id):(em.nome||'Empresa');
+  const metaSuc=isM?(metasMot(list)[S.id]||0):(+em.metaSuc||0);
+  const sucOk=!isNaN(s.suc)&&metaSuc>0&&s.suc*100>=metaSuc,sucCls=isNaN(s.suc)||!(metaSuc>0)?'':sucOk?'pos':'neg';
+  const kSuc=`meta ${metaSuc>0?pf(metaSuc)+'%':'—'}${sucOk?' · '+ic('check','sm')+' atingida':''}`;
+  const bon=list.reduce((t,e)=>t+(+e.bon||0)+(+e.bex||0),0),val=x=>isNaN(x)?'—':brl(x);
+  let h=titulo+`<div class="card" style="padding:10px 14px"><label for="pf-sel" style="margin:0 0 4px">${isM?'Motorista':'Empresa'}</label><select id="pf-sel">${L.map(x=>`<option value="${esc(x.id)}"${x.id===S.id?' selected':''}>${esc(isM?motNome(x.id):(x.nome||'Empresa'))}</option>`).join('')}</select></div>`;
+  h+=mselHtml(mes,'data-pfm');
+  h+=`<div class="hero"><div class="hl2">Ganho no mês · ${esc(nome)}</div><div class="hv">${brl(s.ger)}</div>${compHero(mes,s,pred,'ger')}</div>`;
+  const par=s.par?`${brl(s.ger/s.par)} por parada`:'';
+  h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${num(s.fal,0)} insucessos`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',val(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por pacote',val(s.ppp),'bruto')}${kc('Paradas',num(s.par,0),par)}${kc('Horas trabalhadas',fmtH(s.hr),s.dias?fmtH(s.hr/s.dias)+' por dia':'')}${kc('Dias com rota',String(s.dias),`${s.rotas} rota(s)`)}${kc('Bônus',brl(bon),'automático + manual')}</div>`;
+  if(!isM&&+em.metaGanho>0){const mg=+em.metaGanho;h+=`<div class="card"><div class="row sp"><b>Meta de ganhos do mês</b><b>${pct(s.ger/mg)}</b></div><div class="prog"><i style="width:${Math.min(100,Math.max(0,s.ger/mg*100))}%"></i></div><div class="mut">${brl(s.ger)} de ${brl(mg)} · faltam ${brl(Math.max(0,mg-s.ger))}</div></div>`}
+  if(isM)h+=compEquipe(mes,S.id);
+  h+=evoHtml(mes,{rows,campo:'ger'});
+  if(isM){
+    const pe=porEmpresa(list,false).filter(o=>o.rotas>0);
+    if(pe.length)h+=`<div class="card"><b>Por empresa</b>${pe.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=o.metaSuc&&!isNaN(tx)?tx*100>=o.metaSuc:null;
+      return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div><div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.metaSuc?` (meta ${pf(o.metaSuc)}%)`:''}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}</div></div>`}).join('')}</div>`;
+  }else{
+    h+=rankingHtml(list,S.id);
+    const pm=porMotorista(list,false).filter(o=>o.rotas>0).sort((a,b)=>b.ganho-a.ganho);
+    if(pm.length)h+=`<div class="card"><b>Desempenho por motorista</b>${pm.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN;
+      return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div><div class="mut">${num(o.ent,0)} entregues · ${num(o.fal,0)} insucessos · ${o.rotas} rota(s) · taxa ${pct(tx)}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}</div></div>`}).join('')}</div>`;
+  }
+  if(rows.length){
+    const mel=rows.reduce((a,r)=>r[1].gan>a[1].gan?r:a),vol=rows.reduce((a,r)=>r[1].ent>a[1].ent?r:a);
+    h+=`<div class="card kl"><b style="display:block;margin-bottom:2px">Destaques do mês</b><div class="r"><div><div style="font-weight:600">Maior ganho em um dia</div><div class="mut">${dbr(mel[0])}</div></div><b>${brl(mel[1].gan)}</b></div><div class="r"><div><div style="font-weight:600">Maior volume em um dia</div><div class="mut">${dbr(vol[0])}</div></div><b>${num(vol[1].ent,0)} pacotes</b></div><div class="r"><div><div style="font-weight:600">Último registro</div><div class="mut">${dbr(rows[0][0])}</div></div><b>${num(rows[0][1].ent,0)} pacotes</b></div></div>`;
+  }else h+=`<div class="card mut">Sem registros de ${esc(nome)} em ${mname(mes)}.</div>`;
+  box.innerHTML=h;
+}
+['mot','emp'].forEach(kind=>{
+  const box=$('#v-'+kind);
+  box.addEventListener('click',ev=>{
+    const S=PF[kind],m=ev.target.closest('[data-pfm]'),ve=ev.target.closest('[data-ev]'),r=ev.target.closest('[data-rk]'),re=ev.target.closest('[data-rke]');
+    if(m){if(m.disabled)return;const n=dMes(S.mes,+m.dataset.pfm);S.mes=n;renderPf(kind);reFoco('data-pfm',m.dataset.pfm);garantirMes(n).then(ch=>{if(ch&&view===kind&&S.mes===n)renderPf(kind)})}
+    else if(ve){evoV=ve.dataset.ev==='sem'?'sem':'dia';try{localStorage.setItem(EVOK,evoV)}catch(e){}renderPf(kind);reFoco('data-ev',evoV)}
+    else if(re){rankVE=re.dataset.rke;try{localStorage.setItem(RANKE,rankVE)}catch(e){}renderPf(kind);reFoco('data-rke',rankVE)}
+    else if(r){rankV=r.dataset.rk;try{localStorage.setItem(RANKK,rankV)}catch(e){}renderPf(kind);reFoco('data-rk',rankV)}
+  });
+  box.addEventListener('change',ev=>{if(ev.target.id==='pf-sel'){PF[kind].id=ev.target.value;renderPf(kind)}});
+});
 // semana atual (segunda a domingo) e tela Meta do motorista (valores só neste aparelho)
 function semAtual(){const d=new Date(hoje()+'T12:00:00'),w=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-w);const b=new Date(a);b.setDate(a.getDate()+6);
   const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');return [f(a),f(b)]}
@@ -841,12 +944,11 @@ function drawMeta(){
   const bar=(v,m)=>{const d=mk$('div',null,'prog'),i=document.createElement('i');i.style.width=Math.min(100,Math.max(0,m>0?v/m*100:0))+'%';d.append(i);return d};
   const fld=(inp,pre,suf)=>{const d=mk$('div',null,'fld');if(pre)d.append(mk$('span',pre));d.append(inp);if(suf)d.append(mk$('span',suf));return d};
   const c1=mk$('div',null,'card');c1.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:10px';
-  const l1=mk$('label','Meta mensal (R$)'),i1=document.createElement('input');l1.style.cssText='font-size:14px;font-weight:700;color:var(--tx);margin:0';l1.htmlFor=i1.id='mm';i1.type='number';i1.step='0.01';i1.inputMode='decimal';i1.value=M.mes||'';i1.placeholder='0,00';
+  const l1=mk$('label','Meta mensal (R$)'),i1=document.createElement('input');l1.style.cssText='font-size:14px;font-weight:700;color:var(--tx);margin:0';l1.htmlFor=i1.id='mm';i1.placeholder='0,00';moeda(i1,M.mes,v=>{M.mes=Math.max(0,v);up1()});
   const f1=fld(i1,'R$');f1.classList.add('on');
   const t1=mk$('div',null,'mut');
   const p1=bar(sm.liq,M.mes);
-  const up1=()=>{const v=+i1.value||0;t1.textContent=v>0?`Já fez ${brl(sm.liq)} (${pf(Math.min(100,sm.liq/v*100))}%). Faltam ${brl(Math.max(0,v-sm.liq))}.`:'Defina um valor para acompanhar o progresso no Início.';p1.firstChild.style.width=Math.min(100,v>0?sm.liq/v*100:0)+'%'};
-  i1.oninput=()=>{M.mes=Math.max(0,+i1.value||0);up1()};
+  const up1=()=>{const v=parseBR(i1.value);t1.textContent=v>0?`Já fez ${brl(sm.liq)} (${pf(Math.min(100,sm.liq/v*100))}%). Faltam ${brl(Math.max(0,v-sm.liq))}.`:'Defina um valor para acompanhar o progresso no Início.';p1.firstChild.style.width=Math.min(100,v>0?sm.liq/v*100:0)+'%'};
   c1.append(l1,f1,p1,t1);
   const c2=mk$('div',null,'card');c2.style.cssText='display:flex;flex-direction:column;gap:10px';c2.append(mk$('b','Meta de pacotes entregues'));
   const tg=mk$('div',null,'tabs');tg.style.margin='0';tg.setAttribute('role','group');tg.setAttribute('aria-label','Período da meta');
@@ -862,12 +964,13 @@ function drawMeta(){
   box.append(c1,c2,sv);up1();up2();
 }
 // toques no Resumo (delegação: a tela é redesenhada a cada mudança)
-function reFoco(attr,val){const f=[...document.querySelectorAll('#v-res ['+attr+']')].find(x=>x.getAttribute(attr)===val);if(f)f.focus({preventScroll:true})}
+function reFoco(attr,val){const f=[...document.querySelectorAll('#v-'+view+' ['+attr+']')].find(x=>x.getAttribute(attr)===val);if(f)f.focus({preventScroll:true})}
 $('#v-res').addEventListener('click',ev=>{
-  const c=ev.target.closest('[data-emp]'),r=ev.target.closest('[data-rk]'),re=ev.target.closest('[data-rke]'),rm=ev.target.closest('[data-rm]'),hj=ev.target.closest('[data-hoje]'),wa=ev.target.closest('[data-wall]');
+  const c=ev.target.closest('[data-emp]'),r=ev.target.closest('[data-rk]'),re=ev.target.closest('[data-rke]'),rm=ev.target.closest('[data-rm]'),hj=ev.target.closest('[data-hoje]'),ve=ev.target.closest('[data-ev]'),wa=ev.target.closest('[data-wall]');
   if(wa){const ab=wa.getAttribute('aria-expanded')!=='true';document.querySelectorAll('#v-res [data-wx]').forEach(x=>x.hidden=!ab);wa.setAttribute('aria-expanded',String(ab));wa.textContent=ab?'Ver menos':'Ver todos';return}
   if(hj){const k=hoje();if(entries[k]){if(travado(k,eu.id))aviso('Mês fechado. Peça ao gestor para liberar a edição deste dia.');else openForm(k,eu.id)}else openForm()}
   else if(rm){if(rm.disabled)return;const n=dMes(resMes,+rm.dataset.rm);resMes=n;renderRes();reFoco('data-rm',rm.dataset.rm);garantirMes(n).then(ch=>{if(ch&&view==='res'&&resMes===n)renderRes()})}
+  else if(ve){evoV=ve.dataset.ev==='sem'?'sem':'dia';try{localStorage.setItem(EVOK,evoV)}catch(e){}renderRes();reFoco('data-ev',evoV)}
   else if(re){rankVE=re.dataset.rke;try{localStorage.setItem(RANKE,rankVE)}catch(e){}renderRes();reFoco('data-rke',rankVE)}
   else if(c){resEmp=c.dataset.emp;renderRes();reFoco('data-emp',resEmp)}
   else if(r){rankV=r.dataset.rk;try{localStorage.setItem(RANKK,rankV)}catch(e){}renderRes();reFoco('data-rk',rankV)}
@@ -928,8 +1031,6 @@ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>exportar(b.datase
 function fd(k){const d=new Date(k+'T12:00:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}
 
 /* ---------- formulário ---------- */
-const F=['obs'];
-const STR=['obs'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const letra=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');
 const nomeRota=(r,i)=>((r&&r.nome)||'').trim()||('Rota '+letra(i));
@@ -952,8 +1053,7 @@ function drawDesp(){
     const s=document.createElement('select');s.style.flex='1.4';
     CATS.forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c;s.append(o)});
     s.value=CATS.includes(d.cat)?d.cat:'Outros';s.onchange=()=>d.cat=s.value;
-    const n=document.createElement('input');n.type='number';n.step='0.01';n.inputMode='decimal';n.placeholder='R$';n.style.flex='1';n.value=d.val||'';
-    n.oninput=()=>{d.val=+n.value||0;totDesp();preview()};
+    const n=document.createElement('input');n.placeholder='R$ 0,00';n.style.flex='1';moeda(n,d.val,v=>{d.val=v;totDesp();preview()});
     const x=document.createElement('button');x.type='button';x.className='g neg';x.innerHTML=ic('x');x.setAttribute('aria-label','Remover despesa');x.onclick=()=>{ddraft.splice(i,1);drawDesp();preview()};
     r.append(s,n,x);
     box.append(r);
@@ -1024,7 +1124,7 @@ function visao(e,pred){
   const dep=D.reduce((a,d)=>a+(+d.val||0),0);
   return {rotas:R,ent,fal:sum('fal'),par:sum('par'),km:sum('km'),hr:Math.round(R.reduce((a,r)=>a+rotaHoras(r),0)*100)/100,
     ini:R.map(r=>r.ini).filter(Boolean).sort()[0]||'',fim:R.map(r=>r.fim).filter(Boolean).slice(-1)[0]||'',
-    bex,bon,bonE,bonL:L,gan:pk+fx+bex+bon,dep,desp:D,un:ent?Math.round(pk/ent*100)/100:(R[0]?R[0].un:0),obs:e.obs||''};
+    bex,bon,bonE,bonL:L,gan:pk+fx+bex+bon,dep,desp:D,un:ent?Math.round(pk/ent*100)/100:(R[0]?R[0].un:0),obs:''};
 }
 function porEmpresa(list,todas){
   const E=empresas(),def=E[0].id,out={};
@@ -1095,9 +1195,11 @@ function drawRotas(){
       if(type==='number'){n.step=(f==='un'||f==='bex'||f==='fx')?'0.01':'1';n.inputMode=(f==='un'||f==='bex'||f==='fx')?'decimal':'numeric'}
       if(f==='nome'){n.placeholder=nomeRota({},i);n.maxLength=40}
       if(f==='un'||f==='ent')n.required=true;
-      n.value=r[f]==null?'':r[f];
+      if(f==='un')n.placeholder='0,00';
+      const din=f==='un'||f==='fx'||f==='bex';
+      if(din)moeda(n,r[f],v=>{r[f]=v;preview()});else n.value=r[f]==null?'':r[f];
       if(!isG()&&(f==='un'||f==='fx')){n.readOnly=true;n.title='Definido pelo gestor na empresa';n.style.opacity='.75'}
-      n.oninput=()=>{r[f]=n.value;if(f==='nome')t.textContent=nomeRota(r,i);preview()};
+      if(!din)n.oninput=()=>{r[f]=n.value;if(f==='nome')t.textContent=nomeRota(r,i);preview()};
       return wrap(lab,n,cls);
     };
     // linha 1: data (só na primeira rota) + empresa
@@ -1145,15 +1247,13 @@ function openForm(k,mot){
   const fm=$('#f_mot');
   $('#f_motw').hidden=!(isG()&&M.length>0);
   fm.innerHTML=M.map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');fm.value=formMot;fm.disabled=!!k;
-  F.forEach(f=>$('#f_'+f).value=e&&e[f]!=null?e[f]:'');
   $('#dwrap').hidden=isG();
   ddraft=(e&&!isG())?despDe(e).map(d=>({...d,mot:formMot})):[];drawDesp();
   rotasDraft=e?rotasDe(e).map(r=>({nome:r.nome||'',emp:r.emp||E[0].id,en:r.en||'',mot:formMot,mn:motNome(formMot),un:r.un==null?'':r.un,fx:r.fx||0,ent:r.ent==null?'':r.ent,fal:r.fal==null?0:r.fal,par:r.par||'',km:r.km||'',bex:r.bex||0,ini:r.ini||'',fim:r.fim||'',hr:r.hr})):[novaRota()];
-  drawRotas();$('#dbody').hidden=true;$('#dtog').setAttribute('aria-expanded','false');$('#mais').open=false;
+  drawRotas();$('#dbody').hidden=true;$('#dtog').setAttribute('aria-expanded','false');
   $('#del').style.display=k?'':'none';
   $('#frm').dataset.k=k||'';
   preview();chkTrava();
-  const hd=$('#hist_dia');hd.hidden=!(isG()&&k);hd.open=false;$('#l-hd').textContent='';
   $('#dlg').showModal();
 }
 $('#f_mot').onchange=()=>{
@@ -1169,7 +1269,7 @@ $('#frm').onsubmit=ev=>{
   if(old!==k&&docs[k]&&docs[k][mot]){$('#fmsg').textContent='Já existe um registro desta data para este motorista. Abra-o na lista de Dias para editar.';return}
   rotasDraft.forEach(r=>{r.mot=mot;r.mn=motNome(mot)});ddraft.forEach(d=>d.mot=mot);
   const prev=docs[old||k]&&docs[old||k][mot];
-  const v=montarDia(k,rotasDraft,ddraft,$('#f_obs').value,prev);
+  const v=montarDia(k,rotasDraft,ddraft,'',prev);
   delete v.base;
   if(old&&old!==k)delEntry(old);
   lastMot=mot;
@@ -1191,8 +1291,7 @@ const empAtual=()=>edraft.find(e=>e.id===cfgS.eid);
 const mk$=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;return x};
 function numFld(lab,em,key,ph,step){
   const w=document.createElement('div');const l=mk$('label',lab);
-  const n=document.createElement('input');n.type='number';n.step=step||'0.01';n.inputMode='decimal';n.placeholder=ph||'';n.min='0';
-  n.value=em[key]||'';n.oninput=()=>{em[key]=+n.value||0};
+  const n=document.createElement('input');n.placeholder=ph||'';moeda(n,em[key],v=>{em[key]=Math.max(0,v)});
   w.append(l,n);return w;
 }
 function drawRegras(box,arr){
@@ -1206,7 +1305,7 @@ function drawRegras(box,arr){
       w('Dia',sel([[-1,'Todos os dias'],...DIAS.map((t,j)=>[j,t])],r.dia,v=>r.dia=+v)),
       w('A partir de (pacotes)',inp(r.min,v=>r.min=+v,'70')),
       w('Tipo',sel([['fixo','Valor fixo (R$)'],['todos','R$ em todos os pacotes'],['pkg','R$ só nos pacotes acima do mínimo']],r.tipo,v=>r.tipo=v)),
-      w('Valor (R$)',inp(r.val,v=>r.val=+v,'50')));
+      w('Valor (R$)',(()=>{const n=document.createElement('input');n.placeholder='0,00';return moeda(n,r.val,v=>{r.val=v})})()));
     const wm=w('Tipo de bonificação',sel([['acum','Acumulativa: soma com as outras'],['cond','Condicional: vale a de maior faixa atingida']],r.modo==='cond'?'cond':'acum',v=>r.modo=v));wm.style.gridColumn='1/-1';d.append(wm);
     const wn=w('Nome da bonificação / campanha',(()=>{const n=document.createElement('input');n.type='text';n.maxLength=40;n.placeholder='Ex.: Campanha de Natal';n.value=r.nome||'';n.oninput=()=>{r.nome=n.value};return n})());wn.style.gridColumn='1/-1';d.insertBefore(wn,d.firstChild);
     if(r.temVal==null)r.temVal=!!(r.ini||r.fim);
@@ -1252,7 +1351,7 @@ function drawEdit(){
   $('#e_mots').classList.toggle('neg',!ms.length);
   const {st,vt}=cfgS;
   if(st==='met'){const box=$('#l-met');box.innerHTML='';const g=mk$('div',null,'f2');g.style.marginBottom='0';
-    g.append(numFld('Meta de ganhos / mês (R$, bruto)',em,'metaGanho','5000'),numFld('Meta de taxa de sucesso (%)',em,'metaSuc','98','0.1'));box.append(g)}
+    g.append(numFld('Meta de ganhos / mês (R$, bruto)',em,'metaGanho','0,00'),numFld('Meta de taxa de sucesso (%)',em,'metaSuc','98,00'));box.append(g)}
   else if(st==='bon'){
     const box=$('#l-bon');box.innerHTML='';
     if(!Array.isArray(em.regras))em.regras=[];
@@ -1279,8 +1378,8 @@ function drawEdit(){
     ad.onclick=()=>{ask.hidden=false;ad.hidden=true};
     box.append(sm,rb,ad,ask,ask2);
   }
-  else if(vt==='pct'){const box=$('#l-pct');box.innerHTML='';box.append(numFld('Valor por pacote (R$)',em,'un','4,50'))}
-  else {const box=$('#l-fix');box.innerHTML='';box.append(numFld('Valor fixo por rota (R$)',em,'fx','0'))}
+  else if(vt==='pct'){const box=$('#l-pct');box.innerHTML='';box.append(numFld('Valor por pacote (R$)',em,'un','0,00'))}
+  else {const box=$('#l-fix');box.innerHTML='';box.append(numFld('Valor fixo por rota (R$)',em,'fx','0,00'))}
 }
 let udraft=null;
 function drawUsers(){
@@ -1396,13 +1495,6 @@ async function drawHist(mais){
   }catch(e){cmsg(errMsg(e))}
 }
 $('#h_mot').onchange=()=>drawHist(false);$('#h_mais').onclick=()=>drawHist(true);
-$('#hist_dia').addEventListener('toggle',async()=>{
-  const dt=$('#hist_dia');if(!dt.open)return;
-  const k=$('#frm').dataset.k,box=$('#l-hd');box.textContent='Carregando…';
-  try{const r=await api('GET',`/auditoria?mot=${encodeURIComponent(formMot)}&data=${k}&limite=20`);box.innerHTML='';
-    r.itens.forEach(i=>box.append(linhaHist(i,false)));if(!r.itens.length)box.textContent='Nenhuma alteração registrada para este dia.'}
-  catch(e){box.textContent=errMsg(e)}
-});
 function drawCfg(){
   const {ct}=cfgS;
   if(ct==='emp'){if(cfgS.eid&&empAtual())drawEdit();else{cfgS.eid=null;drawLista()}}
@@ -1441,8 +1533,8 @@ $('#recalc').onclick=async()=>{
   catch(e){cmsg(errMsg(e))}
 };
 $('#csv').onclick=async()=>{
-  const head='data,ganhos,entregues,insucessos,paradas,horas,'+(isG()?'':'despesas,')+'obs';
-  const body=Object.keys(entries).sort().map(k=>{const e=entries[k];return [k,e.gan,e.ent,e.fal,e.par,e.hr,...(isG()?[]:[e.dep]),'"'+(e.obs||'').replace(/"/g,'""')+'"'].join(',')});
+  const head='data,ganhos,entregues,insucessos,paradas,horas,'+(isG()?'':'despesas,').replace(/,$/,'');
+  const body=Object.keys(entries).sort().map(k=>{const e=entries[k];return [k,e.gan,e.ent,e.fal,e.par,e.hr,...(isG()?[]:[e.dep])].join(',')});
   try{await navigator.clipboard.writeText([head,...body].join('\n'));cmsg('CSV copiado. Cole numa planilha.')}catch(e){cmsg('Não foi possível copiar.')}
 };
 
@@ -1464,7 +1556,7 @@ function relData(tipo,mes,sc){
   let rows=Object.entries(entries).filter(([k])=>k.startsWith(mes)&&+k.slice(8,10)>=a&&+k.slice(8,10)<=b).sort((p,q)=>p[0]<q[0]?-1:1);
   if(sc.t!=='g'){const pred=sc.t==='m'?{mot:sc.id}:{emp:sc.id};rows=rows.map(([k,e])=>[k,visao(e,pred)]).filter(r=>r[1])}
   const dias=rows.map(([k,e])=>{const gan=+e.gan||0,bon=(+e.bon||0)+(+e.bex||0),dep=+e.dep||0;
-    return {k,e,gan,bon,bauto:+e.bon||0,bman:+e.bex||0,dep,liq:gan-dep,ent:+e.ent||0,fal:+e.fal||0,par:+e.par||0,hr:+e.hr||0,ini:e.ini||'',fim:e.fim||'',un:e.un,obs:e.obs||'',nRot:nRotas(e)}});
+    return {k,e,gan,bon,bauto:+e.bon||0,bman:+e.bex||0,dep,liq:gan-dep,ent:+e.ent||0,fal:+e.fal||0,par:+e.par||0,hr:+e.hr||0,ini:e.ini||'',fim:e.fim||'',un:e.un,nRot:nRotas(e)}});
   const s=calc(rows.map(r=>r[1])); s.bonus=dias.reduce((t,d)=>t+d.bon,0); s.fixo=rows.reduce((t,[k,e])=>t+rotasDe(e).reduce((a,r)=>a+(+r.fx||0),0),0); s.base=s.ger-s.bonus-s.fixo;
   const lst=rows.map(r=>r[1]);
   let emps=porEmpresa(lst,true);
