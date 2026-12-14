@@ -12,10 +12,10 @@
 <style>
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#5b6270;--bd:#e3e5ea;--bdi:#dde0e6;--ac:#d93a1d;--acb:#d93a1d;--act:#d93a1d;--ok:#0f7b3f;--trk:#e6e8ed;--seg:#eef0f3;--acl:#f2b8a9;--okbg:#eef7f1;--okt:#0b5b2e;--oks:#2f5d41;--chip:#fdeeea;--chipt:#a32a0d;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;--warnbg:#ffeb9c;--warnbd:#9c5700;--hero:#14161a;--bluebg:#eaf1fe;--bluet:#1d4ed8;color-scheme:light}
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#5b6270;--bd:#e3e5ea;--bdi:#dde0e6;--ac:#d93a1d;--acb:#d93a1d;--act:#d93a1d;--ok:#0f7b3f;--trk:#e6e8ed;--seg:#eef0f3;--acl:#f2b8a9;--okbg:#eef7f1;--okt:#0b5b2e;--oks:#2f5d41;--chip:#fdeeea;--chipt:#a32a0d;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;--warnbg:#ffeb9c;--warnbd:#9c5700;--hero:#14161a;--bluebg:#eaf1fe;--bluet:#1d4ed8;--ring:#ff6b47;--barra:#0f7b3f;--dgbg:#eef7f1;--dgt:#0b5b2e;--dabg:#ffeb9c;--dat:#9c5700;color-scheme:light}
 /* tema: claro, escuro ou automático (segue o sistema) — escolhido em Conta */
-@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;color-scheme:dark}}
-:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--barra:#3b82f6;--dgbg:#12233f;--dgt:#9cc2ff;--dabg:#12233f;--dat:#9cc2ff;color-scheme:dark}}
+:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;--ac:#3b82f6;--acb:#2563eb;--act:#7ab0ff;--acl:#3b66ab;--chip:#12233f;--chipt:#9cc2ff;--ring:#5b9bff;--barra:#3b82f6;--dgbg:#12233f;--dgt:#9cc2ff;--dabg:#12233f;--dat:#9cc2ff;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 html{-webkit-text-size-adjust:100%}
@@ -109,7 +109,7 @@ dialog .dtt{font-size:20px;font-weight:800}
 .rk2 .tr{height:8px;border-radius:4px;background:var(--trk);margin-top:6px;overflow:hidden}
 .rk2 .tr i{display:block;height:100%}
 .lk{background:none;border:0;padding:0;min-height:32px;font:inherit;font-weight:600;color:var(--tx);cursor:pointer;display:inline;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-align:left}
-.ebar{height:8px;border-radius:4px;background:var(--trk);margin:6px 0 4px;overflow:hidden}.ebar i{display:block;height:100%;background:var(--ok)}
+.ebar{height:8px;border-radius:4px;background:var(--trk);margin:6px 0 4px;overflow:hidden}.ebar i{display:block;height:100%;background:var(--barra)}
 .sub{background:var(--seg);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:10px}
 .sub .sbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sub .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -120,9 +120,9 @@ dialog .dtt{font-size:20px;font-weight:800}
 .dst .ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
 .dst .tx{flex:1;min-width:0}
 .dst .vv{font-weight:800;border-radius:10px;padding:5px 10px;white-space:nowrap}
-.dst.g .ico,.dst.g .vv{background:var(--okbg);color:var(--okt)}
+.dst.g .ico,.dst.g .vv{background:var(--dgbg);color:var(--dgt)}
 .dst.b .ico,.dst.b .vv{background:var(--bluebg);color:var(--bluet)}
-.dst.a .ico,.dst.a .vv{background:var(--warnbg);color:var(--warnbd)}
+.dst.a .ico,.dst.a .vv{background:var(--dabg);color:var(--dat)}
 .mrow{width:100%;border:0;border-top:1px solid var(--bd);background:none;border-radius:0;min-height:68px;padding:8px 0;justify-content:flex-start;text-align:left;gap:14px}
 .mrow:first-child{border-top:0}
 .mrow>div{flex:1;min-width:0}
@@ -138,7 +138,7 @@ dialog .dtt{font-size:20px;font-weight:800}
 .it b{font-weight:600}.mut{color:var(--mut);font-size:12.5px}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .prog{height:8px;background:var(--trk);border-radius:4px;overflow:hidden;margin-top:6px}
-.prog i{display:block;height:100%;background:var(--ok)}
+.prog i{display:block;height:100%;background:var(--barra)}
 #st{font-size:12px;color:var(--mut)}
 .hd{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);margin:0 -14px 10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .hd>div:first-child{min-width:0}
@@ -797,7 +797,7 @@ function empContrib(pe,liq,liqTxt){
       <div class="mut"><b style="color:var(--tx)">${pf(sh*100)}%</b> ${liqTxt}${liq!=null?' · '+brl(liq*sh):''}</div>
       <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.metaSuc?` (meta ${pf(o.metaSuc)}%)`:''}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}</div></div>`}).join('');
 }
-const PALD=['#ee4d2d','#2563eb','#0b9a6a','#f5a524','#8b5cf6','#64748b','#ec4899'];
+const PALD=['var(--acb)','#2563eb','#0b9a6a','#f5a524','#8b5cf6','#64748b','#ec4899'];
 const metaK=()=>'entregas_meta_'+(eu&&eu.id);
 function lerMeta(){try{const o=JSON.parse(localStorage.getItem(metaK())||'null');return o&&typeof o==='object'?{mes:Math.max(0,+o.mes||0),pt:o.pt==='mes'?'mes':'sem',pv:Math.max(0,+o.pv||0)}:{mes:0,pt:'sem',pv:0}}catch(e){return {mes:0,pt:'sem',pv:0}}}
 function gravMeta(o){try{localStorage.setItem(metaK(),JSON.stringify(o));return true}catch(e){aviso('Não foi possível salvar neste aparelho.');return false}}
@@ -831,7 +831,7 @@ function evoHtml(cur,o){
   const k=n=>n>=1000?pf(n/1000)+' mil':pf(n),maxI=V.findIndex(x=>x.v===mx&&x.v>0);
   const hojeK=hoje(),bars=V.map((x,i)=>{const h=Math.max(2,x.v/mx*ph),cx=10+st*i+st/2,y=top+ph-h,on=hojeK>=pd(x.a)&&hojeK<=pd(x.b),fut=pd(x.a)>hojeK&&cur===hojeK.slice(0,7);
     const lab=dia?(i===maxI):x.v>0,tl=dia?(x.a===1||(x.a%5===0&&ult-x.a>=3)||x.a===ult):true;
-    return (fut?'':`<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${dia?2:5}" fill="${on?'var(--acb)':'var(--acl)'}"/>`)
+    return (fut||!(x.v>0)?'':`<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${dia?2:5}" fill="${on?'var(--acb)':'var(--acl)'}"/>`)
       +(lab&&x.v>0?`<text x="${Math.min(W-18,Math.max(18,cx)).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--tx)">${k(x.v)}</text>`:'')
       +(tl?`<text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="${dia?10:11}" font-weight="${on?700:500}" fill="${on?'var(--tx)':'var(--mut)'}">${x.t}</text>`:'')}).join('');
   const tot=V.filter(x=>x.v>0).map(x=>`${dia?'dia ':'semana '}${x.t} ${brl(x.v)}`).join(', ')||'sem registros';
@@ -866,7 +866,7 @@ function renderRes(){
     h+=`<div class="hero"><div class="hl2">${comp?'Ganho bruto · '+esc(em.nome):'Ganho no mês'}</div><div class="hv">${brl(s.ger)}</div>${compHero(cur,s,comp)}${comp&&bon?`<div class="hl2">bônus ${brl(bon)}</div>`:''}</div>`;
   }else{
     const M=lerMeta(),pm=M.mes>0?Math.min(100,Math.max(0,s.liq/M.mes*100)):0,C=2*Math.PI*40;
-    h+=`<div class="hero rg"><svg aria-hidden="true" width="92" height="92" viewBox="0 0 100 100" style="flex:none"><circle cx="50" cy="50" r="40" fill="none" stroke="#3a3f49" stroke-width="12"/>${M.mes>0?`<circle cx="50" cy="50" r="40" fill="none" stroke="#ff6b47" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pm/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="55" text-anchor="middle" font-weight="800" font-size="15" fill="#fff">${M.mes>0?pf(pm)+'%':'—'}</text></svg>
+    h+=`<div class="hero rg"><svg aria-hidden="true" width="92" height="92" viewBox="0 0 100 100" style="flex:none"><circle cx="50" cy="50" r="40" fill="none" stroke="#3a3f49" stroke-width="12"/>${M.mes>0?`<circle cx="50" cy="50" r="40" fill="none" stroke="var(--ring)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pm/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="55" text-anchor="middle" font-weight="800" font-size="15" fill="#fff">${M.mes>0?pf(pm)+'%':'—'}</text></svg>
       <div style="min-width:0"><div class="hl2">Líquido no mês</div><div class="hv m">${brl(s.liq)}</div>${compHero(cur,s,'','liq')}</div></div>`;
     if(isCur){
       const hk=hoje(),mj=entries[hk];

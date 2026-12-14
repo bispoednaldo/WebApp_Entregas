@@ -151,6 +151,11 @@ await T('gestor vê os dias do João, edita com motorista travado e lança para 
   G2.q('#add').click(); const sel = G2.q('#f_mot'); assert.equal(sel.options.length, 2); sel.value = [...sel.options].find((o) => o.textContent === 'Maria').value; G2.ev(sel, 'change');
   G2.type(G2.lab('Entregues'), '75'); G2.type(G2.q('#f_date'), '2026-12-01');
   G2.q('#frm').dispatchEvent(new G2.w.Event('submit', { cancelable: true })); await sleep(200);
+  // gestor lança dia retroativo para um motorista (sem liberação) e o servidor aceita
+  G2.q('#add').click(); { const s2 = G2.q('#f_mot'); s2.value = [...s2.options].find((o) => o.textContent === 'Maria').value; G2.ev(s2, 'change'); }
+  G2.type(G2.lab('Entregues'), '33'); G2.type(G2.q('#f_date'), '2026-11-18'); assert.equal(G2.q('#fmsg').textContent, '', 'gestor sem trava');
+  G2.q('#frm').dispatchEvent(new G2.w.Event('submit', { cancelable: true })); await sleep(200);
+  assert.equal(G2.js('Object.values(docs["2026-11-18"]||{}).some(d=>d.ent===33)'), true, 'retroativo gravado pelo gestor');
   assert.equal(G2.js('Object.keys(docs["2026-12-01"]).length'), 2);
   assert.equal(G2.js('entries["2026-12-01"].ent'), 205); // 130 (João) + 75 (Maria) no mesmo dia
   assert.equal(G2.js('Math.round(entries["2026-12-01"].gan)'), Math.round(715 + 337.5 + 50));
