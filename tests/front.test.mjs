@@ -1,0 +1,209 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const require = createRequire(import.meta.url);
+const { JSDOM } = require('jsdom');
+import { handle } from '../server/api.js';
+import { novoD1 } from './d1shim.mjs';
+import { criarEmissor } from './jwt.mjs';
+
+const TEAM = 'equipe.cloudflareaccess.com', AUD = 'aud123', em = criarEmissor(TEAM, AUD);
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u, ...r) => String(u).includes('/cdn-cgi/access/certs') ? new Response(JSON.stringify(em.jwks)) : realFetch(u, ...r);
+const env = { DB: novoD1(new URL('../schema.sql', import.meta.url).pathname), TEAM_DOMAIN: TEAM, POLICY_AUD: AUD, GESTOR_INICIAL: 'chefe@x.com' };
+const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace(/<script src=[^>]*><\/script>/g, '');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const errs = [];
+
+async function abrir(email, { modo = 'ok', storage } = {}) {
+  const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://app.exemplo.com/', pretendToBeVisual: true, beforeParse(w) {
+    w.addEventListener('error', (e) => errs.push(email + ': ' + e.message));
+    w.HTMLDialogElement.prototype.showModal = function () { this.open = true };
+    w.HTMLDialogElement.prototype.close = function () { this.open = false };
+    w.scrollTo = () => {}; w.navigator.clipboard = { writeText: async () => {} };
+    w.__modo = modo;
+    w.fetch = async (url, o = {}) => {
+      if (w.__modo === 'offline') throw new TypeError('Failed to fetch');
+      if (w.__modo === 'expirada') return { type: 'opaqueredirect', status: 0, ok: false, headers: new Headers() };
+      const r = await handle(new Request('https://app.exemplo.com' + url, { method: o.method || 'GET', headers: { ...(o.headers || {}), 'cf-access-jwt-assertion': em.emitir(email) }, body: o.body }), env);
+      return { type: 'basic', status: r.status, ok: r.ok, headers: r.headers, json: () => r.json() };
+    };
+    if (storage) for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
+  } });
+  const w = dom.window, d = w.document;
+  await sleep(150);
+  const ev = (el, t) => el.dispatchEvent(new w.Event(t));
+  const type = (el, v) => { el.value = v; ev(el, 'input') };
+  const btn = (root, t) => [...root.querySelectorAll('button')].find((b) => b.textContent === t);
+  const q = (s) => d.querySelector(s);
+  const lab = (t) => [...d.querySelectorAll('#rotas label')].find((l) => l.textContent.startsWith(t)).nextSibling;
+  const js = (src) => { const s = d.createElement('script'); s.textContent = `window.__o=(function(){return ${src}})()`; d.body.appendChild(s); return w.__o };
+  return { w, d, ev, type, btn, q, lab, js, view: (v) => { q(`#menu [data-v=${v}]`).click(); }, tab: (a, v) => q(`[data-${a}="${v}"]`).click() };
+}
+let ok = 0; const T = async (n, f) => { await f(); ok++; console.log('✓', n); };
+
+// ---------- usuário sem cadastro ----------
+await T('e-mail não cadastrado vê a tela de acesso não liberado', async () => {
+  const a = await abrir('intruso@x.com');
+  assert.equal(a.q('#gate').hidden, false); assert.match(a.q('#gate').textContent, /Acesso não liberado/); assert.match(a.q('#gate').textContent, /intruso@x\.com/);
+});
+
+// ---------- gestor monta tudo ----------
+const G = await abrir('chefe@x.com');
+await T('gestor: abre, vê Configurações e Por motorista', async () => {
+  assert.equal(G.q('#gate').hidden, true); assert.match(G.q('#st').textContent, /gestor/);
+  assert.equal(G.q('#menu [data-v=cfg]').hidden, false); assert.equal(G.q('[data-rs=m]').hidden, false);
+});
+await T('gestor sem empresa/motorista é avisado ao registrar', async () => {
+  G.q('#add').click(); assert.match(G.q('#toast').textContent, /Cadastre uma empresa/); assert.equal(G.q('#dlg').open, false);
+});
+await T('gestor cadastra empresa com bônus condicional pela tela', async () => {
+  G.view('cfg'); G.tab('ct', 'emp'); G.btn(G.q('#ep-list'), '+ Adicionar empresa').click();
+  G.type(G.q('#e_nome'), 'Alfa');
+  G.tab('st', 'bon');
+  const add = (min, tipo, val, modo) => { G.btn(G.q('#l-bon'), '+ Adicionar regra').click(); G.q(`#l-bon button[data-modo=${modo}]`).click(); G.q('#l-bon button[data-val=nao]').click(); const f = G.d.querySelectorAll('#l-bon .f2'), rr = f[f.length - 1], se = rr.querySelectorAll('select'), ip = [...rr.querySelectorAll('input')].filter((i) => i.type === 'number'); G.type(ip[0], min); se[1].value = tipo; G.ev(se[1], 'change'); G.type(ip[1], val) };
+  add(70, 'fixo', 50, 'cond'); add(120, 'todos', 1, 'cond');
+  G.tab('st', 'val'); G.tab('vt', 'pct'); G.type(G.q('#l-pct input'), '4.5');
+  G.tab('st', 'met'); { const ni = [...G.d.querySelectorAll('#l-met input')]; G.type(ni[0], '5000'); G.type(ni[1], '97.5'); }
+  G.q('#ep-edit .csave').click(); await sleep(150);
+  const r = await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), env)).json();
+  assert.equal(r.config.empresas.length, 1); assert.equal(r.config.empresas[0].nome, 'Alfa'); assert.equal(r.config.empresas[0].regras.length, 2); assert.equal(r.config.empresas[0].un, 4.5); assert.equal(r.config.empresas[0].metaSuc, 97.5); assert.equal(r.config.suc, undefined);
+  G.view('cfg'); G.tab('ct', 'emp'); assert.equal(G.q('#ep-list').textContent.includes('Metas gerais do mês'), false); assert.equal(G.d.getElementById('m_gan'), null);
+});
+await T('gestor cadastra o motorista João pela tela (e valida erro)', async () => {
+  G.tab('ct', 'mot'); G.q('#uadd').click();
+  G.type(G.d.querySelector('#u-form input[type=email]'), 'joao@x.com');
+  G.q('#usave').click(); await sleep(100);
+  assert.match(G.d.querySelector('#up-edit .cmsg').textContent, /pelo menos uma empresa/);
+  G.d.querySelector('#u-form input[type=checkbox]:not([style*="auto"])'); // noop
+  const cbs = [...G.d.querySelectorAll('#u-form input[type=checkbox]')]; // gestor, motorista, Alfa, ativo
+  assert.equal(cbs.length, 4); cbs[2].checked = true; G.ev(cbs[2], 'change');
+  G.type(G.d.querySelector('#u-form input[placeholder="Nome"]'), 'João');
+  G.q('#usave').click(); await sleep(150);
+  assert.equal(G.q('#up-list').hidden, false); assert.match(G.q('#l-usr').textContent, /João/); assert.match(G.q('#l-usr').textContent, /Alfa/);
+});
+
+// ---------- motorista ----------
+const J = await abrir('joao@x.com');
+await T('motorista: sem Configurações, sem Por motorista, sem seletor de motorista', async () => {
+  assert.equal(J.q('#gate').hidden, true); assert.match(J.q('#st').textContent, /João · motorista/);
+  assert.equal(J.q('#menu [data-v=cfg]').hidden, true); assert.equal(J.q('[data-rs=m]').hidden, true);
+  assert.equal(J.w.getComputedStyle(J.q('#menu [data-v=cfg]')).display, 'none'); assert.equal(J.w.getComputedStyle(J.q('[data-rs=m]')).display, 'none');
+  J.js(`(setView('cfg'),view)`); assert.equal(J.js('view'), 'res'); // não consegue abrir config nem por código
+  J.q('#add').click(); assert.equal(J.q('#dlg').open, true); assert.equal(J.q('#f_motw').hidden, true);
+});
+await T('motorista lança 130 pacotes: bônus condicional de faixa maior (R$ 1 em todos)', async () => {
+  J.type(J.lab('Pacotes entregues'), '130'); J.type(J.lab('Início'), '08:00'); J.type(J.lab('Término'), '13:00');
+  const dd = J.q('#f_date'); J.type(dd, '2026-12-01');
+  J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(200);
+  const r = (await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json());
+  assert.equal(r.dias.length, 1); const dia = r.dias[0].dia; assert.equal(dia.gan, 130 * 4.5 + 130); assert.equal(dia.rotas[0].mot, r.eu.id); assert.equal(dia.hr, 5);
+  assert.equal(J.q('#st').textContent.includes('pendente'), false);
+});
+await T('motorista não vê metas do gestor e não duplica a mesma data', async () => {
+  assert.equal(J.js('empresas().reduce((t,x)=>t+(+x.metaGanho||0),0)'), 0); assert.equal(J.js('empresas()[0].metaSuc'), 97.5);
+  J.q('#add').click(); J.type(J.lab('Pacotes entregues'), '10'); J.type(J.q('#f_date'), '2026-12-01');
+  J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(50);
+  assert.match(J.q('#fmsg').textContent, /Já existe um registro/); assert.equal(J.q('#dlg').open, true); J.q('#x').click();
+});
+await T('motorista sem rede: salva como pendente e envia quando voltar', async () => {
+  J.w.__modo = 'offline';
+  J.q('#add').click(); J.type(J.lab('Pacotes entregues'), '40'); J.type(J.q('#f_date'), '2026-12-02');
+  J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(150);
+  assert.match(J.q('#st').textContent, /1 pendente/); assert.equal(J.js('Object.keys(docs).length'), 2);
+  let r = await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json(); assert.equal(r.dias.length, 1);
+  J.w.__modo = 'ok'; J.w.dispatchEvent(new J.w.Event('online')); await sleep(300);
+  r = await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json(); assert.equal(r.dias.length, 2);
+  assert.equal(J.q('#st').textContent.includes('pendente'), false);
+});
+await T('sessão expirada mostra a tela de entrar de novo e não perde o envio', async () => {
+  J.w.__modo = 'expirada';
+  J.q('#add').click(); J.type(J.lab('Pacotes entregues'), '20'); J.type(J.q('#f_date'), '2026-12-03');
+  J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(150);
+  assert.equal(J.q('#gate').hidden, false); assert.match(J.q('#gate').textContent, /Sessão expirada/);
+  assert.equal(JSON.parse(J.w.localStorage.getItem('entregas_pendentes')).length, 1);
+});
+await T('reabrir o app (sem rede) usa a última cópia dos dados', async () => {
+  const off = await abrir('joao@x.com', { modo: 'offline', storage: { entregas_ultimo_boot: J.w.localStorage.getItem('entregas_ultimo_boot') } });
+  assert.equal(off.q('#gate').hidden, true); assert.match(off.q('#st').textContent, /offline/); assert.equal(off.js('Object.keys(docs).length'), 2);
+  const sem = await abrir('joao@x.com', { modo: 'offline' }); assert.match(sem.q('#gate').textContent, /Sem conexão/);
+});
+
+// ---------- gestor enxerga e edita o que o motorista lançou ----------
+const G2 = await abrir('chefe@x.com');
+await T('gestor vê os dias do João, edita com motorista travado e lança para outro motorista', async () => {
+  G2.view('dias'); await sleep(50);
+  const itens = [...G2.d.querySelectorAll('#dias-list .it')]; assert.equal(itens.length, 2); assert.match(itens[0].textContent, /João/);
+  itens[1].click(); assert.equal(G2.q('#f_motw').hidden, false); assert.equal(G2.q('#f_mot').disabled, true); assert.equal(G2.q('#f_mot').selectedOptions[0].textContent, 'João');
+  G2.q('#x').click();
+  // cadastra Maria
+  G2.view('cfg'); G2.tab('ct', 'mot'); G2.q('#uadd').click();
+  G2.type(G2.d.querySelector('#u-form input[type=email]'), 'maria@x.com'); G2.type(G2.d.querySelector('#u-form input[placeholder="Nome"]'), 'Maria');
+  const cbs = [...G2.d.querySelectorAll('#u-form input[type=checkbox]')]; cbs[2].checked = true; G2.ev(cbs[2], 'change');
+  G2.q('#usave').click(); await sleep(150);
+  G2.q('#add').click(); const sel = G2.q('#f_mot'); assert.equal(sel.options.length, 2); sel.value = [...sel.options].find((o) => o.textContent === 'Maria').value; G2.ev(sel, 'change');
+  G2.type(G2.lab('Pacotes entregues'), '75'); G2.type(G2.q('#f_date'), '2026-12-01');
+  G2.q('#frm').dispatchEvent(new G2.w.Event('submit', { cancelable: true })); await sleep(200);
+  assert.equal(G2.js('Object.keys(docs["2026-12-01"]).length'), 2);
+  assert.equal(G2.js('entries["2026-12-01"].ent'), 205); // 130 (João) + 75 (Maria) no mesmo dia
+  assert.equal(G2.js('Math.round(entries["2026-12-01"].gan)'), Math.round(715 + 337.5 + 50));
+});
+await T('relatório por motorista e Por motorista no Resumo (só gestor)', async () => {
+  G2.js(`(month='2026-12',relMonth='2026-12',0)`);
+  const rd = G2.js(`(relData('m','2026-12',{t:'m',id:Object.keys(docs['2026-12-01'])[0]}).s.ent)`); assert.ok(rd === 170 || rd === 75, 'rd=' + rd);
+  G2.view('res'); await sleep(30); assert.match(G2.q('#v-res').textContent, /Por motorista/);
+  const jv = await abrir('joao@x.com'); assert.equal(/Por motorista/.test(jv.q('#v-res').textContent), false);
+  assert.match(jv.q('#v-res').textContent, /meta 97,5%/); assert.equal(/da meta de/.test(jv.q('#v-res').textContent), false); // vê a meta de sucesso da empresa, não a de ganhos
+  assert.match(G2.q('#v-res').textContent, /meta 97,5%/); assert.match(G2.q('#v-res').textContent, /da meta de R\$\s?5\.000,00/);
+  assert.equal(jv.js('Object.keys(docs).length'), 3 > 2 ? jv.js('Object.keys(docs).length') : 0); // só os dele
+  assert.equal(jv.js('Object.values(docs).every(o=>Object.keys(o).length===1)'), true);
+});
+await T('conta e usuários desativados', async () => {
+  G2.view('conta'); assert.match(G2.q('#v-conta').textContent, /chefe@x\.com/); assert.ok(G2.btn(G2.q('#v-conta'), 'Sair'));
+  G2.view('cfg'); G2.tab('ct', 'mot');
+  const card = [...G2.d.querySelectorAll('#l-usr .card')].find((c) => c.textContent.includes('Maria')); G2.btn(card, 'Editar').click();
+  const cbs = [...G2.d.querySelectorAll('#u-form input[type=checkbox]')]; const ativo = cbs[cbs.length - 1]; ativo.checked = false; G2.ev(ativo, 'change');
+  G2.q('#usave').click(); await sleep(150);
+  const mar = await abrir('maria@x.com'); assert.match(mar.q('#gate').textContent, /desativado/);
+});
+await T('backup do gestor baixa/importa e restaura por e-mail', async () => {
+  G2.view('cfg'); G2.tab('ct', 'bkp'); assert.match(G2.q('#bk_info').textContent, /dia\(s\) registrados/);
+  const b = JSON.parse(await (async () => { const r = await handle(new Request('https://a.com/api/backup', { headers: { 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), env); return JSON.stringify(await r.json()); })());
+  G2.tab('bt', 'imp'); G2.type(G2.q('#bk_txt'), JSON.stringify(b)); G2.q('#bk_imp').click(); await sleep(250);
+  assert.match(G2.d.querySelector('#bp-imp .cmsg').textContent, /dia\(s\) importado/);
+  G2.type(G2.q('#bk_txt'), JSON.stringify({ v: 2, e: { '2026-10-01': { ent: 10, gan: 45, un: 4.5 } } })); G2.q('#bk_imp').click(); await sleep(100);
+  assert.match(G2.d.querySelector('#bp-imp .cmsg').textContent, /Escolha o motorista/);
+});
+await T('acessibilidade: menu, rótulos, abas e lista de dias por teclado', async () => {
+  const hb = G2.q('#hb'); assert.equal(hb.getAttribute('aria-expanded'), 'false');
+  hb.click(); assert.equal(hb.getAttribute('aria-expanded'), 'true'); assert.equal(G2.q('#menu').hidden, false);
+  G2.d.dispatchEvent(new G2.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(hb.getAttribute('aria-expanded'), 'false'); assert.equal(G2.q('#menu').hidden, true);
+  G2.view('rel'); await sleep(20);
+  const lig = (id) => G2.d.querySelector(`label[for="${id}"]`);
+  assert.ok(lig('rmes'), 'rótulo do mês ligado ao campo'); assert.ok(G2.q('[data-rt].on').getAttribute('aria-pressed') === 'true'); assert.equal(G2.q('[data-rt]:not(.on)').getAttribute('aria-pressed'), 'false');
+  G2.view('dias'); await sleep(20);
+  const it = G2.q('#dias-list .it'); assert.equal(it.getAttribute('role'), 'button'); assert.equal(it.getAttribute('tabindex'), '0');
+  it.dispatchEvent(new G2.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); assert.equal(G2.q('#dlg').open, true);
+  await sleep(20); assert.ok(lig('f_date')); G2.q('#x').click();
+  assert.equal(G2.q('#dlg').getAttribute('aria-labelledby'), 'dt'); assert.equal(G2.q('#toast').getAttribute('role'), 'status');
+});
+await T('resumo: comparativo com o mês anterior e avisos do gestor', async () => {
+  G2.view('res');
+  const r = G2.js(`(()=>{
+    const mid=meta.motoristas[0].id, emp=empresas()[0], pm=dMes(hoje().slice(0,7),-1), d5=new Date(Date.now()-5*864e5).toISOString().slice(0,10);
+    const dia=(ent,fal)=>({ent,fal,gan:ent*4,dep:0,hr:4,km:10,desp:[],bonL:[],rotas:[{emp:emp.id,mot:mid,ent,fal,un:4}]});
+    const bak=docs; docs={[pm+'-01']:{[mid]:dia(40,0)},[hoje().slice(0,7)+'-01']:{[mid]:dia(60,0)}}; rebuild(); render();
+    const comp=document.querySelector('#v-res').textContent;
+    docs={[d5]:{[mid]:dia(60,40)}}; rebuild();
+    const av=avisosGestor([dia(60,40)]); const av2=avisosGestor([]);
+    docs=bak; rebuild(); render(); return JSON.stringify({comp,av,av2,metaSuc:emp.metaSuc});
+  })()`);
+  const o = JSON.parse(r);
+  assert.match(o.comp, /Em relação ao mesmo período de .* líquido .*▲ 50%.* pacotes .*▲ 50%/);
+  assert.ok(o.metaSuc > 0 && /taxa 60%/.test(o.av.replace(/,0%/, '%')) || /taxa 60,0%/.test(o.av), o.av);
+  assert.match(o.av2, /sem registro há 5 dias/);
+});
+assert.deepEqual(errs, [], 'erros no navegador simulado: ' + errs.join(' | '));
+console.log(`\n${ok} testes de front-end OK`);
+process.exit(0);

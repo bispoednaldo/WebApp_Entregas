@@ -4,7 +4,7 @@
 const J = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
   });
 const erro = (status, codigo, extra = {}) => J({ erro: codigo, ...extra }, status);
 

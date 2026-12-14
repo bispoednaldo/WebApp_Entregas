@@ -1,0 +1,10 @@
+{
+  "name": "entregas-gerencial-testes",
+  "private": true,
+  "type": "module",
+  "description": "Testes do Entregas Gerencial (rodam localmente; o Cloudflare Pages ignora esta pasta).",
+  "scripts": {
+    "test": "node --experimental-sqlite server.test.mjs && node --experimental-sqlite front.test.mjs && node --experimental-sqlite validade.test.mjs && node --experimental-sqlite pdf.test.mjs"
+  },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}

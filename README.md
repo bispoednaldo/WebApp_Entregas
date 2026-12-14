@@ -81,3 +81,11 @@ server/api.js      regras da API: validação do token, perfis, usuários, dias,
 schema.sql         tabelas do D1
 wrangler.toml      bindings e variáveis
 ```
+
+## Testes (opcional, rodam no seu computador)
+
+```
+cd tests && npm install && npm test
+```
+
+Precisa do Node 22 ou mais novo. A pasta `tests/` não é usada pelo Cloudflare Pages.
