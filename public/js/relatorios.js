@@ -73,7 +73,7 @@ function pdfRel(R){
   if(R.empShow){
     doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...DK);doc.text('Por empresa',12,y);y+=2.5;
     // a meta de ganhos só é visível ao gestor: sem meta, as colunas "Meta mensal" e "% meta" não aparecem
-    const temMeta=R.emps.some(o=>+o.metaGanho>0);
+    const temMeta=isG()&&R.emps.some(o=>+o.metaGanho>0);
     const ec=temMeta?[['Empresa',54,'l'],['Rotas',14,'r'],['Entregues',20,'r'],['Taxa',18,'r'],['Ganho total',28,'r'],['Meta mensal',28,'r'],['% meta',24,'r']]:[['Empresa',66,'l'],['Rotas',24,'r'],['Entregues',32,'r'],['Taxa',28,'r'],['Ganho total',36,'r']];
     const erow=(vals,yy)=>{let x=12;ec.forEach(([,cw,al],i)=>{doc.text(String(vals[i]),al==='r'?x+cw-1.5:x+1.5,yy,{align:al==='r'?'right':'left'});x+=cw})};
     doc.setFillColor(...DK);doc.rect(12,y,186,5.5,'F');doc.setTextColor(255,255,255);doc.setFontSize(7.5);erow(ec.map(c=>c[0]),y+3.9);y+=5.5;
@@ -129,7 +129,7 @@ function xlsRel(R){
   const catStart=a1.length+1;
   if(!R.semDesp){a1.push([],['Despesas por categoria','Valor','%']);R.cats.forEach(([c,v])=>a1.push([c,v,s.dep?v/s.dep:null]))}
   let eh=-1;
-  const temMeta=R.emps.some(o=>+o.metaGanho>0);   // a meta de ganhos só é visível ao gestor
+  const temMeta=isG()&&R.emps.some(o=>+o.metaGanho>0);   // a meta de ganhos só é visível ao gestor
   if(R.empShow){a1.push([]);eh=a1.length;a1.push(['Por empresa','Rotas','Entregues','Insucessos','Taxa de sucesso','Ganho dos pacotes','Valores fixos','Bônus automático','Bônus manual','Ganho total',...(temMeta?['Meta mensal',R.tipo==='m'?'% da meta':'% da meta mensal']:[])]);
     R.emps.forEach(o=>{const m=+o.metaGanho>0;a1.push([o.nome,o.rotas,o.ent,o.fal,(o.ent+o.fal)?o.ent/(o.ent+o.fal):null,o.base,o.fx,o.bon,o.bex,o.ganho,...(temMeta?[m?o.metaGanho:null,m?o.ganho/o.metaGanho:null]:[])])})}
   let mh=-1;
