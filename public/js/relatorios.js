@@ -113,7 +113,7 @@ function pdfRel(R){
     if(y+6>284){doc.addPage();y=14}
     doc.setDrawColor(...DK);doc.setLineWidth(.3);doc.line(12,y,198,y);doc.setFont('helvetica','bold');drow(['Total','',nb(brl(tot===1&&!R.itens.length?0:R.itens.reduce((t,d)=>t+d.val,0))),'100,00%'],y+3.9);y+=6;
   }
-  const rod=R.semDesp?'Entregas Gerencial  |  valores em reais (R$)  |  ganho bruto = pacotes x valor + valor fixo + bônus':R.bruto?'Entregas Gerencial  |  valores em reais (R$)  |  relatório por empresa: as despesas são lançadas por dia e não são atribuídas a empresas (líquido = bruto)':'Entregas Gerencial  |  valores em reais (R$)  |  líquido = ganho bruto - despesas; bruto = pacotes x valor + bônus';
+  const rod=R.semDesp?'Gestão de Entregas  |  valores em reais (R$)  |  ganho bruto = pacotes x valor + valor fixo + bônus':R.bruto?'Gestão de Entregas  |  valores em reais (R$)  |  relatório por empresa: as despesas são lançadas por dia e não são atribuídas a empresas (líquido = bruto)':'Gestão de Entregas  |  valores em reais (R$)  |  líquido = ganho bruto - despesas; bruto = pacotes x valor + bônus';
   const np=doc.getNumberOfPages();for(let p=1;p<=np;p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(...GR);doc.setFont('helvetica','normal');doc.text(rod,12,291);if(np>1)doc.text(p+'/'+np,198,291,{align:'right'})}
   return doc.output('arraybuffer');
 }

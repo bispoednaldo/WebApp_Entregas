@@ -1,4 +1,4 @@
-# Entregas Gerencial — Cloudflare Pages + D1 + Zero Trust
+# Gestão de Entregas — Cloudflare Pages + D1 + Zero Trust
 
 Versão **gestor** e versão **motorista** no mesmo app. O Zero Trust (Access) só **autentica** (confirma o e-mail de quem entra).
 **Quem pode usar o app, e com qual perfil, é controlado dentro do app**, em *Configurações › Usuários* (você não precisa incluir ninguém na equipe do Zero Trust).
