@@ -543,6 +543,18 @@ await T('backup automático semanal das despesas: sem alerta, cópia só no apar
   D.js("DESPL={};gravDesp()"); const b = [...D.d.querySelectorAll('#v-conta button')].find((x) => /Restaurar cópia automática/.test(x.textContent)); b.click();
   assert.equal(D.js("DESPL['2026-12-01'][0].val"), 20);
 });
+await T('Evolução: sem valores sobre as barras; tooltip ao tocar na barra; "Por empresa" sem "(meta …)"', async () => {
+  const G = await abrir('joao@x.com'); await sleep(60);
+  G.view('res'); await sleep(40); G.q('#v-res [data-rm="-1"]').click(); await sleep(150);
+  assert.equal(G.d.querySelectorAll('#v-res svg.evo text').length > 0, true, 'rótulos dos eixos continuam');
+  assert.equal([...G.d.querySelectorAll('#v-res svg.evo text')].some((t) => /,\d\d|mil/.test(t.textContent)), false, 'sem valores nas barras');
+  const hs = [...G.d.querySelectorAll('#v-res .evh')]; assert.ok(hs.length >= 1);
+  const tip = G.q('#v-res .evtip'); assert.equal(tip.hidden, true);
+  hs[0].dispatchEvent(new G.w.MouseEvent('click', { bubbles: true })); assert.equal(tip.hidden, false); assert.match(tip.textContent, /\d\d\/\d\d/); assert.match(tip.textContent, /R\$/);
+  hs[0].dispatchEvent(new G.w.MouseEvent('click', { bubbles: true })); assert.equal(tip.hidden, true, 'toque de novo fecha');
+  hs[0].dispatchEvent(new G.w.MouseEvent('click', { bubbles: true })); G.d.body.dispatchEvent(new G.w.MouseEvent('click', { bubbles: true })); assert.equal(tip.hidden, true, 'toque fora fecha');
+  const GG = await abrir('chefe@x.com'); GG.view('emp'); await sleep(30); assert.doesNotMatch(GG.q('#v-emp').textContent, /\(meta \d/);
+});
 await T('mês antigo: esqueleto enquanto carrega; erro com "Tentar de novo" e recuperação', async () => {
   const G = await abrir('chefe@x.com'); await sleep(60);
   G.view('mot'); await sleep(20);

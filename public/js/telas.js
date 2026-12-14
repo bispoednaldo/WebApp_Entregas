@@ -140,7 +140,7 @@ function empContrib(pe,liq,liqTxt){
     return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div>
       <div class="ebar" role="img" aria-label="${esc(o.nome)}: ${pf(sh*100)}% ${liqTxt}"><i style="width:${Math.min(100,Math.max(0,sh*100))}%"></i></div>
       <div class="mut"><b style="color:var(--tx)">${pf(sh*100)}%</b> ${liqTxt}${liq!=null?' · '+brl(liq*sh):''}</div>
-      <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.metaSuc?` (meta ${pf(o.metaSuc)}%)`:''}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}</div></div>`}).join('');
+      <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}</div></div>`}).join('');
 }
 const PALD=['var(--cat0)','var(--cat1)','var(--cat2)','var(--cat3)','var(--cat4)','var(--cat5)','var(--cat6)'];
 const metaK=()=>'entregas_meta_'+(eu&&eu.id);
@@ -177,14 +177,29 @@ function evoHtml(cur,o){
   const hojeK=hoje(),bars=V.map((x,i)=>{const h=Math.max(2,x.v/mx*ph),cx=10+st*i+st/2,y=top+ph-h,on=hojeK>=pd(x.a)&&hojeK<=pd(x.b),fut=pd(x.a)>hojeK&&cur===hojeK.slice(0,7);
     const lab=dia?(i===maxI):x.v>0,tl=dia?(x.a===1||(x.a%5===0&&ult-x.a>=3)||x.a===ult):true;
     return (fut||!(x.v>0)?'':`<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${dia?2:5}" fill="${on?'var(--acb)':'var(--acl)'}"/>`)
-      +(lab&&x.v>0?`<text x="${Math.min(W-18,Math.max(18,cx)).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--tx)">${k(x.v)}</text>`:'')
+      +(!fut&&x.v>0?`<rect class="evh" data-evb="${i}" data-evt="${esc(dia?dbr(pd(x.a)):(x.a===x.b?dbr(pd(x.a)):dbr(pd(x.a))+' a '+dbr(pd(x.b))))}" data-evv="${esc(brl(x.v))}" x="${(10+st*i).toFixed(1)}" y="${top-4}" width="${st.toFixed(1)}" height="${ph+4}" fill="transparent" tabindex="0" role="button" aria-label="${esc((dia?dbr(pd(x.a)):x.t)+': '+brl(x.v))}"/>`:'')
       +(tl?`<text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="${dia?10:11}" font-weight="${on?700:500}" fill="${on?'var(--tx)':'var(--mut)'}">${x.t}</text>`:'')}).join('');
   const bt=[['dia','Diário'],['sem','Semanal']].map(([v,t])=>`<button type="button" data-ev="${v}" class="${v===evoV?'on':''}" aria-pressed="${v===evoV}">${t}</button>`).join('');
   return `<div class="card"><div class="row sp"><b>Evolução</b><span class="mut">${rot} · ${mname(cur).split(' ')[0]}</span></div>
     <div class="tabs s2" role="group" aria-label="Visualização da evolução" style="margin:10px 0 0">${bt}</div>
-    <svg class="evo" role="img" aria-label="Gráfico de ${rot} ${dia?'por dia':'por semana'}; os valores estão na tabela a seguir" viewBox="0 0 ${W} ${H}">${bars}</svg>
+    <div class="evw"><svg class="evo" role="group" aria-label="Gráfico de ${rot} ${dia?'por dia':'por semana'}; toque numa barra para ver o valor" viewBox="0 0 ${W} ${H}">${bars}</svg><div class="evtip" role="status" hidden></div></div>
     <table class="sr"><caption>${cap(rot)} ${dia?'por dia':'por semana'} em ${esc(mname(cur))}</caption><thead><tr><th scope="col">${dia?'Dia':'Semana'}</th><th scope="col">${cap(rot)}</th></tr></thead><tbody>${V.filter(x=>x.v>0).map(x=>`<tr><th scope="row">${x.t}</th><td>${brl(x.v)}</td></tr>`).join('')||'<tr><td colspan="2">Sem registros</td></tr>'}</tbody></table></div>`;
 }
+// tooltip das barras do gráfico de evolução: toque/clique na barra mostra data e valor; toque fora fecha
+function evoTip(el){
+  const w=el.closest('.evw');if(!w)return;const tip=w.querySelector('.evtip'),on=w.querySelector('.evh.on');
+  w.querySelectorAll('.evh.on').forEach(x=>x.classList.remove('on'));
+  if(on===el){tip.hidden=true;return}
+  el.classList.add('on');tip.innerHTML=`<span>${el.dataset.evt}</span><b>${el.dataset.evv}</b>`;tip.hidden=false;
+  const a=el.getBoundingClientRect(),b=w.getBoundingClientRect(),tw=tip.offsetWidth;
+  const cx=a.left-b.left+a.width/2;tip.style.left=Math.max(0,Math.min(b.width-tw,cx-tw/2)).toFixed(0)+'px';
+  tip.style.top=Math.max(0,a.top-b.top-tip.offsetHeight-6).toFixed(0)+'px';
+  const ar=tip.querySelector('b');if(ar)anunciar(el.dataset.evt+': '+el.dataset.evv);
+}
+document.addEventListener('click',ev=>{const h=ev.target.closest('.evh');
+  document.querySelectorAll('.evw').forEach(w=>{if(!h||!w.contains(h)){const t=w.querySelector('.evtip');if(t)t.hidden=true;w.querySelectorAll('.evh.on').forEach(x=>x.classList.remove('on'))}});
+  if(h)evoTip(h)});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('evh')){ev.preventDefault();evoTip(ev.target)}});
 function pillMes(cur){
   const sel=$('#mp-sel'),ms=months();if(!ms.includes(cur))ms.push(cur);
   const hoje0=hoje().slice(0,7);if(!ms.includes(hoje0))ms.push(hoje0);
