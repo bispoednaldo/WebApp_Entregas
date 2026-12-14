@@ -153,8 +153,8 @@ await T('relatório por motorista e Por motorista no Resumo (só gestor)', async
   const rd = G2.js(`(relData('m','2026-12',{t:'m',id:Object.keys(docs['2026-12-01'])[0]}).s.ent)`); assert.ok(rd === 170 || rd === 75, 'rd=' + rd);
   G2.view('res'); await sleep(30); assert.match(G2.q('#v-res').textContent, /Ranking de motoristas/);
   const jv = await abrir('joao@x.com'); assert.equal(/Por motorista/.test(jv.q('#v-res').textContent), false);
-  assert.match(jv.q('#v-res').textContent, /meta 97,5%/); assert.equal(/da meta de/.test(jv.q('#v-res').textContent), false); // vê a meta de sucesso da empresa, não a de ganhos
-  assert.match(G2.q('#v-res').textContent, /meta 97,5%/); assert.equal(/da meta de|meta de R\$/.test(G2.q('#v-res').textContent), false); // gestor não tem meta de ganho em R$
+  assert.match(jv.q('#v-res').textContent, /meta 97,50%/); assert.equal(/da meta de/.test(jv.q('#v-res').textContent), false); // vê a meta de sucesso da empresa, não a de ganhos
+  assert.match(G2.q('#v-res').textContent, /meta 97,50%/); assert.equal(/da meta de|meta de R\$/.test(G2.q('#v-res').textContent), false); // gestor não tem meta de ganho em R$
   assert.equal(jv.js('Object.keys(docs).length'), 3 > 2 ? jv.js('Object.keys(docs).length') : 0); // só os dele
   assert.equal(jv.js('Object.values(docs).every(o=>Object.keys(o).length===1)'), true);
 });
@@ -265,8 +265,8 @@ await T('resumo: comparativo com o mês anterior e avisos do gestor', async () =
     docs=bak; rebuild(); render(); return JSON.stringify({comp,av,av2,metaSuc:emp.metaSuc});
   })()`);
   const o = JSON.parse(r);
-  assert.match(o.comp, /class="cp up".*#i-up.*\+50(,0)?% vs mesmo período de \p{L}+/su); assert.match(o.comp, /1 a \d+ de \p{L}+: R\$(&nbsp;| )160,00/u); // 60 pacotes (R$ 240) vs 40 (R$ 160): +50%
-  assert.ok(o.metaSuc > 0 && /taxa 60%/.test(o.av.replace(/,0%/, '%')) || /taxa 60,0%/.test(o.av), o.av);
+  assert.match(o.comp, /class="cp up".*#i-up.*\+50,00% vs mesmo período de \p{L}+/su); assert.match(o.comp, /1 a \d+ de \p{L}+: R\$(&nbsp;| )160,00/u); // 60 pacotes (R$ 240) vs 40 (R$ 160): +50%
+  assert.ok(o.metaSuc > 0 && /taxa 60,00%/.test(o.av), o.av);
   assert.match(o.av2, /sem registro há 5 dias/);
 });
 await T('resumo do gestor: ranking em 3 visões, atalhos de empresas e filtro por empresa', async () => {
@@ -284,7 +284,7 @@ await T('resumo do gestor: ranking em 3 visões, atalhos de empresas e filtro po
     localStorage.removeItem(ATK+eu.id);localStorage.removeItem(RANKK);
     rebuild();resEmp='';rankV='taxa';render();return 1})()`);
   // taxa de sucesso: Bruno 98% x Ana 93,3%
-  assert.deepEqual(nomes(), ['Bruno', 'Ana']); assert.match(G2.q('#v-res .rk').textContent, /98%/);
+  assert.deepEqual(nomes(), ['Bruno', 'Ana']); assert.match(G2.q('#v-res .rk').textContent, /98,04%/);
   // pacotes entregues: Ana 140 x Bruno 100
   G2.q('#v-res [data-rk=pac]').click(); assert.deepEqual(nomes(), ['Ana', 'Bruno']); assert.equal(G2.q('#v-res [data-rk=pac]').getAttribute('class'), 'on');
   assert.equal(G2.js('localStorage.getItem(RANKK)'), 'pac');

@@ -127,3 +127,5 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - **Gestor:** "Ganho no mês" com comparativo contra o mesmo período do mês anterior, cartão "Precisa de atenção" (claro #FFEB9C/#9C5700; escuro #3A2E0B/#F5C451), rankings de motoristas e de empresas em blocos separados.
 - **Evolução mensal (motorista):** gráfico de barras do líquido dos últimos 6 meses, acima de "Por empresa".
 - **Registro do dia:** o campo Km foi substituído por **Paradas**; indicadores "por km" viraram "por parada" (valores antigos de km continuam guardados).
+- **Fonte:** Inter (variável, licença OFL) embutida em `public/fonts/` e carregada via `@font-face`, sem depender do Google Fonts (CSP `font-src 'self'`).
+- **Números:** valores em R$ e percentuais sempre com duas casas decimais.
