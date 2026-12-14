@@ -52,7 +52,7 @@ await T('e-mail não cadastrado vê a tela de acesso não liberado', async () =>
 const G = await abrir('chefe@x.com');
 await T('gestor: abre, vê Configurações e Por motorista', async () => {
   assert.equal(G.q('#gate').hidden, true); assert.match(G.q('#st').textContent, /gestor/);
-  assert.equal(G.q('#nav [data-v=cfg]').hidden, false); assert.equal(G.q('[data-rs=m]').hidden, false);
+  assert.equal(G.q('#nav [data-v=mais]').hidden, false); assert.equal(G.q('[data-rs=m]').hidden, false);
 });
 await T('gestor sem empresa/motorista é avisado ao registrar', async () => {
   G.q('#add').click(); assert.match(G.q('#toast').textContent, /Cadastre uma empresa/); assert.equal(G.q('#dlg').open, false);
@@ -87,8 +87,8 @@ await T('gestor cadastra o motorista João pela tela (e valida erro)', async () 
 const J = await abrir('joao@x.com');
 await T('motorista: sem Configurações, sem Por motorista, sem seletor de motorista', async () => {
   assert.equal(J.q('#gate').hidden, true); assert.match(J.q('#nm').textContent, /João/); assert.match(J.q('#st').textContent, /motorista/);
-  assert.equal(J.q('#nav [data-v=cfg]').hidden, true); assert.equal(J.q('[data-rs=m]').hidden, true);
-  assert.equal(J.w.getComputedStyle(J.q('#nav [data-v=cfg]')).display, 'none'); assert.equal(J.w.getComputedStyle(J.q('[data-rs=m]')).display, 'none');
+  assert.equal(J.q('#nav [data-v=mais]').hidden, true); assert.equal(J.q('[data-rs=m]').hidden, true);
+  assert.equal(J.w.getComputedStyle(J.q('#nav [data-v=mais]')).display, 'none'); assert.equal(J.w.getComputedStyle(J.q('[data-rs=m]')).display, 'none');
   J.js(`(setView('cfg'),view)`); assert.equal(J.js('view'), 'res'); // não consegue abrir config nem por código
   J.q('#add').click(); assert.equal(J.q('#dlg').open, true); assert.equal(J.q('#f_motw').hidden, true);
 });
@@ -151,7 +151,7 @@ await T('gestor vê os dias do João, edita com motorista travado e lança para 
 await T('relatório por motorista e Por motorista no Resumo (só gestor)', async () => {
   G2.js(`(month='2026-12',relMonth='2026-12',0)`);
   const rd = G2.js(`(relData('m','2026-12',{t:'m',id:Object.keys(docs['2026-12-01'])[0]}).s.ent)`); assert.ok(rd === 170 || rd === 75, 'rd=' + rd);
-  G2.view('res'); await sleep(30); assert.match(G2.q('#v-res').textContent, /Por motorista/);
+  G2.view('res'); await sleep(30); assert.match(G2.q('#v-res').textContent, /Ranking de motoristas/);
   const jv = await abrir('joao@x.com'); assert.equal(/Por motorista/.test(jv.q('#v-res').textContent), false);
   assert.match(jv.q('#v-res').textContent, /meta 97,5%/); assert.equal(/da meta de/.test(jv.q('#v-res').textContent), false); // vê a meta de sucesso da empresa, não a de ganhos
   assert.match(G2.q('#v-res').textContent, /meta 97,5%/); assert.equal(/da meta de|meta de R\$/.test(G2.q('#v-res').textContent), false); // gestor não tem meta de ganho em R$
@@ -250,7 +250,7 @@ await T('acessibilidade: menu, rótulos, abas e lista de dias por teclado', asyn
   G2.view('dias'); await sleep(20);
   const it = G2.q('#dias-list .it'); assert.equal(it.getAttribute('role'), 'button'); assert.equal(it.getAttribute('tabindex'), '0');
   it.dispatchEvent(new G2.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); assert.equal(G2.q('#dlg').open, true);
-  await sleep(20); assert.ok(lig('f_date')); G2.q('#x').click();
+  await sleep(20); assert.equal(G2.q('#f_date').getAttribute('aria-label'), 'Data'); G2.q('#x').click();
   assert.equal(G2.q('#dlg').getAttribute('aria-labelledby'), 'dt'); assert.equal(G2.q('#toast').getAttribute('role'), 'status');
 });
 await T('resumo: comparativo com o mês anterior e avisos do gestor', async () => {
@@ -285,12 +285,11 @@ await T('resumo do gestor: ranking em 3 visões, atalhos de empresas e filtro po
     rebuild();resEmp='';rankV='taxa';render();return 1})()`);
   // taxa de sucesso: Bruno 98% x Ana 93,3%
   assert.deepEqual(nomes(), ['Bruno', 'Ana']); assert.match(G2.q('#v-res .rk').textContent, /98%/);
-  assert.equal(G2.q('#v-res .rk li .tr u') !== null, true, 'marca da meta de sucesso');
   // pacotes entregues: Ana 140 x Bruno 100
   G2.q('#v-res [data-rk=pac]').click(); assert.deepEqual(nomes(), ['Ana', 'Bruno']); assert.equal(G2.q('#v-res [data-rk=pac]').getAttribute('class'), 'on');
   assert.equal(G2.js('localStorage.getItem(RANKK)'), 'pac');
   // insucessos: menos é melhor (Bruno 2 x Ana 10)
-  G2.q('#v-res [data-rk=ins]').click(); assert.deepEqual(nomes(), ['Bruno', 'Ana']); assert.match(G2.q('#v-res').textContent, /Menos insucessos = melhor posição/);
+  G2.q('#v-res [data-rk=ins]').click(); assert.deepEqual(nomes(), ['Bruno', 'Ana']);
   // o texto "abaixo" e o símbolo ✕ saíram do cartão de taxa
   assert.equal(/abaixo|✕/.test(G2.q('#v-res').textContent), false); assert.ok(G2.q('#v-res .kpi .v.neg'), 'taxa abaixo da meta segue em vermelho');
   // ranking de empresas: bloco separado, mesmo formato, 3 visões (Alfa 190 pac, Beta 50 pac)
@@ -363,10 +362,10 @@ await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motoris
   const rr = await handle(new Request('https://a.com/api/usuarios', { method: 'POST', headers: { 'x-app': '1', 'content-type': 'application/json', 'cf-access-jwt-assertion': em.emitir('chefe@x.com') }, body: JSON.stringify({ email: 'dual@x.com', nome: 'Dual', gestor: true, motorista: true, emps: [empId] }) }), env);
   assert.equal(rr.status, 200);
   const D = await abrir('dual@x.com');
-  assert.match(D.q('#st').textContent, /gestor/); assert.equal(D.q('#nav [data-v=cfg]').hidden, false);
+  assert.match(D.q('#st').textContent, /gestor/); assert.equal(D.q('#nav [data-v=mais]').hidden, false);
   D.view('conta'); assert.equal(D.d.querySelectorAll('#v-conta [data-modo]').length, 2); assert.equal(/Despesas deste aparelho/.test(D.q('#v-conta').textContent), false);
   D.q('#v-conta [data-modo=motorista]').click();
-  assert.equal(D.js('isG()'), false); assert.match(D.q('#st').textContent, /motorista/); assert.equal(D.q('#nav [data-v=cfg]').hidden, true);
+  assert.equal(D.js('isG()'), false); assert.match(D.q('#st').textContent, /motorista/); assert.equal(D.q('#nav [data-v=mais]').hidden, true);
   assert.match(D.q('#v-conta').textContent, /Despesas deste aparelho/); assert.equal(D.js('Object.keys(docs).length'), 0);
   D.view('dias'); D.q('#add').click(); assert.equal(D.q('#dwrap').hidden, false); assert.equal(D.q('#f_motw').hidden, true);
   D.type(D.lab('Entregues'), '40'); D.type(D.lab('Início'), '08:00'); D.type(D.lab('Término'), '12:00'); D.type(D.q('#f_date'), '2026-12-11');
@@ -376,7 +375,7 @@ await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motoris
   assert.equal((await env.DB.prepare("SELECT COUNT(*) c FROM dias WHERE usuario_id=? AND json LIKE '%\"val\":20%'").bind(idD).first()).c, 0);
   // volta ao modo Gestor: vê todos os motoristas, sem nenhuma despesa
   D.view('conta'); D.q('#v-conta [data-modo=gestor]').click();
-  assert.equal(D.js('isG()'), true); assert.match(D.q('#st').textContent, /gestor/); assert.equal(D.q('#nav [data-v=cfg]').hidden, false);
+  assert.equal(D.js('isG()'), true); assert.match(D.q('#st').textContent, /gestor/); assert.equal(D.q('#nav [data-v=mais]').hidden, false);
   assert.equal(D.js("Object.values(docs).flatMap(m=>Object.values(m)).every(d=>!d.dep)"), true); assert.ok(D.js('Object.keys(docs).length') > 0);
   D.view('res'); assert.equal(/espesa|[Ll]íquido/.test(D.q('#v-res').textContent), false);
   // importação de backup antigo (com despesas) para si mesmo: despesas ficam neste aparelho, nunca no D1
@@ -391,7 +390,7 @@ await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motoris
 assert.deepEqual(errs, [], 'erros no navegador simulado: ' + errs.join(' | '));
 await T('novo layout: abas, seletor de mês, Meta local, donut, Paradas', async () => {
   const J2 = await abrir('joao@x.com');
-  assert.equal(J2.q('#nav [data-v=cfg]').hidden, true); assert.equal(J2.q('#nav [data-v=meta]').hidden, false);
+  assert.equal(J2.q('#nav [data-v=mais]').hidden, true); assert.equal(J2.q('#nav [data-v=meta]').hidden, false);
   J2.view('res'); await sleep(20);
   assert.equal(J2.d.querySelectorAll('#v-res .msel').length, 1); assert.equal(J2.q('#v-res [data-rm="1"]').disabled, true, 'não passa do mês atual');
   assert.ok(J2.q('#v-res .hero.rg'), 'hero com anel'); assert.ok(J2.q('#v-res svg.evo'), 'gráfico de evolução mensal'); { const t = J2.q('#v-res').textContent; assert.ok(t.indexOf('Evolução mensal') > 0 && t.indexOf('Evolução mensal') < t.indexOf('Por empresa') || !/Por empresa/.test(t), 'evolução acima de Por empresa'); } assert.equal(/\bkm\b/i.test(J2.q('#v-dias').textContent + J2.q('#v-res').textContent), false, 'sem km'); assert.match(J2.q('#v-res').textContent, /Líquido no mês/);
@@ -414,7 +413,7 @@ await T('novo layout: abas, seletor de mês, Meta local, donut, Paradas', async 
   J2.js('(()=>{document.querySelector("#dlg").close&&document.querySelector("#dlg").close();return 1})()');
   // gestor: tab Config., sem Meta, sem R$ meta de ganho
   const G3 = await abrir('chefe@x.com'); G3.view('res'); await sleep(20);
-  assert.equal(G3.q('#nav [data-v=meta]').hidden, true); assert.equal(G3.q('#nav [data-v=cfg]').hidden, false);
+  assert.equal(G3.q('#nav [data-v=meta]').hidden, true); assert.equal(G3.q('#nav [data-v=mais]').hidden, false);
   assert.ok(G3.q('#v-res .hero')); assert.equal(G3.d.querySelectorAll('#v-res .rk').length >= 1, true);
   assert.match(html, /--warnbg:#ffeb9c/); assert.match(html, /--warnbd:#9c5700/); assert.match(html, /--warnbg:#3a2e0b/); assert.match(html, /--warnbd:#f5c451/);
 });
