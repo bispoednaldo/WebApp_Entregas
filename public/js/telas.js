@@ -160,7 +160,7 @@ function despDonut(ce,s){
   return `<div class="card"><div class="row sp"><b>Despesas do mês</b><span class="mut">${ic('lock','sm')} só neste aparelho</span></div>
     <div class="dn" style="margin-top:12px"><svg role="img" aria-label="Despesas por categoria: ${ce.map(([c,v])=>c+' '+pf(v/tot*100)+'%').join(', ')}" width="124" height="124" viewBox="0 0 100 100">${segs}</svg>
     <div class="lg">${ce.map(([c,v])=>`<div><i style="background:${cor(c)}"></i><span>${esc(c)}</span><b>${brl(v)}</b><span class="mut" style="width:38px;text-align:right">${pf(v/tot*100)}%</span></div>`).join('')}</div></div>
-    <div class="row sp" style="border-top:1px solid var(--bd);margin-top:12px;padding-top:10px"><span class="mut">Bruto ${brl(s.ger)} − despesas ${brl(s.dep)}</span><b>${brl(s.liq)}</b></div></div>`;
+    <div class="row sp" style="border-top:1px solid var(--bd);margin-top:12px;padding-top:10px"><span></span><b>${brl(s.dep)}</b></div></div>`;
 }
 const EVOK='entregas_evo';
 let evoV=(()=>{try{return localStorage.getItem(EVOK)==='sem'?'sem':'dia'}catch(e){return 'dia'}})();
