@@ -512,6 +512,25 @@ await T('fluxo completo: motorista pede liberação de dia retroativo, gestor li
   M.q('#frm').dispatchEvent(new M.w.Event('submit', { cancelable: true })); await sleep(250);
   assert.equal(M.js('Object.keys(entries).includes("2026-11-02")'), true, 'lançou o dia retroativo');
 });
+await T('backup automático semanal das despesas: sem alerta, cópia só no aparelho, a cada 7 dias, máx. 4', async () => {
+  const D0 = await abrir('joao@x.com'), id = D0.js('eu.id'), desp = { ['entregas_desp_' + id]: JSON.stringify({ '2026-12-01': [{ cat: 'Multa', val: 20 }] }) };
+  // sem despesas: nenhuma cópia
+  assert.equal(D0.w.localStorage.getItem('entregas_bkpauto_desp_' + id), null);
+  // com despesas: ao abrir faz a primeira cópia; nenhum alerta aparece
+  const D = await abrir('joao@x.com', { storage: desp });
+  const L = JSON.parse(D.w.localStorage.getItem('entregas_bkpauto_desp_' + id)); assert.equal(L.length, 1); assert.equal(L[0].d, '2026-12-01'); assert.equal(L[0].x['2026-12-01'][0].val, 20);
+  D.view('res'); assert.doesNotMatch(D.q('#v-res').textContent, /Faça o backup/);
+  assert.equal(D.js('bkpAuto()'), false, 'menos de 7 dias: não repete');
+  // 7 dias depois: nova cópia; guarda no máximo 4
+  for (let i = 1; i <= 5; i++) { D.js(`(()=>{SKEW+=${7 * 864e5};return 1})()`); assert.equal(D.js('bkpAuto()'), true); }
+  const L2 = JSON.parse(D.w.localStorage.getItem('entregas_bkpauto_desp_' + id)); assert.equal(L2.length, 4);
+  // nada vai ao servidor
+  assert.equal((await dump()).includes('Multa'), false);
+  // cartão na Conta mostra o backup automático e restaura
+  D.view('conta'); assert.match(D.q('#v-conta').textContent, /Backup automático semanal: última cópia/);
+  D.js("DESPL={};gravDesp()"); const b = [...D.d.querySelectorAll('#v-conta button')].find((x) => /Restaurar cópia automática/.test(x.textContent)); b.click();
+  assert.equal(D.js("DESPL['2026-12-01'][0].val"), 20);
+});
 await T('mês antigo: esqueleto enquanto carrega; erro com "Tentar de novo" e recuperação', async () => {
   const G = await abrir('chefe@x.com'); await sleep(60);
   G.view('mot'); await sleep(20);

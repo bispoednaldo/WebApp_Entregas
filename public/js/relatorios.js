@@ -269,9 +269,10 @@ function setModo(v){
 function cardDesp(){
   const c=mk$('div',null,'card'),ks=Object.keys(DESPL),tot=ks.reduce((t,k)=>t+DESPL[k].reduce((a,d)=>a+(+d.val||0),0),0);
   c.append(mk$('b','Despesas deste aparelho'),
-    mk$('div','Suas despesas ficam só neste aparelho: não vão para o servidor e o gestor não as vê. Se você trocar de aparelho ou limpar os dados do navegador, elas se perdem. Faça um backup de vez em quando.','mut'),
+    mk$('div','Suas despesas ficam só neste aparelho: não vão para o servidor e o gestor não as vê. O app guarda uma cópia automática por semana (as 4 últimas), também só neste aparelho. Para não perder tudo se trocar de aparelho ou limpar os dados do navegador, baixe um arquivo de backup de vez em quando.','mut'),
     mk$('div',ks.length?ks.length+' dia(s) com despesas · total '+brl(tot):'Nenhuma despesa guardada ainda.','mut'),
-    mk$('div',ultBkpDesp()?'Último backup: '+dbr(ultBkpDesp())+'/'+ultBkpDesp().slice(0,4)+'.':(ks.length?'Você ainda não fez nenhum backup.':''),bkpAtrasado()?'neg':'mut'));
+    mk$('div',(()=>{const A=bkpAutoLer(),u=A.length?A[A.length-1].d:'';return u?'Backup automático semanal: última cópia em '+dbr(u)+'/'+u.slice(0,4)+'.':(ks.length?'Backup automático semanal: a primeira cópia será feita em breve.':'')})(),'mut'),
+    mk$('div',ultBkpDesp()?'Último arquivo baixado: '+dbr(ultBkpDesp())+'/'+ultBkpDesp().slice(0,4)+'.':'','mut'));
   const msg=mk$('div',null,'mut'),r=mk$('div',null,'row'),f=document.createElement('input');
   msg.style.marginTop='8px';r.style.marginTop='8px';f.type='file';f.accept='.json,application/json';f.hidden=true;
   const b1=mk$('button','Baixar backup');b1.type='button';
@@ -285,7 +286,12 @@ function cardDesp(){
       Object.keys(docs).forEach(k=>{if(docs[k][eu.id])docs[k][eu.id]=comDesp(k,eu.id,docs[k][eu.id])});rebuild();
       drawConta();const m2=$('#v-conta .dmsg');if(m2)m2.textContent=lim.n+' dia(s) com despesas restaurado(s).';
     };rd.readAsText(fl);f.value=''};
-  r.append(b1,b2,f);msg.className='mut dmsg';c.append(r,msg);return c;
+  const b3=mk$('button','Restaurar cópia automática');b3.type='button';
+  b3.onclick=()=>{const A=bkpAutoLer();if(!A.length){msg.textContent='Ainda não há cópia automática.';return}
+    const u=A[A.length-1],lim=limparDesp(u.x);Object.assign(DESPL,lim.out);gravDesp();
+    Object.keys(docs).forEach(k=>{if(docs[k][eu.id])docs[k][eu.id]=comDesp(k,eu.id,docs[k][eu.id])});rebuild();
+    drawConta();const m2=$('#v-conta .dmsg');if(m2)m2.textContent=lim.n+' dia(s) com despesas restaurado(s) da cópia de '+dbr(u.d)+'/'+u.d.slice(0,4)+'.'};
+  r.append(b1,b2,b3,f);msg.className='mut dmsg';c.append(r,msg);return c;
 }
 function drawConta(){
   const p=[eu.gestor?'Gestor':'',eu.motorista?'Motorista':''].filter(Boolean).join(' + ');
@@ -311,5 +317,5 @@ function drawConta(){
 }
 
 // ao voltar para o app (depois de 1 min), atualiza pedidos, liberações e dados — sem interromper quem está digitando
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&eu&&Date.now()-ultAtu>60000&&!document.querySelector('dialog[open]'))carregar(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&eu)bkpAuto();if(!document.hidden&&eu&&Date.now()-ultAtu>60000&&!document.querySelector('dialog[open]'))carregar(true)});
 init();

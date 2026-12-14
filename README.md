@@ -159,5 +159,5 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - **Manutenção automática**: liberações vencidas há 30 dias, pedidos resolvidos há 90 e auditoria com mais de 2 anos são apagados; índices extras no D1.
 - **Observabilidade**: erros internos devolvem um código (`e` + 10 hex) também gravado no log do Worker; `GET /api/saude` (só gestor) mostra latência do banco, esquema e contagens.
 - **Acessibilidade**: anúncio de troca de tela (aria-live), tabela alternativa para o gráfico de evolução, `prefers-reduced-motion`, esqueleto de carregamento e erro com "Tentar de novo".
-- **Offline**: lançamentos feitos sem internet ficam em fila no aparelho e sobem sozinhos ao reconectar. Lembrete mensal para fazer backup das despesas (que ficam só no aparelho).
+- **Offline**: lançamentos feitos sem internet ficam em fila no aparelho e sobem sozinhos ao reconectar. Backup automático semanal das despesas (as 4 últimas cópias ficam só no aparelho, nada vai ao servidor); o arquivo de backup continua disponível em Relatórios.
 - Testes novos: fluxo completo de liberação, estados de carregamento/erro, contraste WCAG dos temas (`tests/contraste.test.mjs`).

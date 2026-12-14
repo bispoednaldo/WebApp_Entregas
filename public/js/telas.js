@@ -239,7 +239,6 @@ function renderRes(){
       h+=`<div class="card"><b>Por empresa</b>${empContrib(pe.filter(o=>o.rotas>0),s.liq,'da receita líquida')}</div>`;
     }
   }
-  if(!G&&bkpAtrasado())h+=`<div class="warn" role="status"><div class="wh"><b>${ic('alert')} Faça o backup das suas despesas</b></div><div class="wi">Elas ficam só neste aparelho. Baixe um backup em Conta › Despesas deste aparelho.</div></div>`;
   if(!G){const cats={};list.forEach(e=>despDe(e).forEach(d=>cats[d.cat]=(cats[d.cat]||0)+(+d.val||0)));h+=despDonut(Object.entries(cats).sort((a,b)=>b[1]-a[1]),s)}
   $('#v-res').innerHTML=h;
 }

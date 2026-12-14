@@ -28,8 +28,19 @@ const DK='entregas_desp_';let DESPL={};
 const dkey=()=>DK+(eu&&eu.id);
 const BKD=()=>'entregas_bkp_desp_'+(eu&&eu.id);
 const ultBkpDesp=()=>{try{return localStorage.getItem(BKD())||''}catch(e){return ''}};
-// lembrete: há despesas guardadas só neste aparelho e o último backup tem mais de 30 dias (ou nunca foi feito)
-const bkpAtrasado=()=>{if(!Object.keys(DESPL).length)return false;const u=ultBkpDesp();return !u||(Date.now()-new Date(u+'T12:00:00'))/864e5>30};
+// backup automático semanal: se há despesas lançadas e a última cópia automática tem 7 dias ou mais, guarda uma nova cópia
+// (mantém as 4 últimas). As cópias ficam só neste aparelho, como as próprias despesas: nada vai ao servidor nem ao gestor.
+const BKA=()=>'entregas_bkpauto_desp_'+(eu&&eu.id);
+function bkpAutoLer(){try{const a=JSON.parse(localStorage.getItem(BKA())||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function bkpAuto(){
+  try{
+    if(!eu||!eu.motorista||isG()||!Object.keys(DESPL).length)return false;
+    const L=bkpAutoLer(),u=L.length?L[L.length-1].d:'';
+    if(u&&(new Date(hoje()+'T12:00:00')-new Date(u+'T12:00:00'))/864e5<7)return false;
+    L.push({d:hoje(),x:JSON.parse(JSON.stringify(DESPL))});
+    localStorage.setItem(BKA(),JSON.stringify(L.slice(-4)));return true;
+  }catch(e){return false}   // sem espaço/armazenamento indisponível: não atrapalha o app
+}
 function lerDesp(){try{DESPL=JSON.parse(localStorage.getItem(dkey())||'{}')||{}}catch(e){DESPL={}}}
 function gravDesp(){try{localStorage.setItem(dkey(),JSON.stringify(DESPL))}catch(e){aviso('Não foi possível guardar as despesas neste aparelho.')}}
 const despDoDia=k=>{const L=DESPL[k]||[];return {desp:L.map(d=>({cat:d.cat,val:+d.val,mot:eu.id})),dep:L.reduce((a,d)=>a+(+d.val||0),0)}};

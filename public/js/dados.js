@@ -2,7 +2,7 @@
 function aplicarBoot(b){
   ultBoot=b;eu=b.eu;USERS=b.usuarios||[];desde=b.desde||'';mesesSrv=b.meses||[];fech=b.fechamento||{fechados:[],liberacoes:[]};PEDIDOS=b.pedidos||[];carregados=new Set();
   try{modoP=!!(eu.gestor&&eu.motorista&&localStorage.getItem(MODOK)==='motorista')}catch(e){modoP=false}
-  lerDesp();
+  lerDesp();bkpAuto();
   meta={empresas:(b.config.empresas||[]).filter(e=>!modoP||!(eu.emps||[]).length||eu.emps.includes(e.id)),
     motoristas:USERS.filter(u=>u.motorista&&(!modoP||u.id===eu.id)).map(u=>({id:u.id,nome:u.nome,veic:u.veic,placa:u.placa,emps:u.emps||[]}))};
   docs={};(b.dias||[]).forEach(d=>{if(modoP&&d.mot!==eu.id)return;(docs[d.data]||(docs[d.data]={}))[d.mot]=comDesp(d.data,d.mot,d.dia)});
