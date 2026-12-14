@@ -142,3 +142,9 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - Motorista: ganho do mês com comparativo, KPIs completos, comparação com a equipe, evolução (Diário/Semanal), por empresa e destaques.
 - Empresas: ganho com comparativo, KPIs, meta de ganhos, evolução, ranking e desempenho por motorista.
 - Campos de valor e percentual são digitados com vírgula e exibidos com duas casas (2,50).
+
+## Lançamento retroativo, top 5 e destaques
+- **Retroativo:** o motorista só lança/edita o dia de hoje (e datas futuras). Dia anterior a hoje exige liberação do gestor (Configurações › Fechamento › Liberar edição: dia, semana ou mês; vale 7 dias). O servidor confere (`retroativo` / `mes_fechado`, horário de Brasília); o gestor nunca é bloqueado.
+- **Banco:** a coluna `km` saiu da tabela `dias` (o km continua em `dia_rotas`). Bancos já migrados perdem a coluna sozinhos na primeira requisição (`ALTER TABLE dias DROP COLUMN km`).
+- **Por empresa (motorista):** barra e % de contribuição de cada empresa para a receita líquida (proporcional ao ganho, pois despesas são do motorista).
+- **Gestor:** rankings de motoristas e empresas mostram só o top 5, com cores distintas (sem vermelho); tocar no nome do motorista abre a seção Motorista; em Empresas, "Desempenho por motorista" tem um sub-bloco por motorista; "Destaques do mês" usa verde, azul e âmbar nos temas claro e escuro.

@@ -3,6 +3,8 @@ import { handle } from '../server/api.js';
 import { novoD1 } from './d1shim.mjs';
 import { criarEmissor } from './jwt.mjs';
 
+// relógio fixo: "hoje" (Brasília) = 2026-12-01; dias anteriores são retroativos para o motorista
+const _t0 = Date.now(), _agora = Date.now; Date.now = () => Date.UTC(2026, 11, 1, 15, 0, 0) + (_agora() - _t0);
 const TEAM = 'equipe.cloudflareaccess.com', AUD = 'aud123';
 const em = criarEmissor(TEAM, AUD);
 const realFetch = globalThis.fetch; let jwksHits = 0;
@@ -111,7 +113,8 @@ await T('fechamento de mês: motorista bloqueado; gestor segue editando; libera�
   const pw = (d, ent = 10) => call('carlos@x.com', 'PUT', `/api/dias/${idCar}/${d}`, { rotas: [{ emp: 'ea', ent, fal: 0 }] });
   assert.equal((await pw('2026-12-09')).j.erro, 'mes_fechado'); // quarta-feira
   assert.equal((await call('carlos@x.com', 'DELETE', `/api/dias/${idCar}/2026-12-02`)).j.erro, 'mes_fechado');
-  assert.equal((await pw('2026-11-20')).s, 200); // outro mês segue aberto
+  assert.equal((await pw('2026-11-20')).j.erro, 'retroativo'); // mês aberto, mas dia anterior a hoje
+  assert.equal((await pw('2026-12-30')).j.erro, 'mes_fechado');
   assert.equal((await call('chefe@x.com', 'PUT', `/api/dias/${idCar}/2026-12-09`, { rotas: [{ emp: 'ea', ent: 5, fal: 0 }] })).s, 200); // gestor edita mês fechado
   // dia
   let r = await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'dia', data: '2026-12-09' }); assert.equal(r.j.ini, '2026-12-09'); assert.equal(r.j.fim, '2026-12-09');
@@ -139,6 +142,19 @@ await T('fechamento de mês: motorista bloqueado; gestor segue editando; libera�
   // reabrir o mês
   assert.equal((await call('chefe@x.com', 'PUT', '/api/fechamento/2026-12', { fechado: false })).s, 200); assert.equal((await pw('2026-12-14')).s, 200);
 });
+await T('lançamento retroativo: motorista só com liberação do gestor; hoje e futuro seguem livres', async () => {
+  const pw = (d) => call('carlos@x.com', 'PUT', `/api/dias/${idCar}/${d}`, { rotas: [{ emp: 'ea', ent: 7, fal: 0 }] });
+    assert.equal((await pw('2026-12-01')).s, 200, 'hoje');
+  assert.equal((await pw('2026-12-05')).s, 200, 'futuro');
+  assert.equal((await pw('2026-11-25')).j.erro, 'retroativo');
+  assert.equal((await call('carlos@x.com', 'DELETE', `/api/dias/${idCar}/2026-11-25`)).j.erro, 'retroativo');
+  assert.equal((await call('chefe@x.com', 'PUT', `/api/dias/${idCar}/2026-11-25`, { rotas: [{ emp: 'ea', ent: 3, fal: 0 }] })).s, 200, 'gestor lança retroativo');
+  assert.equal((await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'dia', data: '2026-11-25' })).s, 200);
+  assert.equal((await pw('2026-11-25')).s, 200, 'liberado');
+  assert.equal((await pw('2026-11-24')).j.erro, 'retroativo', 'só o dia liberado');
+  assert.equal((await call('joao@x.com', 'PUT', `/api/dias/${idJoao}/2026-11-25`, dia('ea', 5))).j.erro, 'retroativo', 'outro motorista não herda');
+});
+
 await T('histórico de edições: quem, quando, o quê; só gestor vê; reenvio igual não duplica', async () => {
   assert.equal((await call('carlos@x.com', 'GET', '/api/auditoria')).j.erro, 'so_gestor');
   let a = (await call('chefe@x.com', 'GET', `/api/auditoria?mot=${idCar}&data=2026-12-04`)).j.itens;
@@ -288,5 +304,13 @@ await T('banco antigo (JSON) é migrado sozinho para as tabelas novas, sem perde
   // a conta do servidor aceita o dia migrado (recalcula com as regras da tabela)
   const rc = await handle(new Request('https://app.exemplo.com/api/recalcular', { method: 'POST', headers: { 'x-app': '1', 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), e2);
   assert.equal(rc.status, 200);
+});
+await T('banco já migrado com a coluna km em dias: a coluna é removida sozinha', async () => {
+  const b = novoD1(new URL('../schema.sql', import.meta.url).pathname), e2 = { ...env, DB: b };
+  await b.prepare('ALTER TABLE dias ADD COLUMN km REAL NOT NULL DEFAULT 0').run();
+  const r = await handle(new Request('https://app.exemplo.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), e2);
+  assert.equal(r.status, 200);
+  assert.equal((await b.prepare('PRAGMA table_info(dias)').all()).results.some((c) => c.name === 'km'), false);
+  assert.equal((await b.prepare('PRAGMA table_info(dia_rotas)').all()).results.some((c) => c.name === 'km'), true, 'km segue nas rotas');
 });
 console.log(`\n${ok} testes de servidor OK`);

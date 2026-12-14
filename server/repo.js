@@ -61,7 +61,7 @@ export const cmdsEmps = (env, uid, ids) => [
 ];
 
 /* ---------------- dias ---------------- */
-const COLS_DIA = ['usuario_id', 'data', 'ent', 'fal', 'par', 'km', 'hr', 'ini', 'fim', 'bex', 'bon', 'gan', 'un'];
+const COLS_DIA = ['usuario_id', 'data', 'ent', 'fal', 'par', 'hr', 'ini', 'fim', 'bex', 'bon', 'gan', 'un'];
 const SET_DIA = COLS_DIA.slice(2).map((c) => `${c}=excluded.${c}`).join(',') + ",atualizado=datetime('now')";
 // lista = [{ id (motorista), data, dia }]; apaga as rotas/bônus antigos desses dias e grava as colunas
 export function cmdsDias(env, lista) {
@@ -72,7 +72,7 @@ export function cmdsDias(env, lista) {
     cmds.push(env.DB.prepare(`DELETE FROM dia_rotas WHERE usuario_id=? AND data IN (${q})`).bind(uid, ...ds));
     cmds.push(env.DB.prepare(`DELETE FROM dia_bonus WHERE usuario_id=? AND data IN (${q})`).bind(uid, ...ds));
   }));
-  cmds.push(...multi(env, 'dias', COLS_DIA, lista.map((x) => { const d = x.dia; return [x.id, x.data, nn(d.ent), nn(d.fal), nn(d.par), nn(d.km), nn(d.hr), d.ini || '', d.fim || '', nn(d.bex), nn(d.bon), nn(d.gan), nn(d.un)]; }),
+  cmds.push(...multi(env, 'dias', COLS_DIA, lista.map((x) => { const d = x.dia; return [x.id, x.data, nn(d.ent), nn(d.fal), nn(d.par), nn(d.hr), d.ini || '', d.fim || '', nn(d.bex), nn(d.bon), nn(d.gan), nn(d.un)]; }),
     `ON CONFLICT(usuario_id,data) DO UPDATE SET ${SET_DIA}`));
   cmds.push(...multi(env, 'dia_rotas', ['usuario_id', 'data', 'ord', 'nome', 'emp_id', 'emp_nome', 'un', 'fx', 'ent', 'fal', 'par', 'km', 'bex', 'ini', 'fim', 'hr'],
     lista.flatMap((x) => (x.dia.rotas || []).map((r, i) => [x.id, x.data, i, r.nome || '', r.emp || '', r.en || '', nn(r.un), nn(r.fx), nn(r.ent), nn(r.fal), nn(r.par), nn(r.km), nn(r.bex), r.ini || '', r.fim || '', nn(r.hr)]))));
@@ -96,12 +96,13 @@ export async function lerDias(env, { de, ate: ateD, mot } = {}) {
     env.DB.prepare(`SELECT * FROM dia_bonus${w} ORDER BY usuario_id, data, ord`).bind(...a).all(),
   ]);
   const idx = {}, out = D.results.map((d) => {
-    const dia = { rotas: [], ent: d.ent, fal: d.fal, par: d.par, km: d.km, hr: d.hr, ini: d.ini, fim: d.fim, bex: d.bex, obs: '', desp: [], dep: 0, un: d.un, bon: d.bon, bonE: {}, bonL: [], gan: d.gan };
+    const dia = { rotas: [], ent: d.ent, fal: d.fal, par: d.par, km: 0, hr: d.hr, ini: d.ini, fim: d.fim, bex: d.bex, obs: '', desp: [], dep: 0, un: d.un, bon: d.bon, bonE: {}, bonL: [], gan: d.gan };
     const o = { mot: d.usuario_id, data: d.data, dia, atualizado: d.atualizado };
     idx[d.usuario_id + '|' + d.data] = { dia, mn: d.mn, mot: d.usuario_id };
     return o;
   });
   R.results.forEach((r) => { const x = idx[r.usuario_id + '|' + r.data]; if (x) x.dia.rotas.push({ nome: r.nome, emp: r.emp_id, en: r.emp_nome, mot: x.mot, mn: x.mn, un: r.un, fx: r.fx, ent: r.ent, fal: r.fal, par: r.par, km: r.km, bex: r.bex, ini: r.ini, fim: r.fim, hr: r.hr }); });
+  out.forEach((o) => { o.dia.km = o.dia.rotas.reduce((a, r) => a + (+r.km || 0), 0); }); // km só existe nas rotas
   B.results.forEach((b) => { const x = idx[b.usuario_id + '|' + b.data]; if (x) { x.dia.bonL.push({ m: x.mot, e: b.emp_id, v: b.val }); x.dia.bonE[b.emp_id] = (x.dia.bonE[b.emp_id] || 0) + b.val; } });
   return out;
 }

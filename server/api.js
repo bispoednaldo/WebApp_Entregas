@@ -78,6 +78,10 @@ async function garantirEsquema(env) {
     catch (e) { if (await legado_(env)) throw e; } // outra requisição migrou primeiro
   }
   await env.DB.batch(TABELAS.map((q) => env.DB.prepare(q)));
+  // banco já migrado que ainda tem a coluna `km` em `dias` (o km vive só nas rotas)
+  if ((await env.DB.prepare('PRAGMA table_info(dias)').all()).results.some((c) => c.name === 'km')) {
+    try { await env.DB.prepare('ALTER TABLE dias DROP COLUMN km').run(); } catch (e) { /* outra requisição removeu primeiro */ }
+  }
   prontos.add(env.DB);
 }
 
@@ -185,7 +189,6 @@ function resumoDia(a, b) {
   if (a.ent !== b.ent) m.push(`pacotes ${a.ent}→${b.ent}`);
   if (a.fal !== b.fal) m.push(`insucessos ${a.fal}→${b.fal}`);
   if (Math.abs((a.gan || 0) - b.gan) > 0.004) m.push(`ganho ${brl(a.gan)}→${brl(b.gan)}`);
-  if (a.km !== b.km) m.push(`km ${a.km}→${b.km}`);
   if (a.hr !== b.hr) m.push(`horas ${a.hr}→${b.hr}`);
   return 'Editou o dia: ' + (m.length ? m.join('; ') : 'ajustes nas rotas');
 }
@@ -213,13 +216,16 @@ function resumoConfig(a, b) {
   return out.join(' | ');
 }
 
-// motorista só edita mês fechado se o gestor tiver liberado aquele dia (dia, semana ou mês)
+// hoje no horário de Brasília (UTC-3)
+const hojeBR = () => isoD(new Date(Date.now() - 3 * 3600 * 1000));
+// motorista só lança/edita dias anteriores a hoje (retroativos) ou de mês fechado se o gestor liberou aquele dia (dia, semana ou mês)
 async function bloqueado(env, eu, motId, data) {
-  if (eu.gestor) return false;
-  const f = await env.DB.prepare('SELECT 1 x FROM fechamentos WHERE mes=?').bind(data.slice(0, 7)).first();
-  if (!f) return false;
+  if (eu.gestor) return null;
+  const fechado = !!(await env.DB.prepare('SELECT 1 x FROM fechamentos WHERE mes=?').bind(data.slice(0, 7)).first());
+  const motivo = fechado ? 'mes_fechado' : data < hojeBR() ? 'retroativo' : null;
+  if (!motivo) return null;
   const l = await env.DB.prepare("SELECT 1 x FROM liberacoes WHERE (mot_id=? OR mot_id='*') AND ini<=? AND fim>=? AND expira>datetime('now')").bind(motId, data, data).first();
-  return !l;
+  return l ? null : motivo;
 }
 
 const MAXBODY = 2 * 1024 * 1024;
@@ -415,7 +421,8 @@ export async function handle(request, env) {
       const dono = await env.DB.prepare('SELECT * FROM usuarios WHERE id=?').bind(mid).first();
       if (!dono) return erro(404, 'motorista_inexistente');
       if (!dono.motorista) return erro(400, 'usuario_nao_e_motorista');
-      if (await bloqueado(env, eu, mid, data)) return erro(403, 'mes_fechado', { data });
+      const bl = await bloqueado(env, eu, mid, data);
+      if (bl) return erro(403, bl, { data });
       const antigo = await lerDia(env, mid, data);
       if (m === 'DELETE') {
         if (antigo) {

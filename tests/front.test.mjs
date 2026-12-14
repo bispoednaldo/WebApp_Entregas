@@ -1,5 +1,7 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+{ const t0 = Date.now(), real = Date.now; Date.now = () => Date.UTC(2026, 11, 1, 15, 0, 0) + (real() - t0); } // servidor: hoje = 2026-12-01
+
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
@@ -22,6 +24,10 @@ async function abrir(email, { modo = 'ok', storage } = {}) {
     w.HTMLDialogElement.prototype.showModal = function () { this.open = true };
     w.HTMLDialogElement.prototype.close = function () { this.open = false };
     w.scrollTo = () => {}; w.navigator.clipboard = { writeText: async () => {} };
+    { // relógio fixo: hoje = 2026-12-01 (dias anteriores são retroativos para o motorista)
+      const R = w.Date, base = Date.UTC(2026, 11, 1, 15, 0, 0), t0 = R.now();
+      w.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(base + R.now() - t0); } static now() { return base + R.now() - t0; } };
+    }
     w.__modo = modo;
     w.fetch = async (url, o = {}) => {
       if (w.__modo === 'offline') throw new TypeError('Failed to fetch');
@@ -446,10 +452,31 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
   for (const x of ['Empresas', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por pacote', 'Paradas', 'Bônus', 'Evolução', 'Ranking de motoristas', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(te.includes(x), 'Empresas: falta ' + x);
   assert.ok(G4.q('#v-emp #pf-sel').options.length >= 1); assert.ok(G4.q('#v-emp .rk'));
   G4.q('#v-emp [data-rk=pac]').click(); assert.ok(G4.q('#v-emp [data-rk=pac]').classList.contains('on'));
+  // top 5 com cores diferentes (sem vermelho); sub-blocos por motorista; destaques coloridos; clique no nome abre o Motorista
+  { const barras = [...G4.d.querySelectorAll('#v-emp .rk2 .tr i')]; assert.ok(barras.length >= 1 && barras.length <= 5);
+    const cores = barras.map((b) => b.style.background); assert.equal(new Set(cores).size, cores.length, 'cores diferentes'); assert.ok(!cores.some((c) => /d92d20|f97066|ee4d2d|d93a1d|rgb\(2[0-9]{2}, ?(4|5|6)\d, ?\d{1,2}\)/i.test(c)), 'sem vermelho: ' + cores);
+    assert.ok(G4.d.querySelectorAll('#v-emp #pf-dm .sub').length >= 1); assert.ok(G4.q('#v-emp #pf-dm .sub .sg .l')); assert.ok(G4.q('#v-emp .dst.g') && G4.q('#v-emp .dst.b') && G4.q('#v-emp .dst.a'));
+    const nm = G4.q('#v-emp [data-rkm]'); assert.ok(nm); const idm = nm.dataset.rkm; nm.click(); await sleep(40);
+    assert.equal(G4.q('#v-mot').hidden, false); assert.equal(G4.q('#v-mot #pf-sel').value, idm); assert.ok(G4.q('#v-mot .dst.g')); assert.ok(G4.q('#v-mot .ebar'), 'barra por empresa'); assert.match(G4.q('#v-mot').textContent, /% do ganho bruto/); }
   G4.view('res'); await sleep(20); assert.equal(G4.q('#v-mot').hidden, true);
   // motorista não tem as seções do gestor
   const J3 = await abrir('joao@x.com'); assert.equal(J3.q('#nav [data-v=mot]').hidden, true); assert.equal(J3.q('#nav [data-v=emp]').hidden, true);
   assert.deepEqual([...J3.d.querySelectorAll('#nav [data-v]')].filter((b) => !b.hidden).map((b) => b.dataset.v), ['res', 'dias', 'rel', 'meta']);
+});
+await T('motorista: dia retroativo só com liberação do gestor; "Por empresa" mostra barra e % da receita líquida', async () => {
+  const M = await abrir('joao@x.com'); await sleep(40);
+  M.q('#add').click(); M.type(M.lab('Entregues'), '10'); M.type(M.q('#f_date'), '2026-11-20');
+  assert.match(M.q('#fmsg').textContent, /retroativo/i);
+  M.q('#frm').dispatchEvent(new M.w.Event('submit', { cancelable: true })); await sleep(120);
+  assert.equal(M.js('Object.keys(entries).includes("2026-11-20")'), false, 'não gravou');
+  M.q('#x').click();
+  assert.equal(M.js('travado("2026-11-20",eu.id)'), true); assert.equal(M.js('travado(hoje(),eu.id)'), false); assert.equal(M.js('travado("2026-12-20",eu.id)'), false);
+  const G = await abrir('chefe@x.com'); await sleep(40); const idJ = M.js('eu.id');
+  assert.equal(G.js('travado("2026-11-20","' + idJ + '")'), false, 'gestor nunca trava');
+  M.js(`(fech.liberacoes=[{mot:'${idJ}',escopo:'dia',ini:'2026-11-20',fim:'2026-11-20',expira:'2999-01-01 00:00:00'}],1)`);
+  assert.equal(M.js('travado("2026-11-20",eu.id)'), false); assert.equal(M.js('travado("2026-11-21",eu.id)'), true);
+  const h = M.js('(()=>{const L=[{nome:"A",ganho:300,ent:100,fal:0,rotas:1,bon:0,bex:0,metaSuc:0,metaGanho:0},{nome:"B",ganho:100,ent:50,fal:0,rotas:1,bon:0,bex:0,metaSuc:0,metaGanho:0}];return empContrib(L,320,"da receita líquida")})()');
+  assert.match(h, /75%/); assert.match(h, /25%/); assert.match(h, /class="ebar"/); assert.match(h, /da receita líquida/);
 });
 await T('Usuários: empresas liberadas em lista suspensa; metas empilhadas', async () => {
   const G6 = await abrir('chefe@x.com'); G6.view('cfg'); await sleep(20); G6.tab('ct', 'mot'); await sleep(20);

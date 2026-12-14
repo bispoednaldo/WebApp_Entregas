@@ -20,7 +20,7 @@ export const TABELAS = [
      empresa_id TEXT NOT NULL REFERENCES empresas(id) ON DELETE CASCADE, PRIMARY KEY (usuario_id, empresa_id))`,
   `CREATE TABLE IF NOT EXISTS dias (
      usuario_id TEXT NOT NULL REFERENCES usuarios(id), data TEXT NOT NULL,
-     ent REAL NOT NULL DEFAULT 0, fal REAL NOT NULL DEFAULT 0, par REAL NOT NULL DEFAULT 0, km REAL NOT NULL DEFAULT 0,
+     ent REAL NOT NULL DEFAULT 0, fal REAL NOT NULL DEFAULT 0, par REAL NOT NULL DEFAULT 0,
      hr REAL NOT NULL DEFAULT 0, ini TEXT NOT NULL DEFAULT '', fim TEXT NOT NULL DEFAULT '',
      bex REAL NOT NULL DEFAULT 0, bon REAL NOT NULL DEFAULT 0, gan REAL NOT NULL DEFAULT 0, un REAL NOT NULL DEFAULT 0,
      atualizado TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (usuario_id, data))`,
@@ -66,8 +66,8 @@ export const MIGRAR = [
   `INSERT OR IGNORE INTO usuario_empresas (usuario_id,empresa_id)
      SELECT u.id, j.value FROM usuarios u, json_each(CASE WHEN json_valid(u.emps) THEN u.emps ELSE '[]' END) j
      WHERE EXISTS (SELECT 1 FROM empresas x WHERE x.id=j.value)`,
-  `INSERT OR IGNORE INTO dias (usuario_id,data,ent,fal,par,km,hr,ini,fim,bex,bon,gan,un,atualizado)
-     SELECT usuario_id,data, ${N('json', '$.ent')}, ${N('json', '$.fal')}, ${N('json', '$.par')}, ${N('json', '$.km')}, ${N('json', '$.hr')},
+  `INSERT OR IGNORE INTO dias (usuario_id,data,ent,fal,par,hr,ini,fim,bex,bon,gan,un,atualizado)
+     SELECT usuario_id,data, ${N('json', '$.ent')}, ${N('json', '$.fal')}, ${N('json', '$.par')}, ${N('json', '$.hr')},
             ${T('json', '$.ini')}, ${T('json', '$.fim')}, ${N('json', '$.bex')}, ${N('json', '$.bon')}, ${N('json', '$.gan')}, ${N('json', '$.un')}, atualizado
      FROM dias_legado_json WHERE json_valid(json)`,
   `INSERT OR IGNORE INTO dia_rotas (usuario_id,data,ord,nome,emp_id,emp_nome,un,fx,ent,fal,par,km,bex,ini,fim,hr)

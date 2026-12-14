@@ -12,10 +12,10 @@
 <style>
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#5b6270;--bd:#e3e5ea;--bdi:#dde0e6;--ac:#d93a1d;--acb:#d93a1d;--act:#d93a1d;--ok:#0f7b3f;--trk:#e6e8ed;--seg:#eef0f3;--acl:#f2b8a9;--okbg:#eef7f1;--okt:#0b5b2e;--oks:#2f5d41;--chip:#fdeeea;--chipt:#a32a0d;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;--warnbg:#ffeb9c;--warnbd:#9c5700;--hero:#14161a;color-scheme:light}
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#5b6270;--bd:#e3e5ea;--bdi:#dde0e6;--ac:#d93a1d;--acb:#d93a1d;--act:#d93a1d;--ok:#0f7b3f;--trk:#e6e8ed;--seg:#eef0f3;--acl:#f2b8a9;--okbg:#eef7f1;--okt:#0b5b2e;--oks:#2f5d41;--chip:#fdeeea;--chipt:#a32a0d;--bad:#d92d20;--blue:#2563eb;--fc:#2563eb;--warnbg:#ffeb9c;--warnbd:#9c5700;--hero:#14161a;--bluebg:#eaf1fe;--bluet:#1d4ed8;color-scheme:light}
 /* tema: claro, escuro ou automático (segue o sistema) — escolhido em Conta */
-@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;color-scheme:dark}}
-:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;color-scheme:dark}}
+:root[data-tema=escuro]{--bg:#0f1217;--card:#181c23;--tx:#eef0f3;--mut:#98a1ae;--bd:#2a303a;--bdi:#3a414d;--act:#ee4d2d;--ok:#12a150;--bad:#f97066;--fc:#7ab0ff;--trk:#2a303a;--seg:#232932;--acl:#6b2a1c;--okbg:#10261a;--okt:#7fe0a6;--oks:#9ccdb0;--chip:#3a1d16;--chipt:#ffb4a0;--warnbg:#3a2e0b;--warnbd:#f5c451;--hero:#262b34;--bluebg:#12233f;--bluet:#9cc2ff;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 html{-webkit-text-size-adjust:100%}
@@ -108,6 +108,21 @@ dialog .dtt{font-size:20px;font-weight:800}
 .rk2 .rr .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk2 .tr{height:8px;border-radius:4px;background:var(--trk);margin-top:6px;overflow:hidden}
 .rk2 .tr i{display:block;height:100%}
+.lk{background:none;border:0;padding:0;min-height:32px;font:inherit;font-weight:600;color:var(--tx);cursor:pointer;display:inline;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-align:left}
+.ebar{height:8px;border-radius:4px;background:var(--trk);margin:6px 0 4px;overflow:hidden}.ebar i{display:block;height:100%;background:var(--ok)}
+.sub{background:var(--seg);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:10px}
+.sub .sbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sub .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sub .sg>div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;min-width:0}
+.sub .sg .l{font-size:11px;color:var(--mut)}.sub .sg .v{font-size:15px;font-weight:700;white-space:nowrap}
+.dst{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}
+.dst:first-of-type{border-top:0}
+.dst .ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
+.dst .tx{flex:1;min-width:0}
+.dst .vv{font-weight:800;border-radius:10px;padding:5px 10px;white-space:nowrap}
+.dst.g .ico,.dst.g .vv{background:var(--okbg);color:var(--okt)}
+.dst.b .ico,.dst.b .vv{background:var(--bluebg);color:var(--bluet)}
+.dst.a .ico,.dst.a .vv{background:var(--warnbg);color:var(--warnbd)}
 .mrow{width:100%;border:0;border-top:1px solid var(--bd);background:none;border-radius:0;min-height:68px;padding:8px 0;justify-content:flex-start;text-align:left;gap:14px}
 .mrow:first-child{border-top:0}
 .mrow>div{flex:1;min-width:0}
@@ -480,7 +495,7 @@ const MSG={email_invalido:'E-mail inválido.',sem_perfil:'Marque pelo menos um p
   ultimo_gestor:'É preciso manter pelo menos um gestor ativo.',tem_registros:'Este usuário já tem registros lançados. Desative-o em vez de excluir.',
   empresa_nao_liberada:'Esta empresa não está liberada para o motorista.',empresa_invalida:'Empresa inexistente. Atualize a página.',so_gestor:'Apenas gestores podem fazer isso.',
   so_proprios_dados:'Você só pode alterar os seus próprios registros.',sem_rotas:'Inclua ao menos uma rota.',backup_invalido:'Backup inválido.',motorista_inexistente:'Motorista não encontrado.',
-  mes_fechado:'Este mês está fechado. Peça ao gestor para liberar a edição.',periodo_invalido:'Período inválido.',mes_invalido:'Mês inválido.',escopo_invalido:'Escolha dia, semana ou mês.',data_invalida:'Data inválida.',
+  mes_fechado:'Este mês está fechado. Peça ao gestor para liberar a edição.',retroativo:'Lançamento retroativo: peça ao gestor para liberar este dia.',periodo_invalido:'Período inválido.',mes_invalido:'Mês inválido.',escopo_invalido:'Escolha dia, semana ou mês.',data_invalida:'Data inválida.',
   csrf:'Requisição recusada. Atualize a página.',grande:'Arquivo grande demais.'};
 const errMsg=e=>e.tipo==='rede'?'Sem conexão. A alteração fica pendente e é enviada quando a conexão voltar.':e.tipo==='sessao'?'Sua sessão expirou. Recarregue a página para entrar de novo.':(MSG[e.codigo]||'Não foi possível concluir ('+(e.codigo||'erro')+').');
 let toastT;
@@ -627,9 +642,12 @@ async function garantirMes(m){
 }
 // mês fechado: o motorista só edita o que o gestor liberou (o servidor também confere)
 function travado(k,mot){
-  if(isG()||!fech.fechados.includes(k.slice(0,7)))return false;
+  if(isG())return false;
+  const fe=fech.fechados.includes(k.slice(0,7));
+  if(!fe&&k>=hoje())return false;
   return !(fech.liberacoes||[]).some(l=>(l.mot==='*'||l.mot===mot)&&k>=l.ini&&k<=l.fim&&new Date(l.expira.replace(' ','T')+'Z')>new Date());
 }
+const msgTrava=k=>k.slice(0,7)&&fech.fechados.includes(k.slice(0,7))?'Mês fechado. Peça ao gestor para liberar a edição deste dia.':'Lançamento retroativo. Peça ao gestor para liberar este dia.';
 function bannerMes(){
   if(!fech.fechados.includes(month))return '';
   const st='style="margin-bottom:8px"';
@@ -758,17 +776,26 @@ function rankingHtml(list,comp,kind){
   else if(st==='pac')rows=L.slice().sort((a,b)=>b.ent-a.ent||b.tx-a.tx);
   else rows=L.slice().sort((a,b)=>a.fal-b.fal||b.ent-a.ent);
   if(!rows.length)return h+'<div class="mut" style="margin-top:10px">Sem registros neste mês.</div></div>';
+  rows=rows.slice(0,5);
   const mx=Math.max(1,...rows.map(o=>st==='pac'?o.ent:o.fal));
+  const COR=['#2563eb','#0b9a6a','#8b5cf6','#f5a524','#0891b2'];
   h+=`<ol class="rk rk2" aria-label="${tit} por ${V[st].toLowerCase()}">${rows.map((o,i)=>{
     const val=st==='taxa'?pct(o.tx):num(st==='pac'?o.ent:o.fal,0);
     const w=st==='taxa'?o.tx*100:(st==='pac'?o.ent:o.fal)/mx*100;
-    let k='n';
-    if(st==='taxa'&&o.mt>0)k=o.tx*100>=o.mt?'g':o.tx*100<o.mt-5?'r':'n';
-    else if(rows.length>1)k=i===0?'g':(i===rows.length-1&&rows.length>2)?'r':'n';
-    const tc=k==='g'?'var(--ok)':k==='r'?'var(--bad)':'var(--tx)',bc=k==='g'?'var(--ok)':k==='r'?'var(--bad)':'#6b7280';
-    return `<li><div class="rr"><span><span class="n">${i+1}. </span><span class="nm">${esc(o.nome)}</span></span><span class="vl" style="color:${tc}">${val}</span></div>
-      <div class="tr" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,w))}%;background:${bc}"></i></div></li>`}).join('')}</ol></div>`;
+    const nm=emp?`<span class="nm">${esc(o.nome)}</span>`:`<button type="button" class="lk nm" data-rkm="${esc(o.id)}" aria-label="Abrir desempenho de ${esc(o.nome)}">${esc(o.nome)}</button>`;
+    return `<li><div class="rr"><span><span class="n">${i+1}. </span>${nm}</span><span class="vl">${val}</span></div>
+      <div class="tr" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,w))}%;background:${COR[i%COR.length]}"></i></div></li>`}).join('')}</ol><div class="mut" style="margin-top:10px">Top 5${emp?'':' · toque no nome para ver o desempenho'}</div></div>`;
   return h;
+}
+// contribuição de cada empresa para a receita (líquido: as despesas são do motorista, então a parte de cada empresa é proporcional ao ganho)
+function empContrib(pe,liq,liqTxt){
+  const tot=pe.reduce((t,o)=>t+(+o.ganho||0),0);
+  return pe.map(o=>{
+    const sh=tot>0?(+o.ganho||0)/tot:0,tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=o.metaSuc&&!isNaN(tx)?tx*100>=o.metaSuc:null,mg=+o.metaGanho||0;
+    return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div>
+      <div class="ebar" role="img" aria-label="${esc(o.nome)}: ${pf(sh*100)}% ${liqTxt}"><i style="width:${Math.min(100,Math.max(0,sh*100))}%"></i></div>
+      <div class="mut"><b style="color:var(--tx)">${pf(sh*100)}%</b> ${liqTxt}${liq!=null?' · '+brl(liq*sh):''}</div>
+      <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.metaSuc?` (meta ${pf(o.metaSuc)}%)`:''}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}</div></div>`}).join('');
 }
 const PALD=['#ee4d2d','#2563eb','#0b9a6a','#f5a524','#8b5cf6','#64748b','#ec4899'];
 const metaK=()=>'entregas_meta_'+(eu&&eu.id);
@@ -862,12 +889,8 @@ function renderRes(){
   if(!G)h+=evoHtml(cur);
   if(!comp){
     const E=empresas(), pe=pe0;
-    if(!G&&(E.length>1||E.some(x=>+x.metaGanho||+x.metaSuc))){
-      h+=`<div class="card"><b>Por empresa</b>${pe.map(o=>{
-        const mg=G?0:o.metaGanho, ms=o.metaSuc, tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN, okS=ms&&!isNaN(tx)?(tx*100>=ms):null;
-        return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div>
-          <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${okS===null?'':okS?'pos':'neg'}">${pct(tx)}</span>${ms?` (meta ${pf(ms)}%)`:''}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}</div>
-          ${mg?`<div class="prog"><i style="width:${Math.min(100,Math.max(0,o.ganho/mg*100))}%"></i></div><div class="mut">${pf(o.ganho/mg*100)}% da meta de ${brl(mg)}</div>`:''}</div>`}).join('')}</div>`;
+    if(!G&&pe.some(o=>o.rotas>0)&&(E.length>1||E.some(x=>+x.metaGanho||+x.metaSuc))){
+      h+=`<div class="card"><b>Por empresa</b>${empContrib(pe.filter(o=>o.rotas>0),s.liq,'da receita líquida')}</div>`;
     }
   }
   if(!G){const cats={};list.forEach(e=>despDe(e).forEach(d=>cats[d.cat]=(cats[d.cat]||0)+(+d.val||0)));h+=despDonut(Object.entries(cats).sort((a,b)=>b[1]-a[1]),s)}
@@ -892,6 +915,8 @@ function compEquipe(mes,id){
     return `<div class="r"><div><div style="font-weight:600">${l}</div><div class="mut">equipe ${fm(med)} · ${pos}º de ${vals.length}</div></div><div style="text-align:right"><b>${fm(v)}</b>${isNaN(dp)?'':`<div class="${dp>=0?'pos':'neg'}" style="font-size:12px">${ic(dp>=0?'up':'down','sm')} ${pf(Math.abs(dp))}%</div>`}</div></div>`}).join('');
   return `<div class="card kl"><b style="display:block;margin-bottom:2px">Comparação com a equipe</b><div class="mut" style="margin-bottom:2px">Média dos motoristas com registro no mês</div>${R}</div>`;
 }
+// abre a seção Motorista (desempenho) já com o motorista e o mês escolhidos
+function abrirMot(id,mes){setView('mot');PF.mot.id=id;PF.mot.mes=mes||PF.mot.mes;render()}
 function renderPf(kind){
   const box=$('#v-'+kind),S=PF[kind],isM=kind==='mot',L=isM?motoristas():(meta.empresas||[]);
   const titulo=`<h2>${isM?'Motorista':'Empresas'}</h2>`;
@@ -915,27 +940,28 @@ function renderPf(kind){
   h+=evoHtml(mes,{rows,campo:'ger'});
   if(isM){
     const pe=porEmpresa(list,false).filter(o=>o.rotas>0);
-    if(pe.length)h+=`<div class="card"><b>Por empresa</b>${pe.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=o.metaSuc&&!isNaN(tx)?tx*100>=o.metaSuc:null;
-      return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div><div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.metaSuc?` (meta ${pf(o.metaSuc)}%)`:''}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}</div></div>`}).join('')}</div>`;
+    if(pe.length)h+=`<div class="card"><b>Por empresa</b>${empContrib(pe,null,'do ganho bruto')}</div>`;
   }else{
     h+=rankingHtml(list,S.id);
     const pm=porMotorista(list,false).filter(o=>o.rotas>0).sort((a,b)=>b.ganho-a.ganho);
-    if(pm.length)h+=`<div class="card"><b>Desempenho por motorista</b>${pm.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN;
-      return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div><div class="mut">${num(o.ent,0)} entregues · ${num(o.fal,0)} insucessos · ${o.rotas} rota(s) · taxa ${pct(tx)}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}</div></div>`}).join('')}</div>`;
+    if(pm.length)h+=`<div class="card" id="pf-dm"><b>Desempenho por motorista</b>${pm.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=em.metaSuc&&!isNaN(tx)?tx*100>=+em.metaSuc:null;
+      return `<div class="sub"><div class="sbh"><button type="button" class="lk" data-rkm="${esc(o.id)}" aria-label="Abrir desempenho de ${esc(o.nome)}"><b>${esc(o.nome)}</b></button><b>${brl(o.ganho)}</b></div>
+        <div class="sg">${[['Entregues',num(o.ent,0),''],['Insucessos',num(o.fal,0),''],['Taxa de sucesso',pct(tx),ok===null?'':ok?'pos':'neg'],['Rotas',String(o.rotas),''],['Horas',fmtH(o.hr),''],['Bônus',brl(o.bon+o.bex),'']].map(([l,v,c])=>`<div><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')}</div></div>`}).join('')}</div>`;
   }
   if(rows.length){
     const tx=r=>r[1].ent/((r[1].ent+r[1].fal)||1),com=rows.filter(r=>r[1].ent+r[1].fal>0);
     const mt=com.reduce((a,r)=>tx(r)>tx(a)?r:a,com[0]||rows[0]),vol=rows.reduce((a,r)=>r[1].ent>a[1].ent?r:a),mi=rows.reduce((a,r)=>r[1].fal<a[1].fal?r:a);
-    const it=(l,r,v)=>`<div class="r"><div><div style="font-weight:600">${l}</div><div class="mut">${dbr(r[0])}</div></div><b>${v}</b></div>`;
-    h+=`<div class="card kl"><b style="display:block;margin-bottom:2px">Destaques do mês</b>${it('Maior taxa de sucesso em um dia',mt,pct(tx(mt)))}${it('Maior volume entregue em um dia',vol,num(vol[1].ent,0)+' pacotes')}${it('Menor volume de insucesso em um dia',mi,num(mi[1].fal,0)+' insucessos')}</div>`;
+    const it=(c,i,l,r,v)=>`<div class="dst ${c}"><span class="ico">${ic(i)}</span><div class="tx"><div style="font-weight:600">${l}</div><div class="mut">${dbr(r[0])}</div></div><b class="vv">${v}</b></div>`;
+    h+=`<div class="card"><b style="display:block;margin-bottom:2px">Destaques do mês</b>${it('g','check','Maior taxa de sucesso em um dia',mt,pct(tx(mt)))}${it('b','box','Maior volume entregue em um dia',vol,num(vol[1].ent,0)+' pacotes')}${it('a','alert','Menor volume de insucesso em um dia',mi,num(mi[1].fal,0)+' insucessos')}</div>`;
     }else h+=`<div class="card mut">Sem registros de ${esc(nome)} em ${mname(mes)}.</div>`;
   box.innerHTML=h;
 }
 ['mot','emp'].forEach(kind=>{
   const box=$('#v-'+kind);
   box.addEventListener('click',ev=>{
-    const S=PF[kind],m=ev.target.closest('[data-pfm]'),ve=ev.target.closest('[data-ev]'),r=ev.target.closest('[data-rk]'),re=ev.target.closest('[data-rke]');
-    if(m){if(m.disabled)return;const n=dMes(S.mes,+m.dataset.pfm);S.mes=n;renderPf(kind);reFoco('data-pfm',m.dataset.pfm);garantirMes(n).then(ch=>{if(ch&&view===kind&&S.mes===n)renderPf(kind)})}
+    const S=PF[kind],km=ev.target.closest('[data-rkm]'),m=ev.target.closest('[data-pfm]'),ve=ev.target.closest('[data-ev]'),r=ev.target.closest('[data-rk]'),re=ev.target.closest('[data-rke]');
+    if(km)abrirMot(km.dataset.rkm,S.mes);
+    else if(m){if(m.disabled)return;const n=dMes(S.mes,+m.dataset.pfm);S.mes=n;renderPf(kind);reFoco('data-pfm',m.dataset.pfm);garantirMes(n).then(ch=>{if(ch&&view===kind&&S.mes===n)renderPf(kind)})}
     else if(ve){evoV=ve.dataset.ev==='sem'?'sem':'dia';try{localStorage.setItem(EVOK,evoV)}catch(e){}renderPf(kind);reFoco('data-ev',evoV)}
     else if(re){rankVE=re.dataset.rke;try{localStorage.setItem(RANKE,rankVE)}catch(e){}renderPf(kind);reFoco('data-rke',rankVE)}
     else if(r){rankV=r.dataset.rk;try{localStorage.setItem(RANKK,rankV)}catch(e){}renderPf(kind);reFoco('data-rk',rankV)}
@@ -978,7 +1004,9 @@ function reFoco(attr,val){const f=[...document.querySelectorAll('#v-'+view+' ['+
 $('#v-res').addEventListener('click',ev=>{
   const c=ev.target.closest('[data-emp]'),r=ev.target.closest('[data-rk]'),re=ev.target.closest('[data-rke]'),rm=ev.target.closest('[data-rm]'),hj=ev.target.closest('[data-hoje]'),ve=ev.target.closest('[data-ev]'),wa=ev.target.closest('[data-wall]');
   if(wa){const ab=wa.getAttribute('aria-expanded')!=='true';document.querySelectorAll('#v-res [data-wx]').forEach(x=>x.hidden=!ab);wa.setAttribute('aria-expanded',String(ab));wa.textContent=ab?'Ver menos':'Ver todos';return}
-  if(hj){const k=hoje();if(entries[k]){if(travado(k,eu.id))aviso('Mês fechado. Peça ao gestor para liberar a edição deste dia.');else openForm(k,eu.id)}else openForm()}
+  const km=ev.target.closest('[data-rkm]');
+  if(km)abrirMot(km.dataset.rkm,resMes);
+  else if(hj){const k=hoje();if(entries[k]){if(travado(k,eu.id))aviso(msgTrava(k));else openForm(k,eu.id)}else openForm()}
   else if(rm){if(rm.disabled)return;const n=dMes(resMes,+rm.dataset.rm);resMes=n;renderRes();reFoco('data-rm',rm.dataset.rm);garantirMes(n).then(ch=>{if(ch&&view==='res'&&resMes===n)renderRes()})}
   else if(ve){evoV=ve.dataset.ev==='sem'?'sem':'dia';try{localStorage.setItem(EVOK,evoV)}catch(e){}renderRes();reFoco('data-ev',evoV)}
   else if(re){rankVE=re.dataset.rke;try{localStorage.setItem(RANKE,rankVE)}catch(e){}renderRes();reFoco('data-rke',rankVE)}
@@ -1011,7 +1039,7 @@ function renderDias(semCarga){
   const rows=docsMonth(month), nm=isG();
   $('#dias-list').innerHTML=`<div class="card">${bannerMes()}${rows.length?rows.map(([k,mot,e])=>{const l=(+e.gan||0)-(+e.dep||0),t=(+e.ent||0)+(+e.fal||0);
     return `<div class="it" role="button" tabindex="0" data-k="${k}" data-m="${esc(mot)}"><div><b>${travado(k,mot)?ic('lock','sm')+' ':''}${fd(k)}${nm?' · '+esc(motNome(mot,(e.rotas||[])[0])):''}</b><div class="mut">${e.ent} entregues${+e.fal?` · ${e.fal} insucesso`:''}${t?` · ${pf(e.ent/t*100)}%`:''}${(+e.bon||+e.bex)?` · bônus ${brl((+e.bon||0)+(+e.bex||0))}`:''}${+e.hr?` · ${fmtH(e.hr)}`:''}${+e.par?` · ${num(e.par,0)} paradas`:''}</div>${rotasLinha(e)}</div><div style="text-align:right"><b>${brl(l)}</b>${isG()?'':`<div class="mut">bruto ${brl(+e.gan||0)}</div>`}</div></div>`}).join(''):'<div class="mut">Nenhum registro neste mês.</div>'}</div>`;
-  document.querySelectorAll('#dias-list .it').forEach(b=>{const abre=()=>{if(travado(b.dataset.k,b.dataset.m)){aviso('Mês fechado. Peça ao gestor para liberar a edição deste dia.');return}openForm(b.dataset.k,b.dataset.m)};b.onclick=abre;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}}});
+  document.querySelectorAll('#dias-list .it').forEach(b=>{const abre=()=>{if(travado(b.dataset.k,b.dataset.m)){aviso(msgTrava(b.dataset.k));return}openForm(b.dataset.k,b.dataset.m)};b.onclick=abre;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}}});
 }
 function fillRelMonths(){
   const ms=months(); if(!ms.includes(relMonth))ms.push(relMonth);
@@ -1243,7 +1271,7 @@ function drawRotas(){
   dataChip();
 }
 $('#radd2').onclick=()=>{rotasDraft.push(novaRota());drawRotas();preview()};
-const chkTrava=()=>{const k=$('#f_date').value,t=!!k&&travado(k,formMot);$('#fmsg').textContent=t?'Este mês está fechado. Peça ao gestor para liberar a edição.':'';return t};
+const chkTrava=()=>{const k=$('#f_date').value,t=!!k&&travado(k,formMot);$('#fmsg').textContent=t?(fech.fechados.includes(k.slice(0,7))?'Este mês está fechado. Peça ao gestor para liberar a edição.':'Lançamento retroativo: peça ao gestor para liberar este dia.'):'';return t};
 $('#f_date').addEventListener('input',()=>{dataChip();preview();chkTrava()});
 function openForm(k,mot){
   if(!(meta.empresas||[]).length){aviso(isG()?'Cadastre uma empresa em Configurações › Empresas.':'Nenhuma empresa liberada para você. Fale com o gestor.');return}
