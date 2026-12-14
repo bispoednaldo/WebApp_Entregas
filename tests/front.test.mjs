@@ -428,7 +428,7 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
   // Motorista
   G4.view('mot'); await sleep(40);
   const t = G4.q('#v-mot').textContent;
-  for (const x of ['Motorista', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por hora', 'Ganho por pacote', 'Paradas', 'Horas trabalhadas', 'Dias com rota', 'Bônus', 'Evolução', 'Destaques do mês']) assert.ok(t.includes(x), 'Motorista: falta ' + x);
+  for (const x of ['Motorista', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por hora', 'Ganho por pacote', 'Paradas', 'Horas trabalhadas', 'Dias com rota', 'Bônus', 'Evolução', 'Destaques do mês', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(t.includes(x), 'Motorista: falta ' + x);
   assert.ok(G4.q('#v-mot #pf-sel').options.length >= 2); assert.ok(G4.q('#v-mot .msel')); assert.deepEqual([...G4.d.querySelectorAll('#v-mot [data-ev]')].map((b) => b.textContent), ['Diário', 'Semanal']);
   assert.match(G4.q('#v-mot .hero').textContent, /vs mesmo período de|para comparar|Carregando comparativo/);
   assert.equal(/Observações|\bkm\b/i.test(t), false);

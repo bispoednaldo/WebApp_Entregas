@@ -923,15 +923,12 @@ function renderPf(kind){
     if(pm.length)h+=`<div class="card"><b>Desempenho por motorista</b>${pm.map(o=>{const tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN;
       return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div><div class="mut">${num(o.ent,0)} entregues · ${num(o.fal,0)} insucessos · ${o.rotas} rota(s) · taxa ${pct(tx)}${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}</div></div>`}).join('')}</div>`;
   }
-  if(rows.length&&!isM){
+  if(rows.length){
     const tx=r=>r[1].ent/((r[1].ent+r[1].fal)||1),com=rows.filter(r=>r[1].ent+r[1].fal>0);
     const mt=com.reduce((a,r)=>tx(r)>tx(a)?r:a,com[0]||rows[0]),vol=rows.reduce((a,r)=>r[1].ent>a[1].ent?r:a),mi=rows.reduce((a,r)=>r[1].fal<a[1].fal?r:a);
     const it=(l,r,v)=>`<div class="r"><div><div style="font-weight:600">${l}</div><div class="mut">${dbr(r[0])}</div></div><b>${v}</b></div>`;
     h+=`<div class="card kl"><b style="display:block;margin-bottom:2px">Destaques do mês</b>${it('Maior taxa de sucesso em um dia',mt,pct(tx(mt)))}${it('Maior volume entregue em um dia',vol,num(vol[1].ent,0)+' pacotes')}${it('Menor volume de insucesso em um dia',mi,num(mi[1].fal,0)+' insucessos')}</div>`;
-  }else if(rows.length){
-    const mel=rows.reduce((a,r)=>r[1].gan>a[1].gan?r:a),vol=rows.reduce((a,r)=>r[1].ent>a[1].ent?r:a);
-    h+=`<div class="card kl"><b style="display:block;margin-bottom:2px">Destaques do mês</b><div class="r"><div><div style="font-weight:600">Maior ganho em um dia</div><div class="mut">${dbr(mel[0])}</div></div><b>${brl(mel[1].gan)}</b></div><div class="r"><div><div style="font-weight:600">Maior volume em um dia</div><div class="mut">${dbr(vol[0])}</div></div><b>${num(vol[1].ent,0)} pacotes</b></div><div class="r"><div><div style="font-weight:600">Último registro</div><div class="mut">${dbr(rows[0][0])}</div></div><b>${num(rows[0][1].ent,0)} pacotes</b></div></div>`;
-  }else h+=`<div class="card mut">Sem registros de ${esc(nome)} em ${mname(mes)}.</div>`;
+    }else h+=`<div class="card mut">Sem registros de ${esc(nome)} em ${mname(mes)}.</div>`;
   box.innerHTML=h;
 }
 ['mot','emp'].forEach(kind=>{
