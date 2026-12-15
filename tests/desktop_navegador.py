@@ -63,9 +63,9 @@ with sync_playwright() as p:
     if pg.is_enabled('#dm-prev'):
         m0=pg.input_value('#dm-sel');pg.click('#dm-prev');pg.wait_for_timeout(300);assert pg.input_value('#dm-sel')!=m0,'mês anterior'
         pg.click('#dm-next');pg.wait_for_timeout(300);assert pg.input_value('#dm-sel')==m0,'volta ao mês atual'
-    pg.click('#side [data-v=mot]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-mot .hy1 .kbar').count()==1 and pg.locator('#v-mot svg.dkc').count()==1,'Motorista: seletor na barra + ficha no mesmo padrão do Início'
+    pg.click('#side [data-v=mot]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-mot .hy1 .kbar').count()==1 and pg.locator('#v-mot .cal .cd').count()>=28 and pg.locator('#v-mot .cal .cd.ok,#v-mot .cal .cd.bad').count()>=1 and pg.locator('#v-mot .rg').count()==3 and pg.locator('#v-mot .rg .gd.me').count()==3 and pg.locator('#v-mot .sp2').count()==1 and pg.locator('#v-mot tbody tr.lk-row').count()>=1,'Motorista: ficha com calendário, régua de comparação (ponto vermelho) e registros do mês'
     pg.click('#dpills [data-dx-sel]:nth-child(2)');pg.wait_for_timeout(200);assert pg.locator('#dpills [data-dx-sel].on').count()==1,'troca de motorista'
-    pg.click('#side [data-v=emp]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-emp .hy1 .kbar').count()==1,'Empresas: seletor na barra + ficha'
+    pg.click('#side [data-v=emp]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-emp .hy1 .kbar').count()==1 and pg.locator('#v-emp .cal .cd').count()>=28 and pg.locator('#v-emp .sp2').count()==1 and pg.locator('#v-emp tbody tr.lk-row').count()>=1,'Empresas: seletor na barra + ficha no mesmo desenho'
     pg.click('#side [data-v=dias]');pg.wait_for_timeout(150);assert pg.locator('#v-dias table.dt tbody tr').count()>=1,'Dias: tabela'
     n0=pg.locator('#v-dias table.dt tbody tr').count();pg.click('#dpills [data-dx-dmot]:nth-child(2)');pg.wait_for_timeout(150);assert pg.locator('#v-dias table.dt tbody tr').count()<n0,'Dias: filtro por motorista'
     pg.click('#side [data-v=conta]');pg.wait_for_timeout(150);assert not pg.is_visible('#dpills'),'seletores só nas telas que os usam'
