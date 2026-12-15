@@ -27,7 +27,7 @@ def servir(r,g):
 
 def abrir(b,g,w,h):
     ctx=b.new_context(viewport={"width":w,"height":h},service_workers="block");pg=ctx.new_page();errs=[]
-    pg.on("pageerror",lambda x,e=errs:e.append(str(x)));pg.route("**/*",lambda r:servir(r,g))
+    pg.on("pageerror",lambda x,e=errs:e.append(str(x)+" @ "+str(getattr(x,"stack",""))[:600]));pg.route("**/*",lambda r:servir(r,g))
     pg.add_init_script("Date.now=(()=>{const o=Date.now,t=new Date('2026-12-14T12:00:00').getTime()-o();return()=>o()+t})();")
     pg.goto("http://app.test/");pg.wait_for_selector('#st:has-text("%s")'%("gestor" if g else "motorista"),state="attached");pg.wait_for_timeout(250);return pg,errs
 with sync_playwright() as p:
@@ -39,7 +39,19 @@ with sync_playwright() as p:
     for v,t in (('mot','Motorista'),('emp','Empresas'),('dias','Dias'),('rel','Relatórios'),('cfg','Configurações'),('conta','Conta'),('res','Visão geral')):
         pg.click(f'#side [data-v={v}]');pg.wait_for_timeout(150);assert pg.inner_text('#ptit')==t and pg.is_visible(f'#v-{v}'),v
         assert 'on' in (pg.get_attribute(f'#side [data-v={v}]','class') or ''),v
-    cols=pg.evaluate("getComputedStyle(document.querySelector('#v-res')).gridTemplateColumns.split(' ').length");assert cols==12,'grade de 12 colunas'
+    # telas próprias do desktop (não é o layout de celular adaptado)
+    pg.click('#side [data-v=res]');pg.wait_for_timeout(150)
+    assert pg.is_visible('#dmes') and not pg.is_visible('#mpill'),'mês global na barra superior'
+    assert pg.locator('#v-res .kpis .kp').count()>=6,'faixa de indicadores'
+    assert pg.locator('#v-res svg.dkc').count()==1 and pg.locator('#v-res table.dt').count()==2,'gráfico largo + tabelas Motoristas/Empresas'
+    th=pg.locator('#v-res table.dt').first.locator('th button').nth(2);th.click();pg.wait_for_timeout(100)
+    assert pg.locator('#v-res table.dt').first.locator('th[aria-sort=descending],th[aria-sort=ascending]').count()==1,'tabela ordenável'
+    if pg.is_enabled('#dm-prev'):
+        m0=pg.input_value('#dm-sel');pg.click('#dm-prev');pg.wait_for_timeout(300);assert pg.input_value('#dm-sel')!=m0,'mês anterior'
+        pg.click('#dm-next');pg.wait_for_timeout(300);assert pg.input_value('#dm-sel')==m0,'volta ao mês atual'
+    pg.click('#side [data-v=mot]');pg.wait_for_timeout(150);assert pg.locator('#v-mot .mst .mi').count()>=1 and pg.locator('#v-mot .dt2 .kpis').count()==1,'Motorista: lista + detalhe'
+    pg.click('#side [data-v=emp]');pg.wait_for_timeout(150);assert pg.locator('#v-emp .mst .mi').count()>=1,'Empresas: lista + detalhe'
+    pg.click('#side [data-v=dias]');pg.wait_for_timeout(150);assert pg.locator('#v-dias table.dt tbody tr').count()>=1,'Dias: tabela'
     assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'sem rolagem horizontal'
     pg.click('#add2');pg.wait_for_selector('#dlg[open]');pg.click('#x')
     # redimensiona: estreito vira layout móvel e volta a desktop

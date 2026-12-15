@@ -1,0 +1,88 @@
+/* Painel desktop do gestor — telas próprias (js/desktop.js). Carregado só em telas >= 1100 px. */
+html[data-layout=desk] body{background:var(--bg)}
+html[data-layout=desk] .hd{display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--bd)}
+html[data-layout=desk] #ptit{flex:1}
+.dmes{display:flex;align-items:center;gap:6px}
+.dmes[hidden]{display:none}
+.dmes button{width:44px;padding:0;justify-content:center}
+.dmes button:disabled{opacity:.4;cursor:default}
+.dmes select{width:auto;min-width:190px;font-size:15px;font-weight:600}
+/* barra de filtros */
+.tbar{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.tbar label{font-size:13px;font-weight:600;color:var(--mut)}
+.tbar select{width:auto;min-width:240px}
+/* faixa de indicadores */
+.kpis{display:grid;grid-template-columns:minmax(300px,1.35fr) repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.kp{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.kp .kt{font-size:12.5px;font-weight:600;color:var(--mut)}
+.kp .kn{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.kp .kq{font-size:12.5px;color:var(--mut)}
+.kp.pos .kn{color:var(--ok)}.kp.neg .kn{color:var(--bad)}
+.kp.dark{background:var(--hero);border-color:transparent;color:#fff}
+.kp.dark .kt,.kp.dark .hl2{color:#c3c8d2}
+.kp.dark.big .kn{font-size:36px}
+.kp.dark .hl2{font-size:13px;line-height:1.4;margin-top:2px}
+/* painéis e grades */
+.pn{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;min-width:0;margin:0}
+.pn.flush{padding:0;overflow:hidden}
+.pn.banner{margin-bottom:12px;padding:12px 16px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.ph h3{margin:0;font-size:16px;font-weight:700}
+.sm{font-size:12.5px}
+.dg2{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;margin:0 0 16px;align-items:start}
+.dg2.eq{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.dg2 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.dg2 .col .warn{margin:0}
+.seg{display:inline-flex;background:var(--seg);border-radius:10px;padding:3px;gap:2px}
+.seg button{min-height:32px;padding:0 14px;border:0;background:none;font-size:13px;font-weight:600;color:var(--mut);border-radius:8px}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.dkc{display:block;width:100%;height:auto}
+/* tabelas */
+.tw{overflow-x:auto}
+.dt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.dt th,.dt td{padding:11px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.dt .l{text-align:left}.dt .r{text-align:right}
+.dt thead th{font-size:12px;font-weight:600;color:var(--mut);padding:0 12px 8px;border-bottom:1px solid var(--bdi)}
+.dt thead th button{border:0;background:none;min-height:30px;padding:0;color:inherit;font:inherit;gap:4px;border-radius:6px}
+.dt thead th button:hover{color:var(--tx)}
+.dt thead th .ar{font-size:11px}
+.dt tbody tr:last-child td{border-bottom:0}
+.dt tfoot td{border-top:2px solid var(--bdi);border-bottom:0;background:var(--seg)}
+.dt tr.lk-row{cursor:pointer}
+.dt tr.lk-row:hover td{background:var(--seg)}
+.dt tr.lk-row:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.pn.flush .dt th:first-child,.pn.flush .dt td:first-child{padding-left:20px}
+.pn.flush .dt thead th{padding:12px;background:var(--seg);border-bottom:1px solid var(--bd)}
+.pc{display:inline-block;min-width:44px;font-size:13px;margin-right:8px}
+.tb{display:inline-block;vertical-align:middle;width:84px;height:6px;border-radius:3px;background:var(--trk);overflow:hidden}
+.tb i{display:block;height:100%;background:var(--acb);border-radius:3px}
+.tb.ok i{background:var(--ok)}
+.kp .tb{display:block;width:100%;margin-top:6px}
+/* mestre-detalhe */
+.ms2{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start}
+.mst{position:sticky;top:96px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px;max-height:calc(100vh - 120px);overflow:auto}
+.mst .mh{font-size:12px;font-weight:700;color:var(--mut);padding:8px 10px 6px;text-transform:uppercase;letter-spacing:.04em}
+.mi{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px 12px;gap:2px 8px;min-height:56px;justify-content:stretch;align-items:center}
+.mi:hover{background:var(--seg)}
+.mi.on{background:var(--chip)}
+.mi .mn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi .mv{font-weight:700;font-variant-numeric:tabular-nums}
+.mi .ms{grid-column:1/-1;font-size:12.5px;color:var(--mut)}
+.mi.on .mn,.mi.on .mv{color:var(--chipt)}
+.dt2{min-width:0}
+/* demais telas (Relatórios, Configurações, Conta): coluna central de leitura */
+html[data-layout=desk] :is(#v-rel,#v-cfg,#v-conta,#v-meta){max-width:880px}
+html[data-layout=desk] #v-cfg>.tabs.t1{flex-wrap:nowrap}
+html[data-layout=desk] #v-cfg>.tabs.t1 button{flex:1 1 auto;padding:8px 14px}
+@media(max-width:1400px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .kp.big{grid-column:1/-1}.dg2{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}.dg2.eq{grid-template-columns:1fr}}
+.dt2 .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.dt2 .kpis .kp.big{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 28px}
+.dt2 .dg2{grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr)}
+.dt2 .dg2.eq{grid-template-columns:1fr}
+.dt2 .kpis{grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+.dt2 .dg2{grid-template-columns:1fr}
+.dt2 .dg2 .col{flex-direction:row;align-items:stretch}.dt2 .dg2 .col>*{flex:1}
+.dt2 .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dt2 .kpis:has(.kp:nth-child(7)){grid-template-columns:repeat(6,minmax(0,1fr))}
+html[data-layout=desk] #v-dias>:not(#dk-dias){display:none}
+html[data-layout=desk] #dk-dias{display:block}

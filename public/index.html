@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Gestão de Entregas">
 <meta name="application-name" content="Gestão de Entregas">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="desk.css" media="(min-width:1100px)">
 <script src="lib/calc.js"></script>
 </head>
 <body>
@@ -58,6 +59,7 @@
   <div class="hd">
     <div class="hl"><span class="logo"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-box"/></svg></span><div style="min-width:0"><span class="hi" id="hi"></span><b id="nm"></b><span id="st">carregando…</span></div></div>
     <h1 id="ptit"></h1>
+    <div id="dmes" class="dmes" role="group" aria-label="Mês exibido" hidden><button type="button" id="dm-prev" aria-label="Mês anterior"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-left"/></svg></button><select id="dm-sel" aria-label="Mês exibido"></select><button type="button" id="dm-next" aria-label="Próximo mês"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button></div>
     <label id="mpill" class="chipf" hidden><span id="mp-t"></span><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-down"/></svg><select id="mp-sel" aria-label="Mês exibido"></select></label>
     <button id="cbtn" data-v="conta" aria-label="Conta"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-user"/></svg></button>
   </div>
@@ -273,6 +275,7 @@
 <script src="js/telas.js"></script>
 <script src="js/form.js"></script>
 <script src="js/config.js"></script>
+<script src="js/desktop.js"></script>
 <script src="js/relatorios.js"></script>
 <script src="js/sw-registro.js"></script>
 </body>
