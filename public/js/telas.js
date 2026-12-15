@@ -20,7 +20,7 @@ function render(){
   { const T={res:(typeof isDesk==='function'&&isDesk())?'Início':'Visão geral',mot:'Motorista',emp:'Empresas',dias:'Dias',rel:'Relatórios',cfg:'Configurações',conta:'Conta',meta:'Meta',mais:'Mais'},pt=$('#ptit');if(pt)pt.textContent=T[view]||'' }
   document.querySelectorAll('#nav [data-v]').forEach(b=>{const v=b.dataset.v;b.hidden=isG()?(v==='dias'||v==='rel'||v==='meta'):(v==='mot'||v==='emp'||v==='mais')});
   const dk=typeof isDesk==='function'&&isDesk()&&DKV.includes(view);
-  $('#cbtn').hidden=isG();$('#mpill').hidden=dk||!(isG()&&view==='res');{const dm=$('#dmes');if(dm)dm.hidden=!dk}
+  $('#cbtn').hidden=isG();$('#mpill').hidden=dk||!(isG()&&view==='res');{const dm=$('#dmes');if(dm)dm.hidden=!dk}{const dp=$('#dpills');if(dp&&!dk){dp.hidden=true;dp.innerHTML=''}}
   const metb=document.querySelector('#nav [data-v="meta"]');if(metb&&!isG())metb.hidden=!eu.motorista;
   const rm=document.querySelector('[data-rs="m"]');if(rm)rm.hidden=!isG();
   document.querySelectorAll('#nav [data-v],#cbtn,#side [data-v]').forEach(b=>{const on=b.dataset.v===view||(b.dataset.v==='mais'&&isG()&&['cfg','conta','dias','rel'].includes(view));b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});

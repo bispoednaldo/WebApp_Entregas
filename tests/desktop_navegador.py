@@ -43,7 +43,7 @@ with sync_playwright() as p:
     pg.click('#side [data-v=res]');pg.wait_for_timeout(150)
     assert pg.is_visible('#dmes') and not pg.is_visible('#mpill'),'mês global na barra superior'
     # Início (layout Híbrido): menu em dois grupos, atalhos de empresa na barra, destaque + indicadores, alertas, gráfico combinado, faixa de dias, rankings
-    assert pg.locator('#side .sgrp').count()==1 and pg.locator('#side .sb').count()==6,'menu: Início/Dias/Relatórios + grupo Mais'
+    assert pg.locator('#side .sgrp').count()==1 and pg.locator('#side .snav .sb').count()==6,'menu: Início/Dias/Relatórios + grupo Mais'
     assert pg.is_visible('#dpills') and pg.locator('#dpills [data-dx-comp]').count()==4,'atalhos de empresa na barra superior'
     assert pg.locator('#v-res .hero.dkh').count()==1 and pg.locator('#v-res .kbar .kb').count()==4,'destaque escuro + 4 indicadores'
     assert pg.locator('#v-res .dka .al').count()>=1 and pg.locator('#v-res .dka .bdg').count()==1,'Precisa de atenção em lista'
@@ -63,9 +63,20 @@ with sync_playwright() as p:
     if pg.is_enabled('#dm-prev'):
         m0=pg.input_value('#dm-sel');pg.click('#dm-prev');pg.wait_for_timeout(300);assert pg.input_value('#dm-sel')!=m0,'mês anterior'
         pg.click('#dm-next');pg.wait_for_timeout(300);assert pg.input_value('#dm-sel')==m0,'volta ao mês atual'
-    pg.click('#side [data-v=mot]');pg.wait_for_timeout(150);assert pg.locator('#v-mot .mst .mi').count()>=1 and pg.locator('#v-mot .dt2 .kpis').count()==1,'Motorista: lista + detalhe'
-    pg.click('#side [data-v=emp]');pg.wait_for_timeout(150);assert pg.locator('#v-emp .mst .mi').count()>=1,'Empresas: lista + detalhe'
+    pg.click('#side [data-v=mot]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-mot .hy1 .kbar').count()==1 and pg.locator('#v-mot svg.dkc').count()==1,'Motorista: seletor na barra + ficha no mesmo padrão do Início'
+    pg.click('#dpills [data-dx-sel]:nth-child(2)');pg.wait_for_timeout(200);assert pg.locator('#dpills [data-dx-sel].on').count()==1,'troca de motorista'
+    pg.click('#side [data-v=emp]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-emp .hy1 .kbar').count()==1,'Empresas: seletor na barra + ficha'
     pg.click('#side [data-v=dias]');pg.wait_for_timeout(150);assert pg.locator('#v-dias table.dt tbody tr').count()>=1,'Dias: tabela'
+    n0=pg.locator('#v-dias table.dt tbody tr').count();pg.click('#dpills [data-dx-dmot]:nth-child(2)');pg.wait_for_timeout(150);assert pg.locator('#v-dias table.dt tbody tr').count()<n0,'Dias: filtro por motorista'
+    pg.click('#side [data-v=conta]');pg.wait_for_timeout(150);assert not pg.is_visible('#dpills'),'seletores só nas telas que os usam'
+    # recursos do celular também no desktop: tema, status, sair
+    assert pg.is_visible('#sstat') and pg.is_visible('#ssair') and pg.locator('#sfoot [data-dx-tema]').count()==3,'rodapé do menu: status, tema e sair'
+    pg.click('#sfoot [data-dx-tema=escuro]');pg.wait_for_timeout(100);assert pg.get_attribute('html','data-tema')=='escuro' and 'on' in pg.get_attribute('#sfoot [data-dx-tema=escuro]','class'),'tema escuro pelo menu lateral'
+    pg.click('#sfoot [data-dx-tema=claro]');assert pg.get_attribute('html','data-tema')=='claro'
+    pg.click('#sfoot [data-dx-tema=auto]');assert pg.get_attribute('html','data-tema') is None,'tema automático'
+    pg.click('#side [data-v=cfg]');pg.wait_for_timeout(150);assert pg.evaluate("getComputedStyle(document.querySelector('#v-cfg>.tabs.t1')).flexDirection")=='column','Configurações: seções em lista vertical'
+    pg.click('#side [data-v=rel]');pg.wait_for_timeout(150);assert pg.evaluate("getComputedStyle(document.querySelector('#v-rel>.card')).display")=='grid','Relatórios em duas colunas'
+    pg.click('#side [data-v=dias]');pg.wait_for_timeout(100)
     assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'sem rolagem horizontal'
     pg.click('#add2');pg.wait_for_selector('#dlg[open]');pg.click('#x')
     # redimensiona: estreito vira layout móvel e volta a desktop
