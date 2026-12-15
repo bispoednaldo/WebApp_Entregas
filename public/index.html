@@ -41,9 +41,23 @@
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 </defs></svg>
+<aside id="side" aria-label="Menu do gestor">
+  <div class="sbrand"><span class="logo"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-box"/></svg></span><b>Gestão de Entregas</b></div>
+  <button type="button" class="p sadd" id="add2"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Registrar dia</button>
+  <nav class="snav" aria-label="Seções">
+    <button type="button" class="sb" data-v="res"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-home"/></svg>Início</button>
+    <button type="button" class="sb" data-v="mot"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-truck"/></svg>Motorista</button>
+    <button type="button" class="sb" data-v="emp"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-building"/></svg>Empresas</button>
+    <button type="button" class="sb" data-v="dias"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-cal"/></svg>Dias</button>
+    <button type="button" class="sb" data-v="rel"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>Relatórios</button>
+    <button type="button" class="sb" data-v="cfg"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-gear"/></svg>Configurações</button>
+  </nav>
+  <button type="button" class="sb suser" data-v="conta"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span><small>Gestor</small><b id="snm"></b></span></button>
+</aside>
 <div class="wrap">
   <div class="hd">
     <div class="hl"><span class="logo"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-box"/></svg></span><div style="min-width:0"><span class="hi" id="hi"></span><b id="nm"></b><span id="st">carregando…</span></div></div>
+    <h1 id="ptit"></h1>
     <label id="mpill" class="chipf" hidden><span id="mp-t"></span><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-down"/></svg><select id="mp-sel" aria-label="Mês exibido"></select></label>
     <button id="cbtn" data-v="conta" aria-label="Conta"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-user"/></svg></button>
   </div>

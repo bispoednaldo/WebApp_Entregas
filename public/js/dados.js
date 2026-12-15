@@ -39,7 +39,7 @@ function setSt(off){
   if(!eu){$('#st').textContent='carregando…';$('#hi').textContent='';$('#nm').textContent='';return}
   const p=(eu.gestor&&eu.motorista)?(modoP?'motorista':'gestor'):[eu.gestor?'gestor':'',eu.motorista?'motorista':''].filter(Boolean).join(' + ');
   const n=obMeus().length;
-  const h=new Date().getHours();$('#hi').textContent=isG()?'Gestor':(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+',';$('#nm').textContent=eu.nome||eu.email;
+  const h=new Date().getHours();$('#hi').textContent=isG()?'Gestor':(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+',';$('#nm').textContent=eu.nome||eu.email;{const sn=$('#snm');if(sn)sn.textContent=eu.nome||eu.email}
   $('#st').textContent=p+(off?' · offline':'')+(n?' · '+n+' pendente(s)':'');$('#st').className=(off||n)?'':'vh';
 }
 function showGate(tipo,email,txt){

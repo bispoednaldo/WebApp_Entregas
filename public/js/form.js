@@ -255,4 +255,5 @@ $('#frm').onsubmit=ev=>{
 $('#del').onclick=()=>{const k=$('#frm').dataset.k;if(k)delEntry(k);$('#dlg').close()};
 $('#x').onclick=()=>$('#dlg').close();
 $('#add').onclick=()=>openForm();
+$('#add2').onclick=()=>openForm();
 

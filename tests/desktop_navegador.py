@@ -1,0 +1,55 @@
+"""Layout por equipamento: gestor em tela larga recebe o painel desktop (menu lateral); celular/tela estreita e motorista, o layout móvel."""
+import json, mimetypes, pathlib, re
+from playwright.sync_api import sync_playwright
+RAIZ=pathlib.Path(__file__).resolve().parent.parent;PUB=RAIZ/'public'
+CSP=re.search(r'Content-Security-Policy: (.+)',(PUB/'_headers').read_text()).group(1).strip()
+EMP=[{"id":"e1","nome":"J&T Mooca","un":2.5,"fx":0,"metaGanho":5000,"metaSuc":98,"regras":[]},
+     {"id":"e2","nome":"Shopee Osasco","un":3,"fx":0,"metaGanho":3000,"metaSuc":96,"regras":[]},
+     {"id":"e3","nome":"Loggi","un":2,"fx":0,"metaGanho":0,"metaSuc":0,"regras":[]}]
+def boot(g):
+    me={"id":"u1","email":"a@x.com","nome":"Ednaldo","gestor":g,"motorista":not g,"veic":"","placa":"","emps":["e1","e2","e3"],"ativo":True}
+    mots=[("u2","Zeddie"),("u3","Mariana Souza"),("u4","Carlos Eduardo")]
+    us=[me]+[{**me,"id":i,"gestor":False,"motorista":True,"nome":n,"email":i+"@x.com"} for i,n in mots] if g else [me]
+    def dia(m,emp,n,f,un):
+        return {"ent":n,"fal":f,"par":0,"km":20,"hr":6,"gan":n*un,"dep":0,"bon":0,"desp":[],"bonL":[],"bonE":{},"rotas":[{"emp":emp,"en":"x","mot":m,"mn":"Z","un":un,"ent":n,"fal":f,"km":20,"hr":6,"ini":"08:00","fim":"14:00"}]}
+    dd=[("u2","e1",2.5,[("2026-12-02",120,6),("2026-12-03",125,9),("2026-12-13",200,10)]),("u3","e2",3,[("2026-12-04",150,3),("2026-12-10",160,5)]),("u4","e1",2.5,[("2026-12-05",90,14),("2026-12-11",100,12)])]
+    dias=[{"mot":m,"data":d,"dia":dia(m,e,n,f,un)} for m,e,un,L in dd for d,n,f in L]
+    if not g: dias=[x for x in dias if x["mot"]=="u2"]; me["id"]="u2"; me["nome"]="Zeddie"; 
+    return {"eu":me,"config":{"empresas":EMP},"usuarios":us,"dias":dias,"desde":"2026-09-15","meses":["2026-12"],"fechamento":{"fechados":[],"liberacoes":[]}}
+def servir(r,g):
+    url=r.request.url
+    if '/api/' in url:
+        c=boot(g) if '/api/boot' in url else {"dias":[],"itens":[],"mais":False,"ok":True}
+        return r.fulfill(status=200,content_type='application/json',body=json.dumps(c))
+    caminho=re.sub(r'^https?://[^/]+','',url).split('?')[0];f=PUB/(caminho.lstrip('/') or 'index.html')
+    if not f.is_file(): return r.fulfill(status=404,body='')
+    r.fulfill(status=200,body=f.read_bytes(),headers={'content-type':mimetypes.guess_type(f.name)[0] or 'application/octet-stream','Content-Security-Policy':CSP})
+
+def abrir(b,g,w,h):
+    ctx=b.new_context(viewport={"width":w,"height":h},service_workers="block");pg=ctx.new_page();errs=[]
+    pg.on("pageerror",lambda x,e=errs:e.append(str(x)));pg.route("**/*",lambda r:servir(r,g))
+    pg.add_init_script("Date.now=(()=>{const o=Date.now,t=new Date('2026-12-14T12:00:00').getTime()-o();return()=>o()+t})();")
+    pg.goto("http://app.test/");pg.wait_for_selector('#st:has-text("%s")'%("gestor" if g else "motorista"),state="attached");pg.wait_for_timeout(250);return pg,errs
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    pg,e=abrir(b,True,1440,900)
+    assert pg.get_attribute('html','data-layout')=='desk'
+    assert pg.is_visible('#side') and not pg.is_visible('#nav') and pg.is_visible('#ptit'),'desktop: menu lateral, sem menu inferior'
+    assert pg.inner_text('#ptit')=='Visão geral'
+    for v,t in (('mot','Motorista'),('emp','Empresas'),('dias','Dias'),('rel','Relatórios'),('cfg','Configurações'),('conta','Conta'),('res','Visão geral')):
+        pg.click(f'#side [data-v={v}]');pg.wait_for_timeout(150);assert pg.inner_text('#ptit')==t and pg.is_visible(f'#v-{v}'),v
+        assert 'on' in (pg.get_attribute(f'#side [data-v={v}]','class') or ''),v
+    cols=pg.evaluate("getComputedStyle(document.querySelector('#v-res')).gridTemplateColumns.split(' ').length");assert cols==12,'grade de 12 colunas'
+    assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'sem rolagem horizontal'
+    pg.click('#add2');pg.wait_for_selector('#dlg[open]');pg.click('#x')
+    # redimensiona: estreito vira layout móvel e volta a desktop
+    pg.set_viewport_size({"width":900,"height":800});pg.wait_for_timeout(150)
+    assert pg.get_attribute('html','data-layout')=='mob' and pg.is_visible('#nav') and not pg.is_visible('#side'),'abaixo de 1100 px: layout móvel'
+    pg.set_viewport_size({"width":1280,"height":800});pg.wait_for_timeout(150);assert pg.get_attribute('html','data-layout')=='desk'
+    assert e==[],e
+    pg2,e2=abrir(b,False,1440,900)
+    assert pg2.get_attribute('html','data-layout')=='mob' and not pg2.is_visible('#side'),'motorista nunca recebe o painel do gestor'
+    assert e2==[],e2
+    pg3,e3=abrir(b,True,390,844);assert pg3.get_attribute('html','data-layout')=='mob' and pg3.is_visible('#nav') and not pg3.is_visible('#side')
+    b.close()
+print('layout desktop/móvel OK')

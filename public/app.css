@@ -224,3 +224,54 @@ html:not([data-perfil]) #nav{visibility:hidden}
 html[data-perfil=g] #nav [data-v=dias],html[data-perfil=g] #nav [data-v=rel],html[data-perfil=g] #nav [data-v=meta],html[data-perfil=g] #cbtn{display:none!important}
 html[data-perfil=m] #nav [data-v=mot],html[data-perfil=m] #nav [data-v=emp],html[data-perfil=m] #nav [data-v=mais],
 html[data-perfil=x] #nav [data-v=mot],html[data-perfil=x] #nav [data-v=emp],html[data-perfil=x] #nav [data-v=mais],html[data-perfil=x] #nav [data-v=meta]{display:none!important}
+
+/* ============ painel desktop do gestor (html[data-layout=desk]: gestor em tela >= 1100 px) ============
+   Mesmos elementos do celular, em outra organização: menu lateral fixo, barra superior com título e mês,
+   e grade de painéis em até 12 colunas. */
+#side,#ptit{display:none}
+html[data-layout=desk] #side{display:flex;position:fixed;inset:0 auto 0 0;width:248px;flex-direction:column;gap:6px;padding:20px 14px 16px;background:var(--card);border-right:1px solid var(--bd);z-index:35;overflow:auto}
+.sbrand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px}
+.sbrand b{font-size:16px;letter-spacing:-.01em;line-height:1.2}
+.sadd{width:100%;min-height:46px;margin:2px 0 14px;gap:8px;display:flex;align-items:center;justify-content:center}
+.snav{display:flex;flex-direction:column;gap:2px}
+.sb{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;border:0;background:none;color:var(--mut);padding:0 12px;border-radius:12px;font-size:14px;font-weight:600;text-align:left;justify-content:flex-start;cursor:pointer}
+.sb .ic{width:20px;height:20px;flex:none}
+.sb:hover{background:var(--seg);color:var(--tx)}
+.sb.on{background:var(--chip);color:var(--chipt);font-weight:700}
+.suser{margin-top:auto;border:1px solid var(--bd);min-height:54px}
+.suser span{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.suser small{font-size:11px;font-weight:600;color:var(--mut)}
+.suser b{font-size:14px;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-layout=desk] #nav,html[data-layout=desk] #cbtn,html[data-layout=desk] .hl,html[data-layout=desk] section>h2{display:none!important}
+html[data-layout=desk] #ptit{display:block;margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+html[data-layout=desk] .wrap{max-width:1360px;margin:0 0 0 248px;padding:0 32px 56px}
+html[data-layout=desk] .hd{margin:0 -32px 20px;padding:22px 32px 14px;min-height:76px}
+html[data-layout=desk] :is(#v-res,#v-mot,#v-emp,#v-dias,#v-rel,#v-cfg,#v-conta,#v-meta):not([hidden]){display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start;grid-auto-flow:dense}
+html[data-layout=desk] :is(#v-res,#v-mot,#v-emp,#v-dias,#v-rel,#v-cfg,#v-conta,#v-meta)>*{grid-column:span 12;margin:0}
+html[data-layout=desk] :is(#v-res,#v-mot,#v-emp)>.card{grid-column:span 6}
+html[data-layout=desk] :is(#v-res,#v-mot,#v-emp)>.hero{grid-column:span 5;margin:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+html[data-layout=desk] :is(#v-res,#v-mot,#v-emp)>.kg{grid-column:span 7;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-self:stretch;align-content:start}
+html[data-layout=desk] .kg .kc{border:0;background:var(--card);padding:18px 16px;box-shadow:1px 0 0 0 var(--bd),0 1px 0 0 var(--bd)}
+html[data-layout=desk] :is(#v-mot,#v-emp)>.card:has(#pf-sel){grid-column:span 4}
+html[data-layout=desk] :is(#v-mot,#v-emp)>.msel{grid-column:span 8}
+html[data-layout=desk] :is(#v-res,#v-mot,#v-emp)>.card:has(.evw){grid-column:span 7}
+html[data-layout=desk] :is(#v-res,#v-mot,#v-emp)>.card:has(.dst){grid-column:span 5}
+html[data-layout=desk] :is(#v-res,#v-mot,#v-emp)>:is(.card.mut,.sk,.chips,.warn){grid-column:span 12}
+html[data-layout=desk] #pf-dm{grid-column:span 12}
+html[data-layout=desk] dialog{width:min(92vw,640px)}
+html[data-layout=desk] #dlg-at,html[data-layout=desk] #dlg-pl{width:min(92vw,480px)}
+html[data-layout=desk] .fab,html[data-layout=desk] #toast{bottom:28px}
+/* desktop: Dias, Relatórios, Configurações, Conta */
+html[data-layout=desk] #v-dias>.row{grid-column:span 5;margin:0!important}
+html[data-layout=desk] #v-dias>.row select{max-width:none}
+html[data-layout=desk] #dias-list{grid-column:span 12}
+html[data-layout=desk] #dias-list>.card{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;padding:6px 20px}
+html[data-layout=desk] #dias-list>.card>:not(.it){grid-column:1/-1}
+html[data-layout=desk] #v-rel>.card{grid-column:span 7}
+html[data-layout=desk] #v-rel>.card:not(:first-of-type){grid-column:span 5}
+html[data-layout=desk] #v-cfg>.tabs.t1{flex-wrap:nowrap;max-width:760px}
+html[data-layout=desk] #v-cfg>.tabs.t1 button{flex:1 1 auto;padding:8px 14px}
+html[data-layout=desk] #l-emp{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;margin-bottom:16px}
+html[data-layout=desk] #l-emp>*{margin:0}
+html[data-layout=desk] #cp-emp>#ep-list>.mut{max-width:820px}
+html[data-layout=desk] #v-conta>.card{grid-column:span 6}
