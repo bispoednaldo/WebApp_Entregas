@@ -17,7 +17,7 @@ function render(){
   document.querySelectorAll('section').forEach(x=>x.hidden=x.id!=='v-'+view);
   if(view==='meta'&&(isG()||!eu.motorista))view='res';
   { const pf0=isG()?'g':(eu.motorista?'m':'x');document.documentElement.setAttribute('data-perfil',pf0);try{localStorage.setItem('entregas_perfil',pf0)}catch(e){} if(window.__layout)window.__layout() }
-  { const T={res:'Visão geral',mot:'Motorista',emp:'Empresas',dias:'Dias',rel:'Relatórios',cfg:'Configurações',conta:'Conta',meta:'Meta',mais:'Mais'},pt=$('#ptit');if(pt)pt.textContent=T[view]||'' }
+  { const T={res:(typeof isDesk==='function'&&isDesk())?'Início':'Visão geral',mot:'Motorista',emp:'Empresas',dias:'Dias',rel:'Relatórios',cfg:'Configurações',conta:'Conta',meta:'Meta',mais:'Mais'},pt=$('#ptit');if(pt)pt.textContent=T[view]||'' }
   document.querySelectorAll('#nav [data-v]').forEach(b=>{const v=b.dataset.v;b.hidden=isG()?(v==='dias'||v==='rel'||v==='meta'):(v==='mot'||v==='emp'||v==='mais')});
   const dk=typeof isDesk==='function'&&isDesk()&&DKV.includes(view);
   $('#cbtn').hidden=isG();$('#mpill').hidden=dk||!(isG()&&view==='res');{const dm=$('#dmes');if(dm)dm.hidden=!dk}
@@ -82,16 +82,21 @@ function projHtml(ger,mes,mg){
   const ult=new Date(+mes.slice(0,4),+mes.slice(5),0).getDate(),pr=ger/(+h.slice(8))*ult;
   return `<div class="hl2">Projeção do mês ${brl(pr)}${mg>0?' · '+pct(pr/mg)+' da meta':''}</div>`;
 }
-function avisosGestor(list){
+// itens de aviso (estruturados): m = texto do celular; t/d/a/ak = título, detalhe, ação e atributo do botão (painel desktop)
+function avisosItens(list){
   const out=[],mets=metasMot(list);
-  porMotorista(list,false).forEach(o=>{const t=o.ent+o.fal,mt=mets[o.id]||0;if(t>=30&&mt>0&&o.ent/t*100<mt)out.push(`${esc(o.nome)}: taxa ${pct(o.ent/t)} (meta ${pf(mt)}%)`)});
+  porMotorista(list,false).forEach(o=>{const t=o.ent+o.fal,mt=mets[o.id]||0;if(t>=30&&mt>0&&o.ent/t*100<mt)out.push({tone:'bad',m:`${esc(o.nome)}: taxa ${pct(o.ent/t)} (meta ${pf(mt)}%)`,t:`${esc(o.nome)} com taxa de ${pct(o.ent/t)}`,d:`Meta de ${pf(mt)}% · ${num(o.ent,0)} pacotes no mês`,a:'Ver ficha',ak:`data-dx-mot="${esc(o.id)}"`})});
   const hj=new Date(hoje()+'T12:00:00'),ult={};
   Object.keys(docs).forEach(k=>Object.keys(docs[k]).forEach(m=>{if(!ult[m]||k>ult[m])ult[m]=k}));
-  USERS.filter(u=>u.motorista&&u.ativo&&ult[u.id]).forEach(u=>{const d=Math.floor((hj-new Date(ult[u.id]+'T12:00:00'))/864e5);if(d>=3)out.push(`${esc(u.nome)}: sem registro há ${d} dias`)});
+  USERS.filter(u=>u.motorista&&u.ativo&&ult[u.id]).forEach(u=>{const d=Math.floor((hj-new Date(ult[u.id]+'T12:00:00'))/864e5);if(d>=3)out.push({tone:'warn',m:`${esc(u.nome)}: sem registro há ${d} dias`,t:`${esc(u.nome)} sem registro há ${d} dias`,d:`Último dia lançado: ${dbr(ult[u.id])}`,a:'Ver ficha',ak:`data-dx-mot="${esc(u.id)}"`})});
   const pa=(PEDIDOS||[]).filter(p=>p.status==='aberto');
-  if(pa.length)out.unshift(`${pa.length} pedido(s) de liberação aguardando <button type="button" class="wl" data-ped="1">Ver pedidos</button>`);
+  if(pa.length)out.unshift({tone:'warn',m:`${pa.length} pedido(s) de liberação aguardando <button type="button" class="wl" data-ped="1">Ver pedidos</button>`,t:`${pa.length} pedido(s) de liberação aguardando`,d:'Motoristas pedindo para editar dias fechados',a:'Ver pedidos',ak:'data-ped="1"'});
   const vence=(fech.liberacoes||[]).filter(l=>{const t=new Date(l.expira.replace(' ','T')+'Z')-Date.now();return t>0&&t<864e5});
-  if(vence.length)out.push(`${vence.length} liberação(ões) de edição vence(m) em menos de 24 h`);
+  if(vence.length)out.push({tone:'warn',m:`${vence.length} liberação(ões) de edição vence(m) em menos de 24 h`,t:`${vence.length} liberação(ões) de edição vence(m) em menos de 24 h`,d:'Confira antes que expirem'});
+  return out;
+}
+function avisosGestor(list){
+  const out=avisosItens(list).map(x=>x.m);
   return out.length?`<div class="warn" role="status"><div class="wh"><b>${ic('alert')} Precisa de atenção · ${out.length}</b>${out.length>2?'<button type="button" class="wl" data-wall="1" aria-expanded="false">Ver todos</button>':''}</div>${out.map((t,i)=>`<div class="wi"${i>1?' data-wx hidden':''}>${t}</div>`).join('')}</div>`:'';
 }
 /* ---------- Resumo: atalhos de empresas e ranking de motoristas (gestor) ---------- */
@@ -378,13 +383,13 @@ $('#v-res').addEventListener('click',ev=>{
   if(wa){const ab=wa.getAttribute('aria-expanded')!=='true';document.querySelectorAll('#v-res [data-wx]').forEach(x=>x.hidden=!ab);wa.setAttribute('aria-expanded',String(ab));wa.textContent=ab?'Ver menos':'Ver todos';return}
   const km=ev.target.closest('[data-rkm]');
   if(ev.target.closest('[data-ped]')){setView('cfg');cfgS.ct='fech';showCfg();return}
-  if(km)abrirMot(km.dataset.rkm,resMes);
+  if(km)abrirMot(km.dataset.rkm,(typeof isDesk==='function'&&isDesk())?dkMes:resMes);
   else if(hj){const k=hoje();if(entries[k]){if(travado(k,eu.id))bloqueioAcao(k);else openForm(k,eu.id)}else openForm()}
   else if(rm){if(rm.disabled)return;const n=dMes(resMes,+rm.dataset.rm);resMes=n;const pc=garantirMes(n);renderRes();reFoco('data-rm',rm.dataset.rm);pc.then(ch=>{if(ch&&view==='res'&&resMes===n)renderRes()})}
   else if(ve){evoV=ve.dataset.ev==='sem'?'sem':'dia';try{localStorage.setItem(EVOK,evoV)}catch(e){}renderRes();reFoco('data-ev',evoV)}
-  else if(re){rankVE=re.dataset.rke;try{localStorage.setItem(RANKE,rankVE)}catch(e){}renderRes();reFoco('data-rke',rankVE)}
-  else if(c){resEmp=c.dataset.emp;renderRes();reFoco('data-emp',resEmp)}
-  else if(r){rankV=r.dataset.rk;try{localStorage.setItem(RANKK,rankV)}catch(e){}renderRes();reFoco('data-rk',rankV)}
+  else if(re){rankVE=re.dataset.rke;try{localStorage.setItem(RANKE,rankVE)}catch(e){}render();reFoco('data-rke',rankVE)}
+  else if(c){resEmp=c.dataset.emp;render();reFoco('data-emp',resEmp)}
+  else if(r){rankV=r.dataset.rk;try{localStorage.setItem(RANKK,rankV)}catch(e){}render();reFoco('data-rk',rankV)}
   else if(ev.target.closest('#at-edit'))abrirAtalhos();
 });
 function abrirAtalhos(){
@@ -397,7 +402,7 @@ function abrirAtalhos(){
     const ids=E.filter(x=>sel.has(x.id)).map(x=>x.id);
     try{localStorage.setItem(ATK+eu.id,JSON.stringify(ids))}catch(e){}
     if(resEmp&&!ids.includes(resEmp))resEmp='';
-    $('#dlg-at').close();renderRes();
+    $('#dlg-at').close();render();
   };
   $('#dlg-at').showModal();
 }

@@ -230,21 +230,22 @@ html[data-perfil=x] #nav [data-v=mot],html[data-perfil=x] #nav [data-v=emp],html
    e grade de painéis em até 12 colunas. */
 #side,#ptit{display:none}
 html[data-layout=desk] #side{display:flex;position:fixed;inset:0 auto 0 0;width:248px;flex-direction:column;gap:6px;padding:20px 14px 16px;background:var(--card);border-right:1px solid var(--bd);z-index:35;overflow:auto}
-.sbrand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px}
-.sbrand b{font-size:16px;letter-spacing:-.01em;line-height:1.2}
-.sadd{width:100%;min-height:46px;margin:2px 0 14px;gap:8px;display:flex;align-items:center;justify-content:center}
-.snav{display:flex;flex-direction:column;gap:2px}
-.sb{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;border:0;background:none;color:var(--mut);padding:0 12px;border-radius:12px;font-size:14px;font-weight:600;text-align:left;justify-content:flex-start;cursor:pointer}
-.sb .ic{width:20px;height:20px;flex:none}
+.sbrand{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;border:0;background:none;padding:6px;margin:0 0 12px;border-radius:12px;text-align:left;justify-content:flex-start;cursor:pointer}
+.sbrand .logo{width:36px;height:36px;border-radius:10px}
+.sbrand>span:last-child{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.sbrand small{font-size:13px;font-weight:500;color:var(--mut)}
+.sbrand b{font-size:17px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbrand:hover,.sbrand.on{background:var(--seg)}
+.sadd{width:100%;min-height:52px;margin:2px 0 14px;gap:8px;display:flex;align-items:center;justify-content:center;border-radius:26px;font-size:15px;box-shadow:0 6px 16px var(--fabsh)}
+.snav{display:flex;flex-direction:column;gap:4px}
+.sgrp{font-size:12px;font-weight:600;color:var(--mut);padding:18px 12px 6px}
+.sb{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;border:0;background:none;color:var(--mut);padding:0 12px;border-radius:12px;font-size:14px;font-weight:600;text-align:left;justify-content:flex-start;cursor:pointer}
+.sb .ic{width:22px;height:22px;flex:none}
 .sb:hover{background:var(--seg);color:var(--tx)}
-.sb.on{background:var(--chip);color:var(--chipt);font-weight:700}
-.suser{margin-top:auto;border:1px solid var(--bd);min-height:54px}
-.suser span{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.suser small{font-size:11px;font-weight:600;color:var(--mut)}
-.suser b{font-size:14px;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb.on{background:var(--chip);color:var(--act);font-weight:700}
 html[data-layout=desk] #nav,html[data-layout=desk] #cbtn,html[data-layout=desk] .hl,html[data-layout=desk] section>h2{display:none!important}
-html[data-layout=desk] #ptit{display:block;margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
-html[data-layout=desk] .wrap{max-width:1360px;margin:0 0 0 248px;padding:0 32px 56px}
+html[data-layout=desk] #ptit{display:block;margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+html[data-layout=desk] .wrap{max-width:1500px;margin:0 0 0 248px;padding:0 32px 56px}
 html[data-layout=desk] .hd{margin:0 -32px 20px;padding:22px 32px 14px;min-height:76px}
 html[data-layout=desk] dialog{width:min(92vw,640px)}
 html[data-layout=desk] #dlg-at,html[data-layout=desk] #dlg-pl{width:min(92vw,480px)}
