@@ -16,6 +16,7 @@ function render(){
   if((view==='cfg'||view==='mais'||view==='mot'||view==='emp')&&!isG())view='res';
   document.querySelectorAll('section').forEach(x=>x.hidden=x.id!=='v-'+view);
   if(view==='meta'&&(isG()||!eu.motorista))view='res';
+  { const pf0=isG()?'g':(eu.motorista?'m':'x');document.documentElement.setAttribute('data-perfil',pf0);try{localStorage.setItem('entregas_perfil',pf0)}catch(e){} }
   document.querySelectorAll('#nav [data-v]').forEach(b=>{const v=b.dataset.v;b.hidden=isG()?(v==='dias'||v==='rel'||v==='meta'):(v==='mot'||v==='emp'||v==='mais')});
   $('#cbtn').hidden=isG();$('#mpill').hidden=!(isG()&&view==='res');
   const metb=document.querySelector('#nav [data-v="meta"]');if(metb&&!isG())metb.hidden=!eu.motorista;

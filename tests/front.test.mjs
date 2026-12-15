@@ -555,6 +555,16 @@ await T('Evolução: sem valores sobre as barras; tooltip ao tocar na barra; "Po
   hs[0].dispatchEvent(new G.w.MouseEvent('click', { bubbles: true })); G.d.body.dispatchEvent(new G.w.MouseEvent('click', { bubbles: true })); assert.equal(tip.hidden, true, 'toque fora fecha');
   const GG = await abrir('chefe@x.com'); GG.view('emp'); await sleep(30); assert.doesNotMatch(GG.q('#v-emp').textContent, /\(meta \d/);
 });
+await T('menu por perfil desde o início: perfil lembrado no <html> e no armazenamento', async () => {
+  const G = await abrir('chefe@x.com'), M = await abrir('joao@x.com');
+  assert.equal(G.d.documentElement.getAttribute('data-perfil'), 'g'); assert.equal(G.w.localStorage.getItem('entregas_perfil'), 'g');
+  assert.equal(M.d.documentElement.getAttribute('data-perfil'), 'm'); assert.equal(M.w.localStorage.getItem('entregas_perfil'), 'm');
+  // sem perfil conhecido o menu espera (invisível); com perfil lembrado já nasce certo, antes do boot
+  assert.match(CSS, /html:not\(\[data-perfil\]\) #nav\{visibility:hidden\}/); assert.match(CSS, /data-perfil=g\] #nav \[data-v=dias\]/); assert.match(CSS, /data-perfil=m\] #nav \[data-v=mot\]/);
+  const R = await abrir('joao@x.com', { storage: { entregas_perfil: 'g' } });
+  assert.equal(R.d.documentElement.getAttribute('data-perfil') === 'm', true, 'ao conhecer o usuário corrige o perfil lembrado');
+  assert.ok(!/data-v="mot" hidden|data-v="emp" hidden/.test(montarHtml()), 'sem hidden fixo no HTML');
+});
 await T('mês antigo: esqueleto enquanto carrega; erro com "Tentar de novo" e recuperação', async () => {
   const G = await abrir('chefe@x.com'); await sleep(60);
   G.view('mot'); await sleep(20);

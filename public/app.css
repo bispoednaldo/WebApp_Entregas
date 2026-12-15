@@ -218,3 +218,9 @@ h2{font-size:16px;margin:4px 0 12px}
 .evtip{position:absolute;z-index:3;pointer-events:none;background:var(--hero);color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;line-height:1.3;display:flex;gap:8px;align-items:baseline;white-space:nowrap;box-shadow:0 4px 14px #0003}
 .evtip[hidden]{display:none}
 .evtip b{font-weight:700}
+
+/* menu inferior por perfil desde o primeiro desenho: o perfil lembrado (data-perfil) escolhe os itens; sem perfil conhecido, o menu espera */
+html:not([data-perfil]) #nav{visibility:hidden}
+html[data-perfil=g] #nav [data-v=dias],html[data-perfil=g] #nav [data-v=rel],html[data-perfil=g] #nav [data-v=meta],html[data-perfil=g] #cbtn{display:none!important}
+html[data-perfil=m] #nav [data-v=mot],html[data-perfil=m] #nav [data-v=emp],html[data-perfil=m] #nav [data-v=mais],
+html[data-perfil=x] #nav [data-v=mot],html[data-perfil=x] #nav [data-v=emp],html[data-perfil=x] #nav [data-v=mais],html[data-perfil=x] #nav [data-v=meta]{display:none!important}
