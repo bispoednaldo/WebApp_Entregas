@@ -58,6 +58,7 @@
     <button type="button" class="sb" data-v="cfg"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-gear"/></svg>Configurações</button>
   </nav>
   <div class="sfoot" id="sfoot">
+    <button type="button" class="sb" id="scol" aria-expanded="true" aria-label="Recolher menu"><svg class="ic scx" aria-hidden="true" focusable="false"><use href="#i-left"/></svg><span class="sct">Recolher menu</span></button>
     <div class="sstat" id="sstat" role="status"><i class="sd" aria-hidden="true"></i><span id="sstx">Conectado</span><button type="button" id="ssend" hidden>Enviar agora</button></div>
     <div class="sm2" id="smodo" role="group" aria-label="Modo de uso" hidden><button type="button" data-dx-modo="gestor">Gestor</button><button type="button" data-dx-modo="motorista">Motorista</button></div>
     <div class="sm2" role="group" aria-label="Tema"><button type="button" data-dx-tema="claro"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-sun"/></svg>Claro</button><button type="button" data-dx-tema="escuro"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>Escuro</button><button type="button" data-dx-tema="auto"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-auto"/></svg>Auto</button></div>
@@ -278,6 +279,7 @@
     <div id="dwrap" class="dsh"><button type="button" id="dtog" class="dhd" aria-expanded="false" aria-controls="dbody"><span><svg class="ic sm" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> Despesas · só neste aparelho</span><b id="dtot">+ Adicionar</b></button><div id="dbody" hidden><div id="desps"></div><button type="button" id="dadd" class="g">+ Adicionar despesa</button><div class="mut">Ficam só neste aparelho: o gestor não as vê.</div></div></div>
     <div class="est" id="prev_g"></div>
     <p class="neg" id="fmsg" style="font-size:13px;margin:0"></p>
+    <button type="button" id="f_novo" class="ghost" hidden>Descartar rascunho e começar do zero</button>
     <button type="button" id="f_pedir" class="g" hidden>Pedir liberação ao gestor</button>
     <div class="row sp foot"><button type="button" id="del" class="g neg" style="display:none">Excluir</button><button class="p pl" id="sv">Salvar dia</button></div>
   </form>
@@ -290,6 +292,7 @@
 <script src="js/form.js"></script>
 <script src="js/config.js"></script>
 <script src="js/desktop.js"></script>
+<script src="js/analises.js"></script>
 <script src="js/relatorios.js"></script>
 <script src="js/sw-registro.js"></script>
 </body>

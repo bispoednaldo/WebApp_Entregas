@@ -162,3 +162,14 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - **Offline**: lançamentos feitos sem internet ficam em fila no aparelho e sobem sozinhos ao reconectar. Backup automático semanal das despesas (as 4 últimas cópias ficam só no aparelho, nada vai ao servidor); o arquivo de backup continua disponível em Relatórios.
 - Testes novos: fluxo completo de liberação, estados de carregamento/erro, contraste WCAG dos temas (`tests/contraste.test.mjs`).
 - **Painel desktop do gestor** (`public/desk.css` + `public/js/desktop.js`): o sistema identifica o equipamento (gestor em tela com 1100 px ou mais) e usa o layout **Híbrido**, ponto de encontro entre o celular e o desktop (mesma família de fontes, cores e blocos conhecidos, em outra organização). Todas as telas seguem a mesma linguagem: menu lateral claro (Início, Dias, Relatórios e grupo “Mais”) com status de conexão, modo gestor/motorista, tema (Claro/Escuro/Auto) e Sair no rodapé; barra superior com título, seletor (empresas no Início, motoristas ou empresas nas fichas, motoristas em Dias) e mês. Início: destaque escuro + indicadores, “Precisa de atenção” em lista, “Destaques do mês”, gráfico de ganho e taxa com meta e faixa de dias, rankings. Motorista e Empresas usam a mesma estrutura do Início; Dias é tabela com total; Relatórios em duas colunas; Configurações com seções à esquerda; Conta em cartões. Mesmos dados e cálculos do celular; motorista e telas abaixo de 1100 px continuam no layout móvel.
+
+## Migrações do D1
+
+O esquema também é criado em tempo de execução (`server/esquema.js`), então o app funciona sem nenhum passo manual.
+A pasta `migrations/` guarda o mesmo esquema versionado para quem prefere aplicar à mão:
+
+```
+npx wrangler d1 migrations apply entregas --remote
+```
+
+A migração `0002_indice_rotas_empresa.sql` cria o índice usado pelas telas de Empresas.

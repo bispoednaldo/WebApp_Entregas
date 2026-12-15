@@ -304,6 +304,17 @@ const cfgGeral = (env) => lerConfig(env);
 const gestoresAtivos = async (env) =>
   (await env.DB.prepare('SELECT COUNT(*) c FROM usuarios WHERE gestor=1 AND ativo=1').first()).c;
 
+/* ---------------- limite de escritas (por usuário, por instância; freia laço de reenvio ou script, não é cota de negócio) ---------------- */
+const LIM_ESCRITAS = 120, LIM_JANELA = 60e3, janelas = new Map();
+function estourou(chave) {
+  const agora = Date.now(), j = janelas.get(chave) || [];
+  const rec = j.filter((t) => agora - t < LIM_JANELA);
+  rec.push(agora); janelas.set(chave, rec);
+  if (janelas.size > 500) for (const [k, v] of janelas) if (!v.length || agora - v[v.length - 1] > LIM_JANELA) janelas.delete(k);
+  return rec.length > LIM_ESCRITAS;
+}
+export const _limpaLimite = () => janelas.clear(); // gancho para os testes
+
 /* ---------------- roteador ---------------- */
 export async function handle(request, env) {
   try {
@@ -320,6 +331,9 @@ export async function handle(request, env) {
     try { email = await emailDaRequisicao(request, env); }
     catch (e) { return e.config ? erro(500, 'access_nao_configurado') : erro(401, 'nao_autenticado'); }
 
+    if (m !== 'GET' && estourou(email)) {
+      const r = erro(429, 'muitas_requisicoes'); r.headers.set('retry-after', '30'); return r;
+    }
     const eu = await achar(env, email);
     if (!eu) return erro(403, 'sem_acesso', { email });
     if (!eu.ativo) return erro(403, 'inativo', { email });

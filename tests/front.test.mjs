@@ -118,7 +118,7 @@ await T('motorista sem rede: salva como pendente e envia quando voltar', async (
   J.w.__modo = 'offline';
   J.q('#add').click(); J.type(J.lab('Entregues'), '40'); J.type(J.q('#f_date'), '2026-12-02');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(150);
-  assert.match(J.q('#st').textContent, /1 pendente/); assert.equal(J.js('Object.keys(docs).length'), 2);
+  assert.match(J.q('#st').textContent, /1 aguardando envio/); assert.equal(J.js('Object.keys(docs).length'), 2);
   let r = await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json(); assert.equal(r.dias.length, 1);
   J.w.__modo = 'ok'; J.w.dispatchEvent(new J.w.Event('online')); await sleep(300);
   r = await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json(); assert.equal(r.dias.length, 2);
@@ -596,5 +596,16 @@ await T('valores em reais e percentuais sempre com duas casas nos campos', async
   assert.ok(un, 'campo de valor'); G5.type(un, '2.5'); un.dispatchEvent(new G5.w.Event('blur')); assert.equal(un.value, '2,50');
   G5.type(un, '3,456'); un.dispatchEvent(new G5.w.Event('blur')); assert.equal(un.value, '3,46');
 });
+// segurança: CSP sem <style> embutido e texto de usuário sempre escapado nas telas do gestor
+{
+  const fs=await import('node:fs'),h=fs.readFileSync(new URL('../public/_headers',import.meta.url),'utf8');
+  assert.match(h,/style-src 'self'; style-src-attr 'unsafe-inline'/);
+  assert.ok(!/<style[\s>]/i.test(fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8')),'index.html não pode ter <style> embutido');
+  const src=fs.readFileSync(new URL('../public/js/analises.js',import.meta.url),'utf8');
+  const bruto=[...src.matchAll(/\$\{([^}]*\b(?:nome|\.n)\b[^}]*)\}/g)].map(m=>m[1]).filter(e=>!/esc\(|motNome|DK_SEM|\.n\)\}?$/.test(e)&&/(em|r)\.nome/.test(e));
+  assert.deepEqual(bruto,[],'nomes de usuário sem esc() em analises.js');
+  console.log('CSP e escape de texto OK');
+}
+
 console.log(`\n${ok} testes de front-end OK`);
 process.exit(0);

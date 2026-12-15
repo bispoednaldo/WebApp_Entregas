@@ -212,6 +212,19 @@ $('#f_pedir').onclick=()=>{const k=$('#f_date').value;if(k)pedirLib(k)};
 $('#f_date').addEventListener('input',()=>{dataChip();preview();chkTrava()});
 // o campo de data fica por cima do botão (invisível): abre o calendário ao tocar/clicar em qualquer ponto
 $('#f_date').addEventListener('click',()=>{try{$('#f_date').showPicker()}catch(e){}});
+/* rascunho: um dia novo em preenchimento sobrevive a fechar a janela, recarregar ou perder a bateria (fica só neste aparelho) */
+const RASK=()=>'entregas_rascunho_'+(eu?eu.id:'');
+const rasLer=()=>{try{const r=JSON.parse(localStorage.getItem(RASK())||'null');return r&&Date.now()-r.t<864e5?r:null}catch(e){return null}};
+const rasLimpa=()=>{try{localStorage.removeItem(RASK())}catch(e){}};
+let rasT=0;
+function rasGrava(){
+  clearTimeout(rasT);rasT=setTimeout(()=>{
+    if(!$('#dlg').open||$('#frm').dataset.k)return;
+    const tem=rotasDraft.some(r=>r.ent!==''||+r.fal>0||r.ini||r.fim||r.par!=='');
+    if(!tem){rasLimpa();return}
+    try{localStorage.setItem(RASK(),JSON.stringify({t:Date.now(),k:$('#f_date').value,mot:formMot,rotas:rotasDraft}))}catch(e){}
+  },400);
+}
 function openForm(k,mot){
   if(!(meta.empresas||[]).length){aviso(isG()?'Cadastre uma empresa em Configurações › Empresas.':'Nenhuma empresa liberada para você. Fale com o gestor.');return}
   const M=meta.motoristas||[];
@@ -220,7 +233,7 @@ function openForm(k,mot){
   const e=k?(docs[k]&&docs[k][formMot]):null, E=empresas();
   $('#dt').textContent=k?'Editar dia':'Registrar dia';
   $('#f_date').value=k||hoje();
-  $('#fmsg').textContent='';
+  $('#fmsg').textContent='';$('#fmsg').className='neg';
   const fm=$('#f_mot');
   $('#f_motw').hidden=!(isG()&&M.length>0);
   fm.innerHTML=M.map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');fm.value=formMot;fm.disabled=!!k;
@@ -230,9 +243,18 @@ function openForm(k,mot){
   drawRotas();$('#dbody').hidden=true;$('#dtog').setAttribute('aria-expanded','false');
   $('#del').style.display=k?'':'none';
   $('#frm').dataset.k=k||'';
+  const ras=!k?rasLer():null;
+  if(ras&&(meta.motoristas||[]).some(x=>x.id===ras.mot)){
+    formMot=ras.mot;fm.value=formMot;$('#f_date').value=ras.k||hoje();
+    rotasDraft=ras.rotas.map(r=>({...r,mot:formMot,mn:motNome(formMot)}));drawRotas();
+    $('#fmsg').textContent='Rascunho recuperado. Confira e salve.';$('#fmsg').className='mut';
+  }
+  $('#f_novo').hidden=!ras;
   preview();chkTrava();
   $('#dlg').showModal();
 }
+$('#f_novo').onclick=()=>{rasLimpa();$('#f_novo').hidden=true;const k=$('#frm').dataset.k;$('#dlg').close();openForm(k||undefined)};
+['input','change','click'].forEach(ev=>$('#dlg').addEventListener(ev,rasGrava));
 $('#f_mot').onchange=()=>{
   formMot=$('#f_mot').value;const pm=empsDe(formMot);
   rotasDraft.forEach(r=>{r.mot=formMot;r.mn=motNome(formMot);if(!pm.some(x=>x.id===r.emp)){const em=pm[0];r.emp=em.id;r.en=em.nome;if(+em.un)r.un=em.un;r.fx=+em.fx||0}});
@@ -250,9 +272,13 @@ $('#frm').onsubmit=ev=>{
   delete v.base;
   if(old&&old!==k)delEntry(old);
   lastMot=mot;
-  saveEntry(k,v); month=k.slice(0,7); $('#dlg').close();
+  rasLimpa();saveEntry(k,v); month=k.slice(0,7); $('#dlg').close();
 };
-$('#del').onclick=()=>{const k=$('#frm').dataset.k;if(k)delEntry(k);$('#dlg').close()};
+$('#del').onclick=()=>{
+  const k=$('#frm').dataset.k,mot=formMot,bk=k&&docs[k]&&docs[k][mot]?JSON.parse(JSON.stringify(docs[k][mot])):null;
+  if(k)delEntry(k);$('#dlg').close();
+  if(bk)avisoAcao('Dia '+fd(k)+' excluído.','Desfazer',()=>{formMot=mot;putDia(k,mot,bk)});
+};
 $('#x').onclick=()=>$('#dlg').close();
 $('#add').onclick=()=>openForm();
 $('#add2').onclick=()=>openForm();

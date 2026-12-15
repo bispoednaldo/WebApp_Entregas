@@ -49,7 +49,7 @@ with sync_playwright() as p:
     assert pg.locator('#v-res .dka .al').count()>=1 and pg.locator('#v-res .dka .bdg').count()==1,'Precisa de atenção em lista'
     assert pg.locator('#v-res svg.dkc').count()==1 and pg.locator('#v-res svg.dkc polyline').count()==1 and pg.locator('#v-res svg.dkc line[stroke-dasharray]').count()==1,'gráfico combinado: barras + linha de taxa + meta'
     assert pg.locator('#v-res .heat .hc').count()==31 and pg.locator('#v-res .heat .hc.on').count()==1,'faixa de dias do mês com o dia atual marcado'
-    assert pg.locator('#v-res .dkrk .card').count()==2 and pg.locator('#v-res table.dt').count()==0,'rankings de motoristas e de empresas'
+    assert pg.locator('#v-res .dkrk .card').count()==2 and pg.locator('#v-res .dkrk table.dt').count()==0,'rankings de motoristas e de empresas'
     pg.locator('#v-res .evh').first.click();pg.wait_for_timeout(100);assert pg.is_visible('#v-res .evtip') and 'taxa' in pg.inner_text('#v-res .evtip'),'tooltip com ganho e taxa'
     pg.click('#v-res [data-dx-ev=sem]');pg.wait_for_timeout(150);assert pg.locator('#v-res svg.dkc .evh').count()<=6,'semanal'
     pg.click('#v-res [data-dx-ev=dia]');pg.wait_for_timeout(100)
@@ -79,6 +79,14 @@ with sync_playwright() as p:
     pg.click('#side [data-v=dias]');pg.wait_for_timeout(100)
     assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'sem rolagem horizontal'
     pg.click('#add2');pg.wait_for_selector('#dlg[open]');pg.click('#x')
+    # estado na URL, atalhos de teclado e análises
+    pg.click('#side [data-v=mot]');pg.wait_for_timeout(200)
+    h=pg.evaluate("location.hash");assert h.startswith('#v=mot'),'URL guarda a seção: '+h
+    assert pg.locator('.an2 .wdl').count()>=1,'análises na ficha do motorista'
+    pg.keyboard.press('2');pg.wait_for_timeout(200);assert pg.evaluate("location.hash").startswith('#v=dias'),'atalho 2 abre Dias'
+    pg.keyboard.press('/');assert pg.evaluate("document.activeElement.id")=='dx-q','/ foca a busca de Dias'
+    pg.reload();pg.wait_for_selector('#st:has-text("gestor")',state="attached");pg.wait_for_timeout(400)
+    assert pg.evaluate("view")=='dias','recarregar restaura a seção pela URL'
     # redimensiona: estreito vira layout móvel e volta a desktop
     pg.set_viewport_size({"width":900,"height":800});pg.wait_for_timeout(150)
     assert pg.get_attribute('html','data-layout')=='mob' and pg.is_visible('#nav') and not pg.is_visible('#side'),'abaixo de 1100 px: layout móvel'

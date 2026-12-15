@@ -10,7 +10,7 @@ html[data-layout=desk] #dpills{margin-right:auto}
 .dmes select{width:auto;min-width:170px;min-height:44px;border-radius:22px;font-size:14px;font-weight:600;padding:0 16px}
 /* barra de filtros */
 /* painéis e grades */
-.pn{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;min-width:0;margin:0}
+.pn{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-card);padding:16px;min-width:0;margin:0}
 .pn.flush{padding:0;overflow:hidden}
 .pn.banner{margin-bottom:12px;padding:12px 16px}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
@@ -58,7 +58,7 @@ html[data-layout=desk] #dk-dias{display:block}
 .hy3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .hy3.one{grid-template-columns:minmax(0,1fr)}
 .hero.dkh{margin:0;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.kbar{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:0;border:1px solid var(--bd);border-radius:16px;overflow:hidden;background:var(--card);min-width:0}
+.kbar{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:0;border:1px solid var(--bd);border-radius:var(--r-card);overflow:hidden;background:var(--card);min-width:0}
 .kb{padding:16px 18px;min-width:0;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--seg);border-top:1px solid var(--seg);margin:-1px 0 0 -1px}
 .kb .kt{font-size:12px;color:var(--mut)}
 .kb .kn{font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
@@ -159,3 +159,42 @@ button.cd:hover{filter:brightness(.97)}
 .sl i{width:10px;height:10px;border-radius:2px;flex:none}
 .hy1+.fi2+.pn{margin-top:16px}
 @media(max-width:1280px){.fi2{grid-template-columns:minmax(0,1fr) 340px}}
+
+/* Dias: barra de filtros, "mostrar mais", cabeçalhos ordenáveis */
+.dtb{display:flex;gap:10px;align-items:center;padding:0 16px 14px;flex-wrap:wrap}
+.dtb input[type=search]{flex:1 1 280px;min-width:200px;min-height:40px}
+.dtb select{min-height:40px;max-width:230px}
+.dtb .ghost,.ph .ghost{min-height:40px;width:auto;padding:0 14px;font-weight:600}
+.ph .ghost.sm{min-height:34px;font-size:13px}
+.mais{display:flex;justify-content:center;padding:14px}
+.mais button{width:auto;padding:0 18px;min-height:40px}
+td.vz{text-align:center;padding:28px 16px}
+button.lnk{background:none;border:0;color:var(--act);font-weight:700;padding:0;width:auto;min-height:0;text-decoration:underline;cursor:pointer}
+
+/* acessibilidade: glifos além da cor, régua e faixa legíveis por toque e teclado */
+.tx.pos::before{content:"\2713\00a0"}.tx.neg::before{content:"\25BC\00a0"}
+.kb.pos .kq::before{content:"\2713\00a0"}.kb.neg .kq::before{content:"\25BC\00a0"}
+.cd.ok .ct::before{content:"\2713\00a0"}.cd.bad .ct::before{content:"\25BC\00a0"}
+.hc[data-hc]{cursor:pointer}
+.hc:focus-visible,.gd:focus-visible,button.cd:focus-visible,.lk-row:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.hft .hv{color:var(--tx);font-weight:700}
+.gd:focus,.gd{outline-offset:3px}
+.gd::after{content:attr(data-n);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--tx);color:var(--card);font:600 12px Inter,system-ui,sans-serif;padding:3px 8px;border-radius:6px;opacity:0;pointer-events:none;z-index:6}
+.gd:hover::after,.gd:focus::after{opacity:1}
+.gd.me{z-index:2}
+.gm{position:absolute;top:6px;width:2px;height:16px;margin-left:-1px;background:var(--tx);opacity:.55;border-radius:1px}
+.seg+.seg{margin-left:8px}
+
+.vazio{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:28px}
+.vazio .p{width:auto;padding:0 18px;min-height:44px}
+
+.an2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+@media(max-width:1299px){.an2{grid-template-columns:1fr}}
+.wdl{display:flex;flex-direction:column;gap:6px}
+.wd{display:grid;grid-template-columns:34px 1fr 92px 64px 76px;align-items:center;gap:10px;font-size:13px}
+.wd .wb{height:8px;border-radius:4px;background:var(--line,rgba(128,128,128,.2));overflow:hidden}
+.wd .wb i{display:block;height:100%;background:var(--accent,#2f6f5e);border-radius:4px}
+.wd.best .wn,.wd.best .wv{font-weight:700}
+.wd .wv,.wd .wt,.wd .wc{text-align:right;white-space:nowrap}
+.cd.out{outline:2px dashed var(--bad);outline-offset:-3px}
+.cd.out .cn::after{content:"\00a0!"; font-weight:700}

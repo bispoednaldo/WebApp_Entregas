@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS dia_rotas (
   PRIMARY KEY (usuario_id, data, ord), FOREIGN KEY (usuario_id, data) REFERENCES dias(usuario_id, data) ON DELETE CASCADE);
 
 CREATE INDEX IF NOT EXISTS idx_rotas_data ON dia_rotas(data);
+CREATE INDEX IF NOT EXISTS idx_rotas_emp ON dia_rotas(emp_id, data);
 
 CREATE TABLE IF NOT EXISTS dia_bonus (
   usuario_id TEXT NOT NULL, data TEXT NOT NULL, ord INTEGER NOT NULL, emp_id TEXT NOT NULL DEFAULT '', val REAL NOT NULL DEFAULT 0,

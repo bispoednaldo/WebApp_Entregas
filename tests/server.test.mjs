@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { handle, _manutencao } from '../server/api.js';
+import { handle, _manutencao, _limpaLimite } from '../server/api.js';
 import { novoD1 } from './d1shim.mjs';
 import { criarEmissor } from './jwt.mjs';
 
@@ -17,7 +17,7 @@ const call = async (email, method, path, body, hdr = {}) => {
   const r = await handle(new Request('https://app.exemplo.com' + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }), env);
   return { s: r.status, j: await r.json() };
 };
-let ok = 0; const T = async (nome, f) => { await f(); ok++; console.log('✓', nome); };
+let ok = 0; const T = async (nome, f) => { _limpaLimite(); await f(); ok++; console.log('✓', nome); };
 
 await T('sem token → 401', async () => assert.equal((await call(null, 'GET', '/api/boot')).s, 401));
 await T('token com assinatura de outra chave → 401', async () => {
@@ -349,5 +349,18 @@ await T('banco já migrado com a coluna km em dias: a coluna é removida sozinha
   assert.equal(r.status, 200);
   assert.equal((await b.prepare('PRAGMA table_info(dias)').all()).results.some((c) => c.name === 'km'), false);
   assert.equal((await b.prepare('PRAGMA table_info(dia_rotas)').all()).results.some((c) => c.name === 'km'), true, 'km segue nas rotas');
+});
+await T('índice por empresa existe (migrations e esquema em runtime)', async () => {
+  const ix = (await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_rotas_emp'").all()).results;
+  assert.equal(ix.length, 1);
+  const fs = await import('node:fs'); const mig = fs.readdirSync(new URL('../migrations/', import.meta.url)).sort();
+  assert.deepEqual(mig, ['0001_esquema_base.sql', '0002_indice_rotas_empresa.sql']);
+});
+await T('limite de escritas: 121ª em 1 min → 429 com retry-after; leitura não conta', async () => {
+  let ultimo;
+  for (let i = 0; i < 121; i++) ultimo = await handle(new Request('https://app.exemplo.com/api/pedidos', { method: 'POST', headers: { 'x-app': '1', 'content-type': 'application/json', 'cf-access-jwt-assertion': em.emitir('chefe@x.com') }, body: '{}' }), env);
+  assert.equal(ultimo.status, 429); assert.equal(ultimo.headers.get('retry-after'), '30');
+  assert.equal((await call('chefe@x.com', 'GET', '/api/boot')).s, 200, 'leitura segue livre');
+  _limpaLimite();
 });
 console.log(`\n${ok} testes de servidor OK`);

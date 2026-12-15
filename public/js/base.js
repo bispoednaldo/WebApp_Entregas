@@ -54,6 +54,7 @@ async function api(method,path,body){
   try{r=await fetch('/api'+path,{method,headers:{'x-app':'1','content-type':'application/json'},body:body==null?undefined:JSON.stringify(body),credentials:'same-origin',redirect:'manual',cache:'no-store'})}
   catch(e){throw new ApiErr('rede')}
   if(r.type==='opaqueredirect'||r.status===401)throw new ApiErr('sessao');
+  if(r.status===429)throw new ApiErr('rede'); // limite de envios: o item fica na fila e sai no próximo envio
   const ct=(r.headers&&r.headers.get('content-type'))||'';
   if(!ct.includes('json'))throw new ApiErr(r.ok?'sessao':'rede'); // página de login do Access no lugar do JSON
   let j={};try{j=await r.json()}catch(e){}
@@ -72,6 +73,13 @@ let toastT;
 // anuncia mudanças de tela/mês para leitores de tela
 function anunciar(t){const l=document.getElementById('live');if(!l)return;l.textContent='';setTimeout(()=>{l.textContent=t},30)}
 function aviso(t){const x=$('#toast');x.textContent=t;x.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,6000)}
+// aviso com uma ação (ex.: Desfazer); a ação vale enquanto o aviso está na tela
+function avisoAcao(t,rotulo,fn,ms=9000){
+  const x=$('#toast');x.textContent='';const s=document.createElement('span');s.textContent=t;
+  const bt=document.createElement('button');bt.type='button';bt.className='ta';bt.textContent=rotulo;
+  bt.onclick=()=>{clearTimeout(toastT);x.hidden=true;fn()};
+  x.append(s,bt);x.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,ms);
+}
 
 /* envios pendentes (sem conexão ou sessão vencida) ficam guardados neste aparelho */
 const OBK='entregas_pendentes';

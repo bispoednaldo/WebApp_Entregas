@@ -33,6 +33,8 @@ export const TABELAS = [
      ini TEXT NOT NULL DEFAULT '', fim TEXT NOT NULL DEFAULT '', hr REAL NOT NULL DEFAULT 0,
      PRIMARY KEY (usuario_id, data, ord), FOREIGN KEY (usuario_id, data) REFERENCES dias(usuario_id, data) ON DELETE CASCADE)`,
   'CREATE INDEX IF NOT EXISTS idx_rotas_data ON dia_rotas(data)',
+  // consultas por empresa (Empresas, relatórios filtrados): sem este índice varrem todas as rotas do período
+  'CREATE INDEX IF NOT EXISTS idx_rotas_emp ON dia_rotas(emp_id, data)',
   `CREATE TABLE IF NOT EXISTS dia_bonus (
      usuario_id TEXT NOT NULL, data TEXT NOT NULL, ord INTEGER NOT NULL, emp_id TEXT NOT NULL DEFAULT '', val REAL NOT NULL DEFAULT 0,
      PRIMARY KEY (usuario_id, data, ord), FOREIGN KEY (usuario_id, data) REFERENCES dias(usuario_id, data) ON DELETE CASCADE)`,

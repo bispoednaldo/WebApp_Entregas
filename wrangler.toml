@@ -7,6 +7,7 @@ pages_build_output_dir = "public"
 binding = "DB"
 database_name = "entregas"
 database_id = "f142f2d1-77e1-43fb-a590-7e4579a9738f"
+migrations_dir = "migrations"
 
 [vars]
 # Domínio da sua equipe Zero Trust, sem https://  (Zero Trust > Settings > Custom pages)

@@ -11,6 +11,23 @@ function a11y(){
 }
 new MutationObserver(()=>{if(!a11yAg){a11yAg=true;Promise.resolve().then(a11y)}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 a11y();
+/* estado na URL (#v=mot&id=u2&m=2026-12): F5 e links voltam à mesma tela */
+function urlGrava(){
+  try{const p=new URLSearchParams();p.set('v',view);
+    if((view==='mot'||view==='emp')&&PF[view].id)p.set('id',PF[view].id);
+    const m=(typeof isDesk==='function'&&isDesk())?dkMes:(view==='mot'||view==='emp')?PF[view].mes:resMes;if(m)p.set('m',m);
+    const h='#'+p.toString();if(location.hash!==h)history.replaceState(null,'',h)}catch(e){}
+}
+const URL0=location.hash;
+function urlRestaura(){
+  try{const p=new URLSearchParams(URL0.slice(1)),v=p.get('v'),id=p.get('id'),m=p.get('m');if(!v)return false;
+    if(!/^[a-z]+$/.test(v)||!document.querySelector('[data-v="'+v+'"]'))return false;
+    if((v==='cfg'||v==='mot'||v==='emp')&&!isG())return false;
+    setView(v);
+    if(m&&/^\d{4}-\d{2}$/.test(m)){dkMes=resMes=m;PF.mot.mes=PF.emp.mes=m;month=m;garantirMes(m).then(c=>{if(c)render()})}
+    if(id&&(v==='mot'||v==='emp')&&/^[\w-]{1,40}$/.test(id))PF[v].id=id;
+    render();return true}catch(e){return false}
+}
 function render(){
   if(!eu)return;
   if((view==='cfg'||view==='mais'||view==='mot'||view==='emp')&&!isG())view='res';
@@ -24,8 +41,8 @@ function render(){
   const metb=document.querySelector('#nav [data-v="meta"]');if(metb&&!isG())metb.hidden=!eu.motorista;
   const rm=document.querySelector('[data-rs="m"]');if(rm)rm.hidden=!isG();
   document.querySelectorAll('#nav [data-v],#cbtn,#side [data-v]').forEach(b=>{const on=b.dataset.v===view||(b.dataset.v==='mais'&&isG()&&['cfg','conta','dias','rel'].includes(view));b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(dk){dkRender();return}
-  if(view==='res')renderRes();else if(view==='dias')renderDias();else if(view==='rel')fillRelMonths();else if(view==='conta')drawConta();else if(view==='meta')drawMeta();else if(view==='mot'||view==='emp')renderPf(view);
+  if(dk){dkRender();urlGrava();return}
+  if(view==='res')renderRes();else if(view==='dias')renderDias();else if(view==='rel')fillRelMonths();else if(view==='conta')drawConta();else if(view==='meta')drawMeta();else if(view==='mot'||view==='emp')renderPf(view);;urlGrava()
 }
 function setView(v){
   view=v;if(v==='res')resMes=hoje().slice(0,7);if(v==='mot'||v==='emp')PF[v].mes=hoje().slice(0,7);if(v==='meta')metaD=null;

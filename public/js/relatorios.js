@@ -189,7 +189,7 @@ async function salvar(nome,data,msgf=rmsg){
   }
   // este navegador não oferece o recurso de download: tenta o método comum
   try{
-    const mime=nome.endsWith('.pdf')?'application/pdf':nome.endsWith('.json')?'application/json':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const mime=nome.endsWith('.csv')?'text/csv;charset=utf-8':nome.endsWith('.pdf')?'application/pdf':nome.endsWith('.json')?'application/json':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const u=URL.createObjectURL(new Blob([data],{type:mime}));
     const a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(u),30000);

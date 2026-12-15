@@ -40,7 +40,8 @@ function setSt(off){
   const p=(eu.gestor&&eu.motorista)?(modoP?'motorista':'gestor'):[eu.gestor?'gestor':'',eu.motorista?'motorista':''].filter(Boolean).join(' + ');
   const n=obMeus().length;
   const h=new Date().getHours();$('#hi').textContent=isG()?'Gestor':(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+',';$('#nm').textContent=eu.nome||eu.email;{const sn=$('#snm');if(sn)sn.textContent=eu.nome||eu.email}
-  $('#st').textContent=p+(off?' · offline':'')+(n?' · '+n+' pendente(s)':'');$('#st').className=(off||n)?'':'vh';
+  const st=$('#st');st.textContent=p+(off?' · offline':'')+(n?' · '+n+' aguardando envio'+(off?'':' (toque para enviar)'):'');st.className=(off||n)?'':'vh';
+  if(n&&!off){st.setAttribute('role','button');st.tabIndex=0}else{st.removeAttribute('role');st.removeAttribute('tabindex')}
 }
 function showGate(tipo,email,txt){
   const T={sem_acesso:['Acesso não liberado','O e-mail '+(email||'')+' ainda não está cadastrado. Peça ao gestor para incluí-lo em Configurações › Usuários e abra o app de novo.'],
@@ -59,7 +60,7 @@ function showGate(tipo,email,txt){
 }
 const hideGate=()=>{$('#gate').hidden=true};
 function sair(){try{localStorage.removeItem(BOOTK)}catch(e){}location.href='/cdn-cgi/access/logout'}
-async function init(){setSt();await carregar()}
+async function init(){setSt();await carregar();if(eu)urlRestaura()}
 // o servidor refaz as contas; a versão dele (retornada) é a que vale
 async function putDia(k,mot,v){
   if(!isG()&&mot===eu.id){ // despesas: só neste aparelho
@@ -158,3 +159,5 @@ function months(){
 const mname=m=>{const[y,mm]=m.split('-');return new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
 function kpi(l,v,s,cls=''){return `<div class="card kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div><div class="s">${s||''}</div></div>`}
 
+
+{const st=document.getElementById('st'),go=()=>{if(st.getAttribute('role')==='button')flush().then(()=>carregar(true))};st.addEventListener('click',go);st.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
