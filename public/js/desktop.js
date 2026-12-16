@@ -162,15 +162,16 @@ function dkCal(rows,cur,metaSuc,mot){
   const ult=new Date(+cur.slice(0,4),+cur.slice(5),0).getDate(),pd=n=>cur+'-'+String(n).padStart(2,'0'),hk=hoje(),curMes=cur===hk.slice(0,7);
   const off=(new Date(+cur.slice(0,4),+cur.slice(5)-1,1).getDay());
   const hd=['dom','seg','ter','qua','qui','sex','sáb'].map(d=>`<div class="cw">${d}</div>`).join('');
-  let c='<div></div>'.repeat(off);const OUT=dkOutliers(rows),FD={};rows.forEach(([k,e])=>{FD[k]=(FD[k]||0)+calc([e]).fal});const MU=Object.keys(FD).length?Object.values(FD).reduce((a,b)=>a+b,0)/Object.keys(FD).length:0;
+  let c='<div></div>'.repeat(off);const AM=dkAcimaMedia(rows),OUT=AM.out,MU=AM.mu;
   for(let n=1;n<=ult;n++){
     const k=pd(n),ds=rows.filter(r=>r[0]===k).map(r=>r[1]),fut=curMes&&k>hk,on=curMes&&k===hk;
     if(ds.length){
       const o=calc(ds),t=o.suc,cls=!(metaSuc>0)||isNaN(t)?'n':t*100>=metaSuc?'ok':'bad';
       const inner=`<span class="cn">${n}</span><span><b class="cv">${num(o.ent,0)}</b><span class="ct">${pct(t)}</span></span>`,
-        tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+` · ${plu(o.fal,'insucesso','insucessos')} (média do mês ${num(MU,0)}/dia)`+(OUT[k]?', acima do normal':'');
-      const liq=!isG()&&+o.liq!==+o.ger?`<span class="mut">Líquido ${brl(o.liq)}</span>`:'';
-      c+=`<button type="button" class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" data-cal="${k}" data-tip="${esc(`<b>${dbr(k)}</b><span>Ganho no dia</span><strong>${brl(o.ger)}</strong>${liq}<span class="mut">${plu(o.ent,'pacote','pacotes')} · taxa ${pct(t)}</span><span class="mut">${plu(o.fal,'insucesso','insucessos')} no dia${OUT[k]?' (dia acima do normal)':''}</span><span class="mut">Média do mês ${num(MU,0)}/dia</span>`)}" aria-label="${esc(tt)}">${inner}</button>`;
+        tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+` · ${plu(o.fal,'insucesso','insucessos')} (média do mês ${num(MU,0)}/dia${OUT[k]?', acima da média':''})`;
+      const liq=!isG()&&+o.liq!==+o.ger?`<span class="tr"><i>Líquido</i><b>${brl(o.liq)}</b></span>`:'',al=!!OUT[k];
+      const tip=`<b class="th">${dbr(k)}</b><span class="tg"><i>Ganho no dia</i><strong>${brl(o.ger)}</strong></span>${liq}<span class="tr"><i>Pacotes</i><b>${num(o.ent,0)}</b></span><span class="tr"><i>Taxa de sucesso</i><b>${pct(t)}</b></span><span class="tr${al?' al':''}"><i>Insucessos no dia</i><b>${num(o.fal,0)}</b></span><span class="tr"><i>Média de insucessos do mês</i><b>${num(MU,0)}/dia</b></span>${al?'<span class="ta">Insucessos acima da média do mês</span>':''}`;
+      c+=`<button type="button" class="cd ${cls}${on?' on':''}${al?' out':''}" data-cal="${k}" data-tip="${esc(tip)}" aria-label="${esc(tt)}">${inner}</button>`;
     }else c+=`<div class="cd z${fut?' fut':''}${on?' on':''}" title="${dbr(k)}: ${fut?'ainda sem registro':'sem registro'}"><span class="cn">${n}</span></div>`;
   }
   return `<div class="calw"><div class="cal" role="group" aria-label="Pacotes e taxa de sucesso por dia; toque num dia para ver o ganho">${hd}${c}</div><div class="caltip" role="status" hidden></div></div>`;
