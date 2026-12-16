@@ -269,7 +269,7 @@ html[data-layout=desk] .fab,html[data-layout=desk] #toast{bottom:28px}
   html[data-layout=mob][data-perfil=g] #v-res,html[data-layout=mob][data-perfil=g] #v-mot,html[data-layout=mob][data-perfil=g] #v-emp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
   html[data-layout=mob][data-perfil=g] #v-res>*,html[data-layout=mob][data-perfil=g] #v-mot>*,html[data-layout=mob][data-perfil=g] #v-emp>*{margin:0;min-width:0}
   html[data-layout=mob][data-perfil=g] #v-res>h2,html[data-layout=mob][data-perfil=g] #v-mot>h2,html[data-layout=mob][data-perfil=g] #v-emp>h2,html[data-layout=mob][data-perfil=g] #v-res>.warn,html[data-layout=mob][data-perfil=g] #v-mot>.msel,html[data-layout=mob][data-perfil=g] #v-emp>.msel,html[data-layout=mob][data-perfil=g] #v-mot>.card:nth-child(2),html[data-layout=mob][data-perfil=g] #v-emp>.card:nth-child(2){grid-column:1/-1}
-  html[data-layout=mob] #dias-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html[data-layout=mob] #dias-list>.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}html[data-layout=mob] #dias-list>.card>:not(.it){grid-column:1/-1}
 }
 
 /* menu lateral recolhido (só ícones) */
@@ -316,3 +316,4 @@ button.cd:hover{filter:brightness(.97)}
 .rprev{margin:14px 0 0;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}.rp-t{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}.rp-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rp-g div{display:flex;flex-direction:column}.rp-g .mut{font-size:11px}.rp-g b{font-size:15px}@media(max-width:420px){.rp-g{grid-template-columns:repeat(2,minmax(0,1fr))}}button:disabled{opacity:.5;cursor:not-allowed}
 .evsum{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px}
 @media(max-width:600px){.cd{height:58px;padding:5px 4px;align-items:flex-start}.cd .cv{font-size:13px;line-height:1.1}.cd .ct{font-size:9.5px;letter-spacing:-.2px;white-space:nowrap}.cd .ct::before{content:none!important}.cd.out .cn::after{content:"!"}.cw{padding:0 2px 4px;font-size:11px}}
+.bkr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.bkr button{width:100%;min-height:44px}

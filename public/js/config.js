@@ -161,7 +161,7 @@ $('#udel').onclick=async()=>{
 };
 function bkInfo(){
   const ks=Object.keys(entries).sort(),f=k=>k.slice(8)+'/'+k.slice(5,7)+'/'+k.slice(0,4);
-  $('#bk_info').textContent=ks.length?`${ks.length} dia(s) registrados nos últimos 90 dias (de ${f(ks[0])} a ${f(ks[ks.length-1])}). O arquivo de backup baixado inclui todos os dias.`:'Ainda não há registros para exportar.';
+  $('#bk_info').textContent=ks.length?`${plu(ks.length,'dia','dias')} ${ks.length===1?'registrado':'registrados'} nos últimos 90 dias (de ${f(ks[0])} a ${f(ks[ks.length-1])}). O arquivo de backup baixado inclui todos os dias.`:'Ainda não há registros para exportar.';
   const s=$('#bk_mot'),M=meta.motoristas||[];s.innerHTML='<option value="">Escolha o motorista…</option>'+M.map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');
 }
 /* ---------- fechamento de mês e liberações (gestor) ---------- */
@@ -270,7 +270,7 @@ async function aplicarCfg(){
 document.querySelectorAll('.csave').forEach(b=>b.onclick=async()=>{if(await aplicarCfg()){openCfg();cmsg('Configurações salvas.')}});
 $('#recalc').onclick=async()=>{
   if(!(await aplicarCfg()))return;
-  try{const r=await api('POST','/recalcular');await carregar(true);cmsg(r.alterados?`Bônus recalculado em ${r.alterados} dia(s).`:'Nenhum dia precisou de ajuste.')}
+  try{const r=await api('POST','/recalcular');await carregar(true);cmsg(r.alterados?`Bônus recalculado em ${plu(r.alterados,'dia','dias')}.`:'Nenhum dia precisou de ajuste.')}
   catch(e){cmsg(errMsg(e))}
 };
 $('#csv').onclick=async()=>{

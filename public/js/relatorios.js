@@ -68,7 +68,7 @@ function pdfRel(R){
   });
   doc.setDrawColor(...DK);doc.setLineWidth(.3);doc.line(12,y,198,y);
   doc.setFont('helvetica','bold');doc.setTextColor(...DK);
-  cell(['Total',s.dias+' dia(s)',s.hr?fmtH(s.hr):'-',s.rotas,num(s.ent,0),num(s.fal,0),nb(pct(s.suc)),num(s.par,0),nb(brl(s.ger)),nb(brl(s.bonus)),nb(brl(s.dep)),nb(brl(s.liq))],y+rowH*0.7);
+  cell(['Total',plu(s.dias,'dia','dias'),s.hr?fmtH(s.hr):'-',s.rotas,num(s.ent,0),num(s.fal,0),nb(pct(s.suc)),num(s.par,0),nb(brl(s.ger)),nb(brl(s.bonus)),nb(brl(s.dep)),nb(brl(s.liq))],y+rowH*0.7);
   y+=rowH+6;
   if(R.empShow){
     doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...DK);doc.text('Por empresa',12,y);y+=2.5;
@@ -236,11 +236,11 @@ async function importar(txt){
       // despesas não vão ao servidor: se o motorista escolhido é quem está usando este aparelho, guardam-se aqui
       const src={};Object.entries(o.e).forEach(([k,v])=>{const L=despDe(v||{});if(L.length)src[k]=L});
       const lim=limparDesp(src);
-      if(lim.n&&eu.motorista&&mot===eu.id){Object.assign(DESPL,lim.out);gravDesp();nota=' '+lim.n+' dia(s) com despesas ficaram só neste aparelho'+(modoP?'.':' (veja em Conta › Modo de uso › Motorista).')}
+      if(lim.n&&eu.motorista&&mot===eu.id){Object.assign(DESPL,lim.out);gravDesp();nota=' '+lim.n+(lim.n===1?' dia com despesas ficou':' dias com despesas ficaram')+' só neste aparelho'+(modoP?'.':' (veja em Conta › Modo de uso › Motorista).')}
       else if(lim.n)nota=' As despesas do backup não foram importadas: ficam só no aparelho de cada motorista.';
     }else{bmsg('Backup inválido.');return}
     await carregar(true);$('#bk_txt').value='';openCfg();
-    bmsg((r.dias||0)+' dia(s) importado(s).'+(r.empresas?' '+r.empresas+' empresa(s) importada(s).':'')+(r.ignorados?' '+r.ignorados+' ignorado(s).':'')+nota);
+    bmsg((r.dias||0)+((r.dias||0)===1?' dia importado.':' dias importados.')+(r.empresas?' '+r.empresas+(r.empresas===1?' empresa importada.':' empresas importadas.'):'')+(r.ignorados?' '+r.ignorados+(r.ignorados===1?' ignorado.':' ignorados.'):'')+nota);
   }catch(e){bmsg(errMsg(e))}
 }
 $('#bk_imp').onclick=()=>{const t=$('#bk_txt').value.trim();if(t)importar(t);else bmsg('Cole o backup na caixa acima, ou escolha o arquivo.')};
@@ -270,10 +270,10 @@ function cardDesp(){
   const c=mk$('div',null,'card'),ks=Object.keys(DESPL),tot=ks.reduce((t,k)=>t+DESPL[k].reduce((a,d)=>a+(+d.val||0),0),0);
   c.append(mk$('b','Despesas deste aparelho'),
     mk$('div','Suas despesas ficam só neste aparelho: não vão para o servidor e o gestor não as vê. O app guarda uma cópia automática por semana (as 4 últimas), também só neste aparelho. Para não perder tudo se trocar de aparelho ou limpar os dados do navegador, baixe um arquivo de backup de vez em quando.','mut'),
-    mk$('div',ks.length?ks.length+' dia(s) com despesas · total '+brl(tot):'Nenhuma despesa guardada ainda.','mut'),
+    mk$('div',ks.length?ks.length+(ks.length===1?' dia com despesas':' dias com despesas')+' · total '+brl(tot):'Nenhuma despesa guardada ainda.','mut'),
     mk$('div',(()=>{const A=bkpAutoLer(),u=A.length?A[A.length-1].d:'';return u?'Backup automático semanal: última cópia em '+dbr(u)+'/'+u.slice(0,4)+'.':(ks.length?'Backup automático semanal: a primeira cópia será feita em breve.':'')})(),'mut'),
     mk$('div',ultBkpDesp()?'Último arquivo baixado: '+dbr(ultBkpDesp())+'/'+ultBkpDesp().slice(0,4)+'.':'','mut'));
-  const msg=mk$('div',null,'mut'),r=mk$('div',null,'row'),f=document.createElement('input');
+  const msg=mk$('div',null,'mut'),r=mk$('div',null,'row bkr'),f=document.createElement('input');
   msg.style.marginTop='8px';r.style.marginTop='8px';f.type='file';f.accept='.json,application/json';f.hidden=true;
   const b1=mk$('button','Baixar backup');b1.type='button';
   b1.onclick=()=>{if(!ks.length){msg.textContent='Ainda não há despesas para guardar.';return}salvar('despesas-'+hoje()+'.json',JSON.stringify({v:1,t:'despesas',d:DESPL}),t=>{msg.textContent=t});try{localStorage.setItem(BKD(),hoje())}catch(e){}};
@@ -284,13 +284,13 @@ function cardDesp(){
       if(!o||o.t!=='despesas'||typeof o.d!=='object'){msg.textContent='Este não é um backup de despesas.';return}
       const lim=limparDesp(o.d);Object.assign(DESPL,lim.out);gravDesp();
       Object.keys(docs).forEach(k=>{if(docs[k][eu.id])docs[k][eu.id]=comDesp(k,eu.id,docs[k][eu.id])});rebuild();
-      drawConta();const m2=$('#v-conta .dmsg');if(m2)m2.textContent=lim.n+' dia(s) com despesas restaurado(s).';
+      drawConta();const m2=$('#v-conta .dmsg');if(m2)m2.textContent=lim.n+(lim.n===1?' dia com despesas restaurado.':' dias com despesas restaurados.');
     };rd.readAsText(fl);f.value=''};
   const b3=mk$('button','Restaurar cópia automática');b3.type='button';
   b3.onclick=()=>{const A=bkpAutoLer();if(!A.length){msg.textContent='Ainda não há cópia automática.';return}
     const u=A[A.length-1],lim=limparDesp(u.x);Object.assign(DESPL,lim.out);gravDesp();
     Object.keys(docs).forEach(k=>{if(docs[k][eu.id])docs[k][eu.id]=comDesp(k,eu.id,docs[k][eu.id])});rebuild();
-    drawConta();const m2=$('#v-conta .dmsg');if(m2)m2.textContent=lim.n+' dia(s) com despesas restaurado(s) da cópia de '+dbr(u.d)+'/'+u.d.slice(0,4)+'.'};
+    drawConta();const m2=$('#v-conta .dmsg');if(m2)m2.textContent=lim.n+(lim.n===1?' dia com despesas restaurado':' dias com despesas restaurados')+' da cópia de '+dbr(u.d)+'/'+u.d.slice(0,4)+'.'};
   r.append(b1,b2,b3,f);msg.className='mut dmsg';c.append(r,msg);return c;
 }
 function drawConta(){
@@ -301,7 +301,7 @@ function drawConta(){
   c.append(mk$('b',eu.nome||eu.email),mk$('div',eu.email,'mut'),mk$('div','Perfil: '+p,'mut'));
   const vp=[eu.veic,eu.placa].filter(Boolean).join(' - ');if(eu.motorista&&vp)c.append(mk$('div','Veículo: '+vp,'mut'));
   box.append(c);
-  if(n){const w=mk$('div',null,'card');w.append(mk$('div',n+' alteração(ões) aguardando envio. Elas serão enviadas quando houver conexão.','mut'));const b=mk$('button','Enviar agora');b.type='button';b.style.marginTop='8px';b.onclick=async()=>{await flush();await carregar(true);drawConta()};w.append(b);box.append(w)}
+  if(n){const w=mk$('div',null,'card');w.append(mk$('div',plu(n,'alteração','alterações')+' aguardando envio. Serão enviadas quando houver conexão.','mut'));const b=mk$('button','Enviar agora');b.type='button';b.style.marginTop='8px';b.onclick=async()=>{await flush();await carregar(true);drawConta()};w.append(b);box.append(w)}
   if(eu.gestor&&eu.motorista){
     const mc=mk$('div',null,'card');mc.append(mk$('b','Modo de uso'));
     const mt=mk$('div',null,'tabs');mt.style.margin='8px 0 0';

@@ -63,7 +63,7 @@ with sync_playwright() as p:
     if pg.is_enabled('#dm-prev'):
         m0=pg.input_value('#dm-sel');pg.click('#dm-prev');pg.wait_for_timeout(300);assert pg.input_value('#dm-sel')!=m0,'mês anterior'
         pg.click('#dm-next');pg.wait_for_timeout(300);assert pg.input_value('#dm-sel')==m0,'volta ao mês atual'
-    pg.click('#side [data-v=mot]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-mot .hy1 .kbar').count()==1 and pg.locator('#v-mot .cal .cd').count()>=28 and pg.locator('#v-mot .cal .cd.ok,#v-mot .cal .cd.bad').count()>=1 and pg.locator('#v-mot .rg').count()==3 and pg.locator('#v-mot .rg .gd.me').count()==3 and pg.locator('#v-mot .sp2').count()==1 and pg.locator('#v-mot tbody tr.lk-row').count()>=1,'Motorista: ficha com calendário, régua de comparação (ponto vermelho) e registros do mês'
+    pg.click('#side [data-v=mot]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-mot .hy1 .kbar').count()==1 and pg.locator('#v-mot .cal .cd').count()>=28 and pg.locator('#v-mot .cal .cd.ok,#v-mot .cal .cd.bad').count()>=1 and pg.locator('#v-mot .rgr').count()==3 and pg.locator('#v-mot .rgr .gd.me').count()==3 and pg.locator('#v-mot .sp2').count()==1 and pg.locator('#v-mot tbody tr.lk-row').count()>=1,'Motorista: ficha com calendário, régua de comparação (ponto vermelho) e registros do mês'
     pg.click('#dpills [data-dx-sel]:nth-child(2)');pg.wait_for_timeout(200);assert pg.locator('#dpills [data-dx-sel].on').count()==1,'troca de motorista'
     pg.click('#side [data-v=emp]');pg.wait_for_timeout(150);assert pg.locator('#dpills [data-dx-sel]').count()==3 and pg.locator('#v-emp .hy1 .kbar').count()==1 and pg.locator('#v-emp .cal .cd').count()>=28 and pg.locator('#v-emp .sp2').count()==1 and pg.locator('#v-emp tbody tr.lk-row').count()>=1,'Empresas: seletor na barra + ficha no mesmo desenho'
     pg.click('#side [data-v=dias]');pg.wait_for_timeout(150);assert pg.locator('#v-dias table.dt tbody tr').count()>=1,'Dias: tabela'
@@ -79,6 +79,11 @@ with sync_playwright() as p:
     pg.click('#side [data-v=dias]');pg.wait_for_timeout(100)
     assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'sem rolagem horizontal'
     pg.click('#add2');pg.wait_for_selector('#dlg[open]');pg.click('#x')
+    # regressão: o formulário não pode ter conteúdo sobreposto (colisão de classes CSS do desktop com as rotas)
+    pg.click('#add2');pg.wait_for_selector('#dlg[open]');pg.wait_for_timeout(200)
+    assert pg.evaluate("(()=>{const r=document.querySelector('#rotas .rt');return r.scrollHeight<=r.getBoundingClientRect().height+2})()"),'rota do formulário cortada no desktop'
+    assert pg.evaluate("(()=>{const d=document.querySelector('#dlg');return d.scrollHeight<=d.clientHeight+2||getComputedStyle(d).overflowY==='auto'})()")
+    pg.click('#x')
     # estado na URL, atalhos de teclado e análises
     pg.click('#side [data-v=mot]');pg.wait_for_timeout(200)
     h=pg.evaluate("location.hash");assert h.startswith('#v=mot'),'URL guarda a seção: '+h

@@ -109,7 +109,7 @@ function avisosItens(list){
   const pa=(PEDIDOS||[]).filter(p=>p.status==='aberto');
   if(pa.length)out.unshift({tone:'warn',m:`${plu(pa.length,'pedido','pedidos')} de liberação aguardando <button type="button" class="wl" data-ped="1">Ver pedidos</button>`,t:`${plu(pa.length,'pedido','pedidos')} de liberação aguardando`,d:'Motoristas pedindo para editar dias fechados',a:'Ver pedidos',ak:'data-ped="1"'});
   const vence=(fech.liberacoes||[]).filter(l=>{const t=new Date(l.expira.replace(' ','T')+'Z')-Date.now();return t>0&&t<864e5});
-  if(vence.length)out.push({tone:'warn',m:`${vence.length} liberação(ões) de edição vence(m) em menos de 24 h`,t:`${vence.length} liberação(ões) de edição vence(m) em menos de 24 h`,d:'Confira antes que expirem'});
+  if(vence.length)out.push({tone:'warn',m:`${vence.length===1?'1 liberação de edição vence':vence.length+' liberações de edição vencem'} em menos de 24 h`,t:`${vence.length===1?'1 liberação de edição vence':vence.length+' liberações de edição vencem'} em menos de 24 h`,d:'Confira antes que expirem'});
   return out;
 }
 function avisosGestor(list){
@@ -258,7 +258,7 @@ function renderRes(){
       <div style="min-width:0"><div class="hl2">Líquido no mês</div><div class="hv m">${brl(s.liq)}</div>${compHero(cur,s,'','liq')}</div></div>`;
     if(isCur){
       const hk=hoje(),mj=entries[hk];
-      h+=`<div class="card hoje"><div><b>${mj?'Hoje: '+num(mj.ent,0)+' pacote(s) · '+brl((+mj.gan||0)-(+mj.dep||0))+' líquidos':'Hoje ainda sem registro'}</b><div class="mut">${mj?'Toque para conferir ou ajustar.':'Lance os pacotes ao fim da rota.'}</div></div><button type="button" class="p" data-hoje="1">${mj?'Abrir':'Registrar'}</button></div>`;
+      h+=`<div class="card hoje"><div><b>${mj?'Hoje: '+plu(mj.ent,'pacote','pacotes')+' · '+brl((+mj.gan||0)-(+mj.dep||0))+' líquidos':'Hoje ainda sem registro'}</b><div class="mut">${mj?'Toque para conferir ou ajustar.':'Lance os pacotes ao fim da rota.'}</div></div><button type="button" class="p" data-hoje="1">${mj?'Abrir':'Registrar'}</button></div>`;
     }
   }
   const metaSuc=comp?(+em.metaSuc||0):metaSucPond(pe0.map(o=>({m:+o.metaSuc||0,w:o.ent+o.fal})));
@@ -276,6 +276,7 @@ function renderRes(){
   if(G)h+=evoHtml(cur,{rows,campo:'ger'});
   if(G){h+=rankingHtml(list,comp);if(!comp)h+=rankingHtml(list,comp,'emp')}
   if(!G)h+=evoHtml(cur);
+  if(!G&&rows.length)h+=`<div class="card"><b style="display:block;margin-bottom:8px">${(x=>x[0].toUpperCase()+x.slice(1))(mname(cur))} dia a dia</b><div class="mut" style="margin-bottom:8px;font-size:12px">Pacotes e taxa de sucesso${metaSuc>0?' · verde = na meta':''} · toque para abrir o dia</div>${dkCal(rows,cur,metaSuc,eu.id)}</div>`;
   if(!comp){
     const E=empresas(), pe=pe0;
     if(!G&&pe.some(o=>o.rotas>0)&&(E.length>1||E.some(x=>+x.metaGanho||+x.metaSuc))){
@@ -448,7 +449,7 @@ function diasBar(todas){
   if(todas.length<6&&!dmQ&&!dmM){bar.innerHTML='';return}
   if(bar.dataset.n===String(ids.length)&&bar.querySelector('#dm-q')){const x=bar.querySelector('#dm-x');if(x)x.hidden=!(dmQ||dmM);return}
   bar.dataset.n=ids.length;
-  bar.innerHTML=`<input id="dm-q" type="search" inputmode="search" placeholder="Buscar dia ou motorista" aria-label="Buscar dias" value="${esc(dmQ)}">`
+  bar.innerHTML=`<input id="dm-q" type="search" inputmode="search" placeholder="${isG()?'Buscar dia ou motorista':'Buscar dia (ex.: 12/12 ou sábado)'}" aria-label="Buscar dias" value="${esc(dmQ)}">`
     +(isG()&&ids.length>1?`<select id="dm-m" aria-label="Filtrar por motorista"><option value="">Todos os motoristas</option>${ids.map(i=>`<option value="${esc(i)}"${i===dmM?' selected':''}>${esc(motNome(i))}</option>`).join('')}</select>`:'')
     +`<button type="button" id="dm-x" class="ghost"${dmQ||dmM?'':' hidden'}>Limpar</button>`;
 }
@@ -457,7 +458,7 @@ function renderDias(semCarga){
   $('#mes').innerHTML=months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${mname(m)}</option>`).join('');
   const todas=docsMonth(month),rows=diasFiltra(todas), nm=isG();diasBar(todas);
   $('#dias-list').innerHTML=`<div class="card">${bannerMes()}${rows.length?rows.map(([k,mot,e])=>{const l=(+e.gan||0)-(+e.dep||0),t=(+e.ent||0)+(+e.fal||0);
-    return `<div class="it" role="button" tabindex="0" data-k="${k}" data-m="${esc(mot)}"><div><b>${travado(k,mot)?ic('lock','sm')+' ':''}${fd(k)}${travado(k,mot)&&pedAberto(k)?'<span class="mut" style="font-weight:500"> · pedido enviado</span>':''}${nm?' · '+esc(motNome(mot,(e.rotas||[])[0])):''}</b><div class="mut dmeta"><span>${e.ent} entregues</span>${+e.fal?`<span>${plu(e.fal,'insucesso','insucessos')}</span>`:''}${t?`<span>${pf(e.ent/t*100)}%</span>`:''}${(+e.bon||+e.bex)?`<span>bônus ${brl((+e.bon||0)+(+e.bex||0))}</span>`:''}${+e.hr?`<span>${fmtH(e.hr)}</span>`:''}${+e.par?`<span>${plu(e.par,'parada','paradas')}</span>`:''}</div>${rotasLinha(e)}</div><div style="text-align:right"><b>${brl(l)}</b>${isG()?'':`<div class="mut">bruto ${brl(+e.gan||0)}</div>`}</div></div>`}).join(''):(todas.length?'<div class="mut">Nenhum dia corresponde ao filtro.</div>':'<div class="mut">Nenhum registro neste mês.</div>')}</div>`;
+    return `<div class="it" role="button" tabindex="0" data-k="${k}" data-m="${esc(mot)}"><div><b>${travado(k,mot)?ic('lock','sm')+' ':''}${fd(k)}${travado(k,mot)&&pedAberto(k)?'<span class="mut" style="font-weight:500"> · pedido enviado</span>':''}${nm?' · '+esc(motNome(mot,(e.rotas||[])[0])):''}</b><div class="mut dmeta"><span>${plu(e.ent,'entregue','entregues')}</span>${+e.fal?`<span>${plu(e.fal,'insucesso','insucessos')}</span>`:''}${t?`<span>${pf(e.ent/t*100)}%</span>`:''}${(+e.bon||+e.bex)?`<span>bônus ${brl((+e.bon||0)+(+e.bex||0))}</span>`:''}</div><div class="mut dmeta">${+e.hr?`<span>${fmtH(e.hr)}</span>`:''}${+e.par?`<span>${plu(e.par,'parada','paradas')}</span>`:''}</div>${rotasLinha(e)}</div><div style="text-align:right"><b>${brl(l)}</b>${isG()||!(+e.dep>0)?'':`<div class="mut">bruto ${brl(+e.gan||0)}</div>`}</div></div>`}).join(''):(todas.length?'<div class="mut">Nenhum dia corresponde ao filtro.</div>':'<div class="mut">Nenhum registro neste mês.</div>')}</div>`;
   document.querySelectorAll('#dias-list .it').forEach(b=>{const abre=()=>{if(travado(b.dataset.k,b.dataset.m)){bloqueioAcao(b.dataset.k);return}openForm(b.dataset.k,b.dataset.m)};b.onclick=abre;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}}});
 }
 // prévia do que será exportado: período, totais e aviso quando não há registros (os botões de exportar ficam desativados)

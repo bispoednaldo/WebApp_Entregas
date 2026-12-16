@@ -179,8 +179,8 @@ function dkRegua(l,vals,id,fm){
   const v=vals.map(o=>o.v),a=Math.min(...v),z=Math.max(...v),sp=(z-a)||Math.abs(z)*.1||1,lo=a-sp*.12,hi=z+sp*.12,x=y=>((y-lo)/(hi-lo)*100).toFixed(1);
   const med=v.reduce((p,q)=>p+q,0)/v.length,pos=vals.filter(o=>o.v>me.v).length+1;
   const dots=vals.filter(o=>o.id!==id).map(o=>`<i class="gd" style="left:${x(o.v)}%" tabindex="0" data-n="${esc(o.n)} · ${fm(o.v)}" title="${esc(o.n)}: ${fm(o.v)}"></i>`).join('');
-  return `<div class="rg"><div class="rh"><b>${l}</b><span class="mut">${pos}º de ${vals.length}</span></div>
-    <div class="rt" role="img" aria-label="${l}: ${esc(me.n)} ${fm(me.v)}, média ${fm(med)}, ${pos}º de ${vals.length}"><span class="rl"></span><i class="gm" style="left:${x(med)}%" title="Média ${fm(med)}"></i>${dots}<i class="gd me" style="left:${x(me.v)}%" tabindex="0" data-n="${esc(me.n)} · ${fm(me.v)}" title="${esc(me.n)}: ${fm(me.v)}"></i></div>
+  return `<div class="rgr"><div class="rh"><b>${l}</b><span class="mut">${pos}º de ${vals.length}</span></div>
+    <div class="rgt" role="img" aria-label="${l}: ${esc(me.n)} ${fm(me.v)}, média ${fm(med)}, ${pos}º de ${vals.length}"><span class="rl"></span><i class="gm" style="left:${x(med)}%" title="Média ${fm(med)}"></i>${dots}<i class="gd me" style="left:${x(me.v)}%" tabindex="0" data-n="${esc(me.n)} · ${fm(me.v)}" title="${esc(me.n)}: ${fm(me.v)}"></i></div>
     <div class="rf"><span>${esc(me.n)} <b>${fm(me.v)}</b></span><span class="mut">Média ${fm(med)}</span></div></div>`;
 }
 // barra dividida: participação de cada parte no ganho
@@ -270,7 +270,7 @@ function dkDiasTab(){
     return `<tr class="lk-row" tabindex="0" role="button" data-dx-dia="${o.k}" data-m="${esc(o.mot)}"><td class="l"><b>${lk?ic('lock','sm')+' ':''}${fd(o.k)}</b>${lk&&pedAberto(o.k)?'<span class="mut sm"> · pedido enviado</span>':''}</td><td class="l">${esc(o.nome)}</td><td class="l mut">${esc(o.emps)}</td><td class="r">${num(e.ent,0)}</td><td class="r">${num(e.fal,0)}</td><td class="r">${isNaN(o.tx)?'—':pf(o.tx*100)+'%'}</td><td class="r">${+e.hr?fmtH(e.hr):'—'}</td><td class="r">${o.bon?brl(o.bon):'—'}</td><td class="r"><b>${brl(o.liq)}</b></td></tr>`}).join('');
   const resta=L.length-mostra.length;
   dkCsvDados.dias={nome:`dias-${m}.csv`,cab:['Data','Motorista','Empresas','Entregues','Insucessos','Taxa de sucesso','Horas','Bônus','Ganho'],linhas:L.map(o=>[o.k,o.nome,o.emps,o.e.ent||0,o.e.fal||0,isNaN(o.tx)?'':dkNumCsv(o.tx*100)+'%',dkNumCsv(o.e.hr),dkNumCsv(o.bon),dkNumCsv(o.liq)])};
-  document.getElementById('dx-dcnt').textContent=`${L.length} registro(s)${L.length!==docsMonth(m).length?' de '+docsMonth(m).length:''} · clique numa linha para abrir ou corrigir o dia`;
+  document.getElementById('dx-dcnt').textContent=`${plu(L.length,'registro','registros')}${L.length!==docsMonth(m).length?' de '+docsMonth(m).length:''} · clique numa linha para abrir ou corrigir o dia`;
   box.innerHTML=`<div class="tw"><table class="dt"><thead><tr>${th}</tr></thead>
     <tbody>${tr||`<tr><td colspan="9" class="mut vz">${docsMonth(m).length?'Nenhum registro com esses filtros. <button type="button" class="lnk" data-dx-limpa>Limpar filtros</button>':'Nenhum registro neste mês. Use “Registrar dia” para lançar o primeiro.'}</td></tr>`}</tbody>
     ${L.length?`<tfoot><tr><td class="l" colspan="3"><b>Total</b></td><td class="r">${num(T.ent,0)}</td><td class="r">${num(T.fal,0)}</td><td class="r">${(T.ent+T.fal)?pf(T.ent/(T.ent+T.fal)*100)+'%':'—'}</td><td class="r">${fmtH(T.hr)}</td><td class="r">${T.bon?brl(T.bon):'—'}</td><td class="r"><b>${brl(T.l)}</b></td></tr></tfoot>`:''}</table></div>
@@ -304,7 +304,7 @@ function dkShell(){
   if(!eu||!$('#sstat'))return;dkMenuTitulos();
   const t=$('#st'),off=/offline/.test(t?t.textContent:''),n=obMeus().length,s=$('#sstat');
   s.classList.toggle('off',off||n>0);
-  $('#sstx').textContent=off?'Sem conexão':n?n+' alteração(ões) aguardando envio':'Conectado';
+  $('#sstx').textContent=off?'Sem conexão':n?plu(n,'alteração','alterações')+' aguardando envio':'Conectado';
   $('#ssend').hidden=!n||off;
   $('#smodo').hidden=!(eu.gestor&&eu.motorista);
   document.querySelectorAll('#sfoot [data-dx-tema]').forEach(b=>{const on=b.dataset.dxTema===temaAtual();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});

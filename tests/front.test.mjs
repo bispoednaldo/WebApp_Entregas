@@ -243,10 +243,10 @@ await T('conta e usuários desativados', async () => {
   const mar = await abrir('maria@x.com'); assert.match(mar.q('#gate').textContent, /desativado/);
 });
 await T('backup do gestor baixa/importa e restaura por e-mail', async () => {
-  G2.view('cfg'); G2.tab('ct', 'bkp'); assert.match(G2.q('#bk_info').textContent, /dia\(s\) registrados/);
+  G2.view('cfg'); G2.tab('ct', 'bkp'); assert.match(G2.q('#bk_info').textContent, /dias registrados/);
   const b = JSON.parse(await (async () => { const r = await handle(new Request('https://a.com/api/backup', { headers: { 'cf-access-jwt-assertion': em.emitir('chefe@x.com') } }), env); return JSON.stringify(await r.json()); })());
   G2.tab('bt', 'imp'); G2.type(G2.q('#bk_txt'), JSON.stringify(b)); G2.q('#bk_imp').click(); await sleep(250);
-  assert.match(G2.d.querySelector('#bp-imp .cmsg').textContent, /dia\(s\) importado/);
+  assert.match(G2.d.querySelector('#bp-imp .cmsg').textContent, /dias importados/);
   G2.type(G2.q('#bk_txt'), JSON.stringify({ v: 2, e: { '2026-10-01': { ent: 10, gan: 45, un: 4.5 } } })); G2.q('#bk_imp').click(); await sleep(100);
   assert.match(G2.d.querySelector('#bp-imp .cmsg').textContent, /Escolha o motorista/);
 });
@@ -392,7 +392,7 @@ await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motoris
   // importação de backup antigo (com despesas) para si mesmo: despesas ficam neste aparelho, nunca no D1
   D.view('cfg'); D.tab('ct', 'bkp'); D.tab('bt', 'imp'); D.q('#bk_mot').value = idD; assert.equal(D.q('#bk_mot').value, idD);
   D.type(D.q('#bk_txt'), JSON.stringify({ v: 2, e: { '2026-10-02': { ent: 40, fal: 1, gan: 180, un: 4.5, ini: '08:00', fim: '12:00', desp: [{ cat: 'Combustível', val: 30 }] } } })); D.q('#bk_imp').click(); await sleep(300);
-  assert.match(D.d.querySelector('#bp-imp .cmsg').textContent, /despesas ficaram só neste aparelho/);
+  assert.match(D.d.querySelector('#bp-imp .cmsg').textContent, /despesas ficou só neste aparelho/);
   assert.equal(JSON.parse(D.w.localStorage.getItem('entregas_desp_' + idD))['2026-10-02'][0].val, 30);
   assert.equal((await dump()).includes('Combust'), false);
   // limpeza de dados vindos de arquivo
