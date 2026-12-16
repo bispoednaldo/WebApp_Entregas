@@ -116,7 +116,7 @@ let rotasDraft=[];
 const novaRota=()=>{const p=rotasDraft[rotasDraft.length-1],M=motoristas();
   const mid=formMot,perm=empsDe(mid);
   const em=perm.find(x=>x.id===(p&&p.emp))||perm[0];
-  return {nome:'',mot:mid,mn:motNome(mid,p),emp:em.id,en:em.nome,un:(p&&p.emp===em.id)?p.un:(em.un||meta.unit||''),fx:(p&&p.emp===em.id)?(p.fx||0):(+em.fx||0),ent:'',fal:0,par:'',km:'',bex:0,ini:p?p.fim:'',fim:''}};
+  return {nome:'',mot:mid,mn:motNome(mid,p),emp:em.id,en:em.nome,un:(p&&p.emp===em.id)?p.un:(em.un||meta.unit||''),fx:(p&&p.emp===em.id)?(p.fx||0):(+em.fx||0),ent:'',fal:'',par:'',km:'',bex:0,ini:p?p.fim:'',fim:''}};
 function preview(){
   const k=$('#f_date').value, E=empresas();
   const v=montarDia(k,rotasDraft,ddraft,'',null);
@@ -164,7 +164,8 @@ function drawRotas(){
       const n=document.createElement('input');n.type=type;
       if(type==='number'){n.step=(f==='un'||f==='bex'||f==='fx')?'0.01':'1';n.inputMode=(f==='un'||f==='bex'||f==='fx')?'decimal':'numeric'}
       if(f==='nome'){n.placeholder=nomeRota({},i);n.maxLength=40}
-      if(f==='un'||f==='ent')n.required=true;
+      if(f==='un'||f==='ent'||f==='fal'||f==='ini'||f==='fim'||f==='par')n.required=true;
+      if(f==='ent'||f==='fal'||f==='par')n.placeholder='';
       if(f==='un')n.placeholder='0,00';
       const din=f==='un'||f==='fx'||f==='bex';
       if(din)moeda(n,r[f],v=>{r[f]=v;preview()});else n.value=r[f]==null?'':r[f];
@@ -189,7 +190,7 @@ function drawRotas(){
     }else ct.textContent=(perm[0]&&perm[0].nome)||r.en||'Empresa';
     tr.append(chip);c.append(tr);
     const gd=(cl,...xs)=>{const d=document.createElement('div');d.className=cl;d.append(...xs);return d};
-    c.append(gd('g2',mk('ent','Entregues','number','bn'),mk('fal','Insucessos','number','bn')));
+    c.append(gd('g2',mk('ent','Entregues','number','bn ent'),mk('fal','Insucessos','number','bn fal')));
     c.append(gd('g3',mk('ini','Início','time','sm3'),mk('fim','Término','time','sm3'),mk('par','Paradas','number','sm3')));
     const emR=E.find(x=>x.id===r.emp),fixo=!!emR&&(+emR.fx>0)&&!(+emR.un>0); // empresa paga valor fixo por rota: sem valor por pacote
     if(!isG()&&!fixo&&!(+r.un)){const w=mk$('div','O gestor ainda não definiu o valor por pacote desta empresa.','mut neg');c.append(w)}
@@ -239,7 +240,7 @@ function openForm(k,mot){
   fm.innerHTML=M.map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');fm.value=formMot;fm.disabled=!!k;
   $('#dwrap').hidden=isG();
   ddraft=(e&&!isG())?despDe(e).map(d=>({...d,mot:formMot})):[];drawDesp();
-  rotasDraft=e?rotasDe(e).map(r=>({nome:r.nome||'',emp:r.emp||E[0].id,en:r.en||'',mot:formMot,mn:motNome(formMot),un:r.un==null?'':r.un,fx:r.fx||0,ent:r.ent==null?'':r.ent,fal:r.fal==null?0:r.fal,par:r.par||'',km:r.km||'',bex:r.bex||0,ini:r.ini||'',fim:r.fim||'',hr:r.hr})):[novaRota()];
+  rotasDraft=e?rotasDe(e).map(r=>({nome:r.nome||'',emp:r.emp||E[0].id,en:r.en||'',mot:formMot,mn:motNome(formMot),un:r.un==null?'':r.un,fx:r.fx||0,ent:r.ent==null?'':r.ent,fal:r.fal==null?0:r.fal,par:r.par==null?'':r.par,km:r.km||'',bex:r.bex||0,ini:r.ini||'',fim:r.fim||'',hr:r.hr})):[novaRota()];
   drawRotas();$('#dbody').hidden=true;$('#dtog').setAttribute('aria-expanded','false');
   $('#del').style.display=k?'':'none';
   $('#frm').dataset.k=k||'';
@@ -260,11 +261,28 @@ $('#f_mot').onchange=()=>{
   rotasDraft.forEach(r=>{r.mot=formMot;r.mn=motNome(formMot);if(!pm.some(x=>x.id===r.emp)){const em=pm[0];r.emp=em.id;r.en=em.nome;if(+em.un)r.un=em.un;r.fx=+em.fx||0}});
   ddraft.forEach(d=>d.mot=formMot);drawRotas();preview();
 };
+// campos principais obrigatórios: o que estiver em branco recebe borda vermelha e nada é salvo
+function validarForm(){
+  const marca=(el,w)=>{w.classList.add('inv');el.setAttribute('aria-invalid','true')};
+  document.querySelectorAll('#dlg .inv').forEach(w=>w.classList.remove('inv'));document.querySelectorAll('#dlg [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+  const bad=[];
+  const d=$('#f_date');if(!d.value){marca(d,$('#f_datew'));bad.push(d)}
+  document.querySelectorAll('#rotas input[required]').forEach(i=>{
+    if(i.readOnly||String(i.value).trim()!=='')return;
+    const w=i.parentElement;marca(i,w);bad.push(i);
+    const dt=i.closest('details');if(dt)dt.open=true;
+  });
+  const m=$('#fmsg');
+  if(bad.length){m.textContent='Preencha os campos destacados em vermelho para salvar.';m.className='neg';try{bad[0].focus({preventScroll:true});bad[0].scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}return false}
+  return true;
+}
+$('#dlg').addEventListener('input',ev=>{const w=ev.target.closest&&ev.target.closest('.inv');if(w&&String(ev.target.value).trim()!==''){w.classList.remove('inv');ev.target.removeAttribute('aria-invalid');if(!document.querySelector('#dlg .inv')&&$('#fmsg').textContent.startsWith('Preencha os campos'))$('#fmsg').textContent=''}});
 $('#frm').onsubmit=ev=>{
   ev.preventDefault();
-  const k=$('#f_date').value; if(!k)return;
   const old=$('#frm').dataset.k, mot=formMot;
-  if(chkTrava())return;
+  if($('#f_date').value&&chkTrava())return;
+  if(!validarForm())return;
+  const k=$('#f_date').value;
   if(old!==k&&docs[k]&&docs[k][mot]){$('#fmsg').textContent='Já existe um registro desta data para este motorista. Abra-o na lista de Dias para editar.';return}
   rotasDraft.forEach(r=>{r.mot=mot;r.mn=motNome(mot)});ddraft.forEach(d=>d.mot=mot);
   const prev=docs[old||k]&&docs[old||k][mot];

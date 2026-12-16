@@ -325,3 +325,8 @@ button.cd:hover{filter:brightness(.97)}
 /* registro do dia (e outros diálogos) aberto: a página de trás fica parada, sem barra de rolagem */
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 dialog{overscroll-behavior:contain}
+/* registrar dia: números de entregues em verde e insucessos em vermelho (cores com contraste nos dois temas); campo vazio obrigatório com borda vermelha */
+.rt .bn.ent input{color:var(--ok)}.rt .bn.fal input{color:var(--bad)}
+.rt .bn.inv,.rt .sm3.inv,.chipf.inv{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.rt .inv>input[aria-invalid]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.rt .bn.inv input,.rt .sm3.inv input{box-shadow:none;border:0}

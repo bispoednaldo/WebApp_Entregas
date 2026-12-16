@@ -100,8 +100,10 @@ await T('motorista: sem Configurações, sem Por motorista, sem seletor de motor
   J.js(`(setView('cfg'),view)`); assert.equal(J.js('view'), 'res'); // não consegue abrir config nem por código
   J.q('#add').click(); assert.equal(J.q('#dlg').open, true); assert.equal(J.q('#f_motw').hidden, true);
 });
+// registro do dia: todos os campos principais são obrigatórios; completa só o que estiver em branco
+function preenche(X) { const set = (l, v) => { const e = X.lab(l); if (!e.value) X.type(e, v); }; set('Insucessos', '0'); set('Paradas', '10'); set('Início', '08:00'); set('Término', '12:00'); }
 await T('motorista lança 130 pacotes: bônus condicional de faixa maior (R$ 1 em todos)', async () => {
-  J.type(J.lab('Entregues'), '130'); J.type(J.lab('Início'), '08:00'); J.type(J.lab('Término'), '13:00');
+  J.type(J.lab('Entregues'), '130'); preenche(J); J.type(J.lab('Início'), '08:00'); J.type(J.lab('Término'), '13:00');
   const dd = J.q('#f_date'); J.type(dd, '2026-12-01');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(200);
   const r = (await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json());
@@ -110,13 +112,13 @@ await T('motorista lança 130 pacotes: bônus condicional de faixa maior (R$ 1 e
 });
 await T('motorista não vê metas do gestor e não duplica a mesma data', async () => {
   assert.equal(J.js('empresas().reduce((t,x)=>t+(+x.metaGanho||0),0)'), 0); assert.equal(J.js('empresas()[0].metaSuc'), 97.5);
-  J.q('#add').click(); J.type(J.lab('Entregues'), '10'); J.type(J.q('#f_date'), '2026-12-01');
+  J.q('#add').click(); J.type(J.lab('Entregues'), '10'); preenche(J); J.type(J.q('#f_date'), '2026-12-01');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(50);
   assert.match(J.q('#fmsg').textContent, /Já existe um registro/); assert.equal(J.q('#dlg').open, true); J.q('#x').click();
 });
 await T('motorista sem rede: salva como pendente e envia quando voltar', async () => {
   J.w.__modo = 'offline';
-  J.q('#add').click(); J.type(J.lab('Entregues'), '40'); J.type(J.q('#f_date'), '2026-12-02');
+  J.q('#add').click(); J.type(J.lab('Entregues'), '40'); preenche(J); J.type(J.q('#f_date'), '2026-12-02');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(150);
   assert.match(J.q('#st').textContent, /1 aguardando envio/); assert.equal(J.js('Object.keys(docs).length'), 2);
   let r = await (await handle(new Request('https://a.com/api/boot', { headers: { 'cf-access-jwt-assertion': em.emitir('joao@x.com') } }), env)).json(); assert.equal(r.dias.length, 1);
@@ -126,7 +128,7 @@ await T('motorista sem rede: salva como pendente e envia quando voltar', async (
 });
 await T('sessão expirada mostra a tela de entrar de novo e não perde o envio', async () => {
   J.w.__modo = 'expirada';
-  J.q('#add').click(); J.type(J.lab('Entregues'), '20'); J.type(J.q('#f_date'), '2026-12-03');
+  J.q('#add').click(); J.type(J.lab('Entregues'), '20'); preenche(J); J.type(J.q('#f_date'), '2026-12-03');
   J.q('#frm').dispatchEvent(new J.w.Event('submit', { cancelable: true })); await sleep(150);
   assert.equal(J.q('#gate').hidden, false); assert.match(J.q('#gate').textContent, /Sessão expirada/);
   assert.equal(JSON.parse(J.w.localStorage.getItem('entregas_pendentes')).length, 1);
@@ -150,11 +152,11 @@ await T('gestor vê os dias do João, edita com motorista travado e lança para 
   const cbs = [...G2.d.querySelectorAll('#u-form input[type=checkbox]')]; cbs[2].checked = true; G2.ev(cbs[2], 'change');
   G2.q('#usave').click(); await sleep(150);
   G2.q('#add').click(); const sel = G2.q('#f_mot'); assert.equal(sel.options.length, 2); sel.value = [...sel.options].find((o) => o.textContent === 'Maria').value; G2.ev(sel, 'change');
-  G2.type(G2.lab('Entregues'), '75'); G2.type(G2.q('#f_date'), '2026-12-01');
+  G2.type(G2.lab('Entregues'), '75'); preenche(G2); G2.type(G2.q('#f_date'), '2026-12-01');
   G2.q('#frm').dispatchEvent(new G2.w.Event('submit', { cancelable: true })); await sleep(200);
   // gestor lança dia retroativo para um motorista (sem liberação) e o servidor aceita
   G2.q('#add').click(); { const s2 = G2.q('#f_mot'); s2.value = [...s2.options].find((o) => o.textContent === 'Maria').value; G2.ev(s2, 'change'); }
-  G2.type(G2.lab('Entregues'), '33'); G2.type(G2.q('#f_date'), '2026-11-18'); assert.equal(G2.q('#fmsg').textContent, '', 'gestor sem trava');
+  G2.type(G2.lab('Entregues'), '33'); preenche(G2); G2.type(G2.q('#f_date'), '2026-11-18'); assert.equal(G2.q('#fmsg').textContent, '', 'gestor sem trava');
   G2.q('#frm').dispatchEvent(new G2.w.Event('submit', { cancelable: true })); await sleep(200);
   assert.equal(G2.js('Object.values(docs["2026-11-18"]||{}).some(d=>d.ent===33)'), true, 'retroativo gravado pelo gestor');
   assert.equal(G2.js('Object.keys(docs["2026-12-01"]).length'), 2);
@@ -344,7 +346,7 @@ await T('despesas ficam só no aparelho do motorista: não vão ao servidor, ao 
   const K = await abrir('joao@x.com'), idJ = K.js('eu.id'), bodies = [], f0 = K.w.fetch;
   K.w.fetch = async (u, o = {}) => { if (o.body) bodies.push(o.body); return f0(u, o); };
   K.view('dias'); K.q('#add').click(); assert.equal(K.q('#dwrap').hidden, false); assert.match(K.q('#dwrap').textContent, /só neste aparelho/);
-  K.type(K.lab('Entregues'), '50'); K.type(K.lab('Início'), '08:00'); K.type(K.lab('Término'), '12:00'); K.type(K.q('#f_date'), '2026-12-10');
+  K.type(K.lab('Entregues'), '50'); preenche(K); K.type(K.lab('Início'), '08:00'); K.type(K.lab('Término'), '12:00'); K.type(K.q('#f_date'), '2026-12-10');
   K.q('#dadd').click(); const lin = K.q('#desps .row'), sel = lin.querySelector('select'); sel.value = 'Multa'; K.ev(sel, 'change'); K.type(lin.querySelector('input'), '35');
   submit(K); await sleep(250);
   assert.deepEqual(JSON.parse(K.w.localStorage.getItem('entregas_desp_' + idJ))['2026-12-10'], [{ cat: 'Multa', val: 35 }]);
@@ -381,7 +383,7 @@ await T('perfil gestor + motorista: alterna o modo; despesas só no modo Motoris
   assert.equal(D.js('isG()'), false); assert.match(D.q('#st').textContent, /motorista/); assert.equal(D.q('#nav [data-v=mais]').hidden, true);
   assert.match(D.q('#v-conta').textContent, /Despesas deste aparelho/); assert.equal(D.js('Object.keys(docs).length'), 0);
   D.view('dias'); D.q('#add').click(); assert.equal(D.q('#dwrap').hidden, false); assert.equal(D.q('#f_motw').hidden, true);
-  D.type(D.lab('Entregues'), '40'); D.type(D.lab('Início'), '08:00'); D.type(D.lab('Término'), '12:00'); D.type(D.q('#f_date'), '2026-12-11');
+  D.type(D.lab('Entregues'), '40'); preenche(D); D.type(D.lab('Início'), '08:00'); D.type(D.lab('Término'), '12:00'); D.type(D.q('#f_date'), '2026-12-11');
   D.q('#dadd').click(); D.type(D.q('#desps input'), '20'); submit(D); await sleep(250);
   const idD = D.js('eu.id'); assert.deepEqual(JSON.parse(D.w.localStorage.getItem('entregas_desp_' + idD))['2026-12-11'].map((x) => x.val), [20]);
   assert.equal(D.js("entries['2026-12-11'].dep"), 20);
@@ -484,7 +486,7 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
 });
 await T('motorista: dia retroativo só com liberação do gestor; "Por empresa" mostra barra e % da receita líquida', async () => {
   const M = await abrir('joao@x.com'); await sleep(40);
-  M.q('#add').click(); M.type(M.lab('Entregues'), '10'); M.type(M.q('#f_date'), '2026-11-20');
+  M.q('#add').click(); M.type(M.lab('Entregues'), '10'); preenche(M); M.type(M.q('#f_date'), '2026-11-20');
   assert.match(M.q('#fmsg').textContent, /retroativo/i);
   M.q('#frm').dispatchEvent(new M.w.Event('submit', { cancelable: true })); await sleep(120);
   assert.equal(M.js('Object.keys(entries).includes("2026-11-20")'), false, 'não gravou');
@@ -508,7 +510,7 @@ await T('empresa de valor fixo: Registrar dia não pede valor por pacote nem avi
 });
 await T('fluxo completo: motorista pede liberação de dia retroativo, gestor libera, motorista lança', async () => {
   const M = await abrir('joao@x.com'); await sleep(60);
-  M.q('#add').click(); M.type(M.lab('Entregues'), '12'); M.type(M.q('#f_date'), '2026-11-02');
+  M.q('#add').click(); M.type(M.lab('Entregues'), '12'); preenche(M); M.type(M.q('#f_date'), '2026-11-02');
   assert.equal(M.q('#f_pedir').hidden, false); M.q('#f_pedir').click(); assert.equal(M.q('#dlg-pl').open, true);
   M.q('#pl-ok').click(); await sleep(60); assert.match(M.q('#pl-msg').textContent, /Informe o motivo/); assert.equal(M.q('#dlg-pl').open, true, 'sem motivo não envia'); assert.equal(M.q('#pl-motivo').getAttribute('aria-invalid'), 'true');
   M.type(M.q('#pl-motivo'), '  '); M.q('#pl-ok').click(); await sleep(60); assert.equal(M.q('#dlg-pl').open, true);
@@ -600,6 +602,19 @@ await T('Meta de pacotes: semana de domingo a sábado e soma dos pacotes dos dia
   assert.match(G.q('#v-meta').textContent, new RegExp('Esta semana: ' + esperado + ' de 100 pacotes'), 'a semana soma os pacotes lançados');
   G.js("(()=>{metaD={mes:0,pt:'mes',pv:100};drawMeta();return 1})()");
   assert.match(G.q('#v-meta').textContent, /Este mês: \d+ de 100 pacotes/);
+});
+await T('registrar dia: Insucessos nasce vazio; campo principal em branco não salva e ganha borda vermelha', async () => {
+  const V = await abrir('joao@x.com'); await sleep(60);
+  V.q('#add').click(); assert.equal(V.q('#dlg').open, true);
+  assert.equal(V.lab('Insucessos').value, '', 'insucessos não vem preenchido com 0');
+  V.type(V.lab('Entregues'), '10');
+  V.q('#frm').dispatchEvent(new V.w.Event('submit', { cancelable: true })); await sleep(60);
+  assert.equal(V.q('#dlg').open, true, 'não salva nem fecha com campo em branco');
+  const inv = (l) => V.lab(l).parentElement.classList.contains('inv');
+  assert.equal(inv('Insucessos'), true); assert.equal(inv('Início'), true); assert.equal(inv('Término'), true); assert.equal(inv('Paradas'), true); assert.equal(inv('Entregues'), false, 'preenchido não fica vermelho');
+  assert.match(V.q('#fmsg').textContent, /Preencha os campos destacados/);
+  { const f = V.lab('Insucessos'); f.value = '0'; f.dispatchEvent(new V.w.Event('input', { bubbles: true })); } assert.equal(inv('Insucessos'), false, 'borda some ao preencher');
+  assert.match(CSS, /\.rt \.bn\.ent input\{color:var\(--ok\)\}\.rt \.bn\.fal input\{color:var\(--bad\)\}/, 'entregues verde, insucessos vermelho');
 });
 await T('valores em reais e percentuais sempre com duas casas nos campos', async () => {
   const G5 = await abrir('chefe@x.com'); G5.view('cfg'); await sleep(20); G5.tab('ct', 'emp'); await sleep(20);
