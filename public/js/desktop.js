@@ -390,7 +390,9 @@ function calTip(btn){
   btn.classList.add('sel');tip.innerHTML=btn.dataset.tip;tip.hidden=false;
   const a=btn.getBoundingClientRect(),b=w.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
   tip.style.left=Math.max(0,Math.min(b.width-tw,a.left-b.left+a.width/2-tw/2)).toFixed(0)+'px';
-  const acima=a.top-b.top-th-6;tip.style.top=(acima>=0?acima:a.bottom-b.top+6).toFixed(0)+'px';
+  const acima=a.top-b.top-th-6,abaixo=a.bottom-b.top+6;
+  // prefere acima do dia; senão abaixo; sempre dentro do bloco do calendário (nunca sobre outros blocos)
+  const y=acima>=0?acima:abaixo;tip.style.top=Math.max(0,Math.min(b.height-th,y)).toFixed(0)+'px';
 }
 document.addEventListener('click',ev=>{
   const c=ev.target.closest('.cal [data-cal]');

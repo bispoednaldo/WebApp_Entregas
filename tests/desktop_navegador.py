@@ -101,5 +101,16 @@ with sync_playwright() as p:
     assert pg2.get_attribute('html','data-layout')=='mob' and not pg2.is_visible('#side'),'motorista nunca recebe o painel do gestor'
     assert e2==[],e2
     pg3,e3=abrir(b,True,390,844);assert pg3.get_attribute('html','data-layout')=='mob' and pg3.is_visible('#nav') and not pg3.is_visible('#side')
+    # calendário: o tooltip nunca sai do bloco do calendário; registro do dia aberto trava a rolagem da página de trás
+    pg3.evaluate("setView('emp')");pg3.wait_for_timeout(400)
+    for i in range(pg3.locator('.cal [data-cal]').count()):
+        c=pg3.locator('.cal [data-cal]').nth(i);c.scroll_into_view_if_needed();c.click();pg3.wait_for_timeout(50)
+        r=pg3.evaluate("(()=>{const t=document.querySelector('.caltip:not([hidden])'),w=t.closest('.calw').getBoundingClientRect(),a=t.getBoundingClientRect();return a.top>=w.top-1&&a.bottom<=w.bottom+1&&a.left>=w.left-1&&a.right<=w.right+1})()")
+        assert r,'tooltip do calendário saiu do bloco (dia %d)'%i
+    pg3.evaluate("window.scrollTo(0,300)");pg3.evaluate("openForm()");pg3.wait_for_timeout(250)
+    assert pg3.evaluate("getComputedStyle(document.documentElement).overflow")=='hidden','página de trás deve ficar sem rolagem com o registro aberto'
+    pg3.mouse.move(20,400);pg3.mouse.wheel(0,500);pg3.wait_for_timeout(150);assert pg3.evaluate("scrollY")==300,'página de trás não pode rolar'
+    pg3.evaluate("document.querySelector('#dlg').close()");pg3.wait_for_timeout(100)
+    assert pg3.evaluate("getComputedStyle(document.documentElement).overflow")!='hidden','rolagem volta ao fechar'
     b.close()
 print('layout desktop/móvel OK')
