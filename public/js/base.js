@@ -10,6 +10,7 @@ function moeda(n,v,set){
   return n;
 }
 const pf=n=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const plu=(n,a,p)=>(typeof num==='function'?num(n,0):String(n))+' '+(+n===1?a:p);
 const pct=n=>isFinite(n)?pf(n*100)+'%':'—';
 const brl=n=>(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num=(n,d=1)=>(n||0).toLocaleString('pt-BR',{maximumFractionDigits:d});

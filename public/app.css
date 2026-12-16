@@ -291,3 +291,28 @@ html[data-layout=desk][data-side=min] #side .sadd .ic{width:22px;height:22px}
 #toast .ta{margin-left:12px;min-height:32px;width:auto;padding:0 12px;border-radius:16px;font-weight:700;background:transparent;color:inherit;border:1px solid currentColor}
 #f_novo{width:auto;min-height:36px;margin-top:6px}
 #st[role=button]{cursor:pointer;text-decoration:underline}
+
+/* calendário da ficha (também no celular) */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cw{font-size:12px;font-weight:600;color:var(--mut);padding:0 4px 4px}
+.cd{height:78px;border-radius:10px;padding:8px 10px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font:inherit;color:var(--tx);border:1px solid transparent;min-width:0;width:100%}
+button.cd{cursor:pointer;margin:0}
+button.cd:hover{filter:brightness(.97)}
+.cd .cn{font-size:12px;font-weight:600;color:var(--mut)}
+.cd .cv{display:block;font-size:16px;font-weight:700}
+.cd .ct{display:block;font-size:12px;font-weight:600}
+.cd.ok{background:var(--okbg)}.cd.ok .ct{color:var(--okt)}
+.cd.bad{background:color-mix(in srgb,var(--bad) 13%,var(--card))}.cd.bad .ct{color:color-mix(in srgb,var(--bad) 65%,var(--tx))}
+.cd.n{background:var(--seg)}.cd.n .ct{color:var(--mut)}
+.cd.z{background:var(--bg);border-color:var(--bd)}
+.cd.fut{background:var(--card);border:1px dashed var(--bd)}
+.cd.on{box-shadow:0 0 0 2px var(--tx)}
+.cd.ok .ct::before{content:"\2713\00a0"}.cd.bad .ct::before{content:"\25BC\00a0"}
+.cd.out{outline:2px dashed var(--bad);outline-offset:-3px}
+.cd.out .cn::after{content:"\00a0!"; font-weight:700}
+.cal{gap:4px}.cd{height:62px;padding:6px 7px}.cd .cv{font-size:14px}.cd .ct{font-size:10px}.cd .cn{font-size:11px}
+.dbar{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.dbar input{flex:1 1 100%;margin:0}.dbar select{flex:1 1 150px;margin:0}.dbar .ghost{flex:none}
+.dmeta{display:flex;flex-wrap:wrap;gap:0 8px}.dmeta span{white-space:nowrap}.dmeta span:not(:last-child)::after{content:"\00a0\00b7"}
+.rprev{margin:14px 0 0;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}.rp-t{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}.rp-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rp-g div{display:flex;flex-direction:column}.rp-g .mut{font-size:11px}.rp-g b{font-size:15px}@media(max-width:420px){.rp-g{grid-template-columns:repeat(2,minmax(0,1fr))}}button:disabled{opacity:.5;cursor:not-allowed}
+.evsum{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px}
+@media(max-width:600px){.cd{height:58px;padding:5px 4px;align-items:flex-start}.cd .cv{font-size:13px;line-height:1.1}.cd .ct{font-size:9.5px;letter-spacing:-.2px;white-space:nowrap}.cd .ct::before{content:none!important}.cd.out .cn::after{content:"!"}.cw{padding:0 2px 4px;font-size:11px}}

@@ -78,14 +78,14 @@ function carregaAnt(cur){
 // campo: 'ger' (ganho bruto, gestor) ou 'liq' (líquido, motorista)
 function compHero(cur,s,comp,campo){
   campo=campo||'ger';const f=comp&&typeof comp==='object'?comp:(comp?{emp:comp}:null);
-  const {pm,d,lim}=periodoAnt(cur),nm=mname(pm).split(' ')[0],cnt=campo==='ger'?`<div class="hl2" style="margin-top:2px">${s.dias} dia(s) · ${s.rotas} rota(s)</div>`:'';
+  const {pm,d,lim}=periodoAnt(cur),nm=mname(pm).split(' ')[0],cnt=campo==='ger'?`<div class="hl2" style="margin-top:2px">${plu(s.dias,'dia','dias')} · ${plu(s.rotas,'rota','rotas')}</div>`:'';
   if(compPend.has(pm))return `<div class="hl2" style="margin-top:8px">Carregando comparativo com ${nm}…</div>`+cnt;
   const pl=inMonth(pm).filter(([k])=>k<=lim).map(r=>f?visao(r[1],f):r[1]).filter(Boolean);
   const p=pl.length?calc(pl):null,base=p?p[campo]:0;
   if(!(base>0))return `<div class="hl2" style="margin-top:8px">Sem registros de 1 a ${d} de ${nm} para comparar.</div>`+cnt;
   const dp=(s[campo]-base)/base*100;
   return `<div class="cp ${dp>=0?'up':'dn'}">${ic(dp>=0?'up':'down','sm')} ${dp>=0?'+':'−'}${pf(Math.abs(dp))}% vs mesmo período de ${nm}</div>`
-    +`<div class="hl2" style="margin-top:2px">1 a ${d} de ${nm}: ${brl(base)}${campo==='ger'?` · ${s.dias} dia(s) · ${s.rotas} rota(s)`:''}</div>`;
+    +`<div class="hl2" style="margin-top:2px">1 a ${d} de ${nm}: ${brl(base)}${campo==='ger'?` · ${plu(s.dias,'dia','dias')} · ${plu(s.rotas,'rota','rotas')}`:''}</div>`;
 }
 // avisos para o gestor: taxa abaixo da meta e motorista parado
 function metasMot(list){
@@ -107,7 +107,7 @@ function avisosItens(list){
   Object.keys(docs).forEach(k=>Object.keys(docs[k]).forEach(m=>{if(!ult[m]||k>ult[m])ult[m]=k}));
   USERS.filter(u=>u.motorista&&u.ativo&&ult[u.id]).forEach(u=>{const d=Math.floor((hj-new Date(ult[u.id]+'T12:00:00'))/864e5);if(d>=3)out.push({tone:'warn',m:`${esc(u.nome)}: sem registro há ${d} dias`,t:`${esc(u.nome)} sem registro há ${d} dias`,d:`Último dia lançado: ${dbr(ult[u.id])}`,a:'Ver ficha',ak:`data-dx-mot="${esc(u.id)}"`})});
   const pa=(PEDIDOS||[]).filter(p=>p.status==='aberto');
-  if(pa.length)out.unshift({tone:'warn',m:`${pa.length} pedido(s) de liberação aguardando <button type="button" class="wl" data-ped="1">Ver pedidos</button>`,t:`${pa.length} pedido(s) de liberação aguardando`,d:'Motoristas pedindo para editar dias fechados',a:'Ver pedidos',ak:'data-ped="1"'});
+  if(pa.length)out.unshift({tone:'warn',m:`${plu(pa.length,'pedido','pedidos')} de liberação aguardando <button type="button" class="wl" data-ped="1">Ver pedidos</button>`,t:`${plu(pa.length,'pedido','pedidos')} de liberação aguardando`,d:'Motoristas pedindo para editar dias fechados',a:'Ver pedidos',ak:'data-ped="1"'});
   const vence=(fech.liberacoes||[]).filter(l=>{const t=new Date(l.expira.replace(' ','T')+'Z')-Date.now();return t>0&&t<864e5});
   if(vence.length)out.push({tone:'warn',m:`${vence.length} liberação(ões) de edição vence(m) em menos de 24 h`,t:`${vence.length} liberação(ões) de edição vence(m) em menos de 24 h`,d:'Confira antes que expirem'});
   return out;
@@ -166,7 +166,7 @@ function empContrib(pe,liq,liqTxt){
     return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div>
       <div class="ebar" role="img" aria-label="${esc(o.nome)}: ${pf(sh*100)}% ${liqTxt}"><i style="width:${Math.min(100,Math.max(0,sh*100))}%"></i></div>
       <div class="mut"><b style="color:var(--tx)">${pf(sh*100)}%</b> ${liqTxt}${liq!=null?' · '+brl(liq*sh):''}</div>
-      <div class="mut">${num(o.ent,0)} entregues · ${o.rotas} rota(s) · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}</div></div>`}).join('');
+      <div class="mut">${num(o.ent,0)} entregues · ${plu(o.rotas,'rota','rotas')} · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}</div></div>`}).join('');
 }
 const PALD=['var(--cat0)','var(--cat1)','var(--cat2)','var(--cat3)','var(--cat4)','var(--cat5)','var(--cat6)'];
 const metaK=()=>'entregas_meta_'+(eu&&eu.id);
@@ -209,6 +209,7 @@ function evoHtml(cur,o){
   return `<div class="card"><div class="row sp"><b>Evolução</b><span class="mut">${rot} · ${mname(cur).split(' ')[0]}</span></div>
     <div class="tabs s2" role="group" aria-label="Visualização da evolução" style="margin:10px 0 0">${bt}</div>
     <div class="evw"><svg class="evo" role="group" aria-label="Gráfico de ${rot} ${dia?'por dia':'por semana'}; toque numa barra para ver o valor" viewBox="0 0 ${W} ${H}">${bars}</svg><div class="evtip" role="status" hidden></div></div>
+${(()=>{const P=V.filter(x=>x.v>0);if(!P.length)return '';const b=P.reduce((a,x)=>x.v>a.v?x:a),md=P.reduce((s,x)=>s+x.v,0)/P.length;return `<div class="evsum"><span><span class="mut">${dia?'Melhor dia':'Melhor semana'}</span> <b>${b.a===b.b?dbr(pd(b.a)):dbr(pd(b.a))+' a '+dbr(pd(b.b))}</b> · ${brl(b.v)}</span><span><span class="mut">Média ${dia?'por dia com registro':'por semana'}</span> <b>${brl(md)}</b></span></div>`})()}
     <table class="sr"><caption>${cap(rot)} ${dia?'por dia':'por semana'} em ${esc(mname(cur))}</caption><thead><tr><th scope="col">${dia?'Dia':'Semana'}</th><th scope="col">${cap(rot)}</th></tr></thead><tbody>${V.filter(x=>x.v>0).map(x=>`<tr><th scope="row">${x.t}</th><td>${brl(x.v)}</td></tr>`).join('')||'<tr><td colspan="2">Sem registros</td></tr>'}</tbody></table></div>`;
 }
 // tooltip das barras do gráfico de evolução: toque/clique na barra mostra data e valor; toque fora fecha
@@ -266,12 +267,13 @@ function renderRes(){
   const metaSucTxt=metaSuc>0?pf(metaSuc):'—';
   const sucCls=isNaN(s.suc)||!(metaSuc>0)?'':sucOk?'pos':'neg';
   const kSuc=`meta ${metaSucTxt}%${sucTxt}`;
-  if(comp)h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${num(s.fal,0)} insucessos`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por pacote',isNaN(s.ppp)?'—':brl(s.ppp),'bruto')}${kc('Pacotes por hora',isNaN(s.pph)?'—':num(s.pph,0),`${fmtH(s.hr)} trabalhadas`)}${kc('Paradas',num(s.par,0),s.par?`${brl(s.ger/s.par)} brutos por parada`:'')}${kc('Dias com rota',String(s.dias),`${s.rotas} rota(s)`)}</div>`;
-  else if(G)h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${num(s.fal,0)} insucessos`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',isNaN(s.rh)?'—':brl(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por parada',isNaN(s.rpar)?'—':brl(s.rpar),`${num(s.par,0)} paradas no mês`)}</div>`;
+  if(comp)h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por pacote',isNaN(s.ppp)?'—':brl(s.ppp),'bruto')}${kc('Pacotes por hora',isNaN(s.pph)?'—':num(s.pph,0),`${fmtH(s.hr)} trabalhadas`)}${kc('Paradas',num(s.par,0),s.par?`${brl(s.ger/s.par)} brutos por parada`:'')}${kc('Dias com rota',String(s.dias),`${plu(s.rotas,'rota','rotas')}`)}</div>`;
+  else if(G)h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',isNaN(s.rh)?'—':brl(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por parada',isNaN(s.rpar)?'—':brl(s.rpar),`${num(s.par,0)} paradas no mês`)}</div>`;
   else{
     const R=(l,sub,v,cls='')=>`<div class="r"><div><div style="font-weight:600">${l}</div><div class="mut">${sub}</div></div><b class="${cls}">${v}</b></div>`;
-    h+=`<div class="card kl">${R('Pacotes entregues',`${num(s.pd,1)}/dia · ${num(s.fal,0)} insucessos`,num(s.ent,0))}${R('Taxa de sucesso',kSuc,pct(s.suc),sucCls)}${R('Líquido por hora',`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`,isNaN(s.rh)?'—':brl(s.rh))}${R('Líquido por parada',`${num(s.par,0)} paradas no mês`,isNaN(s.rpar)?'—':brl(s.rpar))}${R('Horas trabalhadas',`${s.dias?fmtH(s.hr/s.dias):'—'} por dia`,fmtH(s.hr))}</div>`;
+    h+=`<div class="card kl">${R('Pacotes entregues',`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`,num(s.ent,0))}${R('Taxa de sucesso',kSuc,pct(s.suc),sucCls)}${R('Líquido por hora',`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`,isNaN(s.rh)?'—':brl(s.rh))}${R('Líquido por parada',`${num(s.par,0)} paradas no mês`,isNaN(s.rpar)?'—':brl(s.rpar))}${R('Horas trabalhadas',`${s.dias?fmtH(s.hr/s.dias):'—'} por dia`,fmtH(s.hr))}</div>`;
   }
+  if(G)h+=evoHtml(cur,{rows,campo:'ger'});
   if(G){h+=rankingHtml(list,comp);if(!comp)h+=rankingHtml(list,comp,'emp')}
   if(!G)h+=evoHtml(cur);
   if(!comp){
@@ -322,10 +324,11 @@ function renderPf(kind){
   { const est=estadoMes(mes);if(est){box.innerHTML=h+est;return} }
   h+=`<div class="hero"><div class="hl2">Ganho no mês · ${esc(nome)}</div><div class="hv">${brl(s.ger)}</div>${compHero(mes,s,pred,'ger')}${projHtml(s.ger,mes,isM?0:(+em.metaGanho||0))}</div>`;
   const par=s.par?`${brl(s.ger/s.par)} por parada`:'';
-  h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${num(s.fal,0)} insucessos`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',val(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por pacote',val(s.ppp),'bruto')}${kc('Paradas',num(s.par,0),par)}${kc('Horas trabalhadas',fmtH(s.hr),s.dias?fmtH(s.hr/s.dias)+' por dia':'')}${kc('Dias com rota',String(s.dias),`${s.rotas} rota(s)`)}${kc('Bônus',brl(bon),'automático + manual')}</div>`;
+  h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',val(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por pacote',val(s.ppp),'bruto')}${kc('Paradas',num(s.par,0),par)}${kc('Horas trabalhadas',fmtH(s.hr),s.dias?fmtH(s.hr/s.dias)+' por dia':'')}${kc('Dias com rota',String(s.dias),`${plu(s.rotas,'rota','rotas')}`)}${kc('Bônus',brl(bon),'automático + manual')}</div>`;
   if(!isM&&+em.metaGanho>0){const mg=+em.metaGanho;h+=`<div class="card"><div class="row sp"><b>Meta de ganhos do mês</b><b>${pct(s.ger/mg)}</b></div><div class="prog"><i style="width:${Math.min(100,Math.max(0,s.ger/mg*100))}%"></i></div><div class="mut">${brl(s.ger)} de ${brl(mg)} · faltam ${brl(Math.max(0,mg-s.ger))}</div></div>`}
   if(isM)h+=compEquipe(mes,S.id);
   h+=evoHtml(mes,{rows,campo:'ger'});
+  if(rows.length)h+=`<div class="card"><b style="display:block;margin-bottom:8px">${(x=>x[0].toUpperCase()+x.slice(1))(mname(mes))} dia a dia</b><div class="mut" style="margin-bottom:8px;font-size:12px">Pacotes e taxa de sucesso${metaSuc>0?' · verde = na meta':''}${isM?' · toque para abrir o dia':''}</div>${dkCal(rows,mes,metaSuc,isM?S.id:'')}</div>`;
   if(isM){
     const pe=porEmpresa(list,false).filter(o=>o.rotas>0);
     if(pe.length)h+=`<div class="card"><b>Por empresa</b>${empContrib(pe,null,'do ganho bruto')}</div>`;
@@ -342,7 +345,7 @@ function renderPf(kind){
     const tx=r=>r[1].ent/((r[1].ent+r[1].fal)||1),com=rows.filter(r=>r[1].ent+r[1].fal>0);
     const mt=com.reduce((a,r)=>tx(r)>tx(a)?r:a,com[0]||rows[0]),vol=rows.reduce((a,r)=>r[1].ent>a[1].ent?r:a),mi=rows.reduce((a,r)=>r[1].fal<a[1].fal?r:a);
     const it=(c,i,l,r,v)=>`<div class="dst ${c}"><span class="ico">${ic(i)}</span><div class="tx"><div style="font-weight:600">${l}</div><div class="mut">${dbr(r[0])}</div></div><b class="vv">${v}</b></div>`;
-    h+=`<div class="card"><b style="display:block;margin-bottom:2px">Destaques do mês</b>${it('g','check','Maior taxa de sucesso em um dia',mt,pct(tx(mt)))}${it('b','box','Maior volume entregue em um dia',vol,num(vol[1].ent,0)+' pacotes')}${it('a','alert','Menor volume de insucesso em um dia',mi,num(mi[1].fal,0)+' insucessos')}</div>`;
+    h+=`<div class="card"><b style="display:block;margin-bottom:2px">Destaques do mês</b>${it('g','check','Maior taxa de sucesso em um dia',mt,pct(tx(mt)))}${it('b','box','Maior volume entregue em um dia',vol,plu(vol[1].ent,'pacote','pacotes'))}${it('a','alert','Menor volume de insucesso em um dia',mi,plu(mi[1].fal,'insucesso','insucessos'))}</div>`;
     }else h+=`<div class="card mut">Sem registros de ${esc(nome)} em ${mname(mes)}.</div>`;
   box.innerHTML=h;
 }
@@ -428,13 +431,46 @@ function docsMonth(m){
   const L=[];Object.keys(docs).filter(k=>k.startsWith(m)).forEach(k=>Object.entries(docs[k]).forEach(([mot,d])=>L.push([k,mot,d])));
   return L.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:motNome(a[1],(a[2].rotas||[])[0]).localeCompare(motNome(b[1],(b[2].rotas||[])[0])));
 }
+let dmQ='',dmM='';
+const semAc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function diasFiltra(L){
+  const q=semAc(dmQ.trim());
+  return L.filter(([k,mot,e])=>(!dmM||mot===dmM)&&(!q||semAc(fd(k)+' '+dbr(k)+' '+motNome(mot,(e.rotas||[])[0])).includes(q)));
+}
+// barra de busca/filtro da lista de Dias; criada uma vez e mantida entre renderizações (o foco não se perde)
+function diasBar(todas){
+  let bar=$('#dias-bar');
+  if(!bar){bar=document.createElement('div');bar.id='dias-bar';bar.className='dbar';$('#dias-list').before(bar);
+    bar.addEventListener('input',e=>{if(e.target.id==='dm-q'){dmQ=e.target.value;renderDias(true)}});
+    bar.addEventListener('change',e=>{if(e.target.id==='dm-m'){dmM=e.target.value;renderDias(true)}});
+    bar.addEventListener('click',e=>{if(e.target.closest('#dm-x')){dmQ=dmM='';bar.innerHTML='';renderDias(true)}})}
+  const ids=[...new Set(todas.map(r=>r[1]))];
+  if(todas.length<6&&!dmQ&&!dmM){bar.innerHTML='';return}
+  if(bar.dataset.n===String(ids.length)&&bar.querySelector('#dm-q')){const x=bar.querySelector('#dm-x');if(x)x.hidden=!(dmQ||dmM);return}
+  bar.dataset.n=ids.length;
+  bar.innerHTML=`<input id="dm-q" type="search" inputmode="search" placeholder="Buscar dia ou motorista" aria-label="Buscar dias" value="${esc(dmQ)}">`
+    +(isG()&&ids.length>1?`<select id="dm-m" aria-label="Filtrar por motorista"><option value="">Todos os motoristas</option>${ids.map(i=>`<option value="${esc(i)}"${i===dmM?' selected':''}>${esc(motNome(i))}</option>`).join('')}</select>`:'')
+    +`<button type="button" id="dm-x" class="ghost"${dmQ||dmM?'':' hidden'}>Limpar</button>`;
+}
 function renderDias(semCarga){
   if(!semCarga&&precisaCarga(month)){const m0=month;$('#mes').innerHTML=months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${mname(m)}</option>`).join('');$('#dias-list').innerHTML='<div class="card mut">Carregando…</div>';garantirMes(m0).then(()=>{if(view==='dias'&&month===m0)renderDias(true)});return}
   $('#mes').innerHTML=months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${mname(m)}</option>`).join('');
-  const rows=docsMonth(month), nm=isG();
+  const todas=docsMonth(month),rows=diasFiltra(todas), nm=isG();diasBar(todas);
   $('#dias-list').innerHTML=`<div class="card">${bannerMes()}${rows.length?rows.map(([k,mot,e])=>{const l=(+e.gan||0)-(+e.dep||0),t=(+e.ent||0)+(+e.fal||0);
-    return `<div class="it" role="button" tabindex="0" data-k="${k}" data-m="${esc(mot)}"><div><b>${travado(k,mot)?ic('lock','sm')+' ':''}${fd(k)}${travado(k,mot)&&pedAberto(k)?'<span class="mut" style="font-weight:500"> · pedido enviado</span>':''}${nm?' · '+esc(motNome(mot,(e.rotas||[])[0])):''}</b><div class="mut">${e.ent} entregues${+e.fal?` · ${e.fal} insucesso`:''}${t?` · ${pf(e.ent/t*100)}%`:''}${(+e.bon||+e.bex)?` · bônus ${brl((+e.bon||0)+(+e.bex||0))}`:''}${+e.hr?` · ${fmtH(e.hr)}`:''}${+e.par?` · ${num(e.par,0)} paradas`:''}</div>${rotasLinha(e)}</div><div style="text-align:right"><b>${brl(l)}</b>${isG()?'':`<div class="mut">bruto ${brl(+e.gan||0)}</div>`}</div></div>`}).join(''):'<div class="mut">Nenhum registro neste mês.</div>'}</div>`;
+    return `<div class="it" role="button" tabindex="0" data-k="${k}" data-m="${esc(mot)}"><div><b>${travado(k,mot)?ic('lock','sm')+' ':''}${fd(k)}${travado(k,mot)&&pedAberto(k)?'<span class="mut" style="font-weight:500"> · pedido enviado</span>':''}${nm?' · '+esc(motNome(mot,(e.rotas||[])[0])):''}</b><div class="mut dmeta"><span>${e.ent} entregues</span>${+e.fal?`<span>${plu(e.fal,'insucesso','insucessos')}</span>`:''}${t?`<span>${pf(e.ent/t*100)}%</span>`:''}${(+e.bon||+e.bex)?`<span>bônus ${brl((+e.bon||0)+(+e.bex||0))}</span>`:''}${+e.hr?`<span>${fmtH(e.hr)}</span>`:''}${+e.par?`<span>${plu(e.par,'parada','paradas')}</span>`:''}</div>${rotasLinha(e)}</div><div style="text-align:right"><b>${brl(l)}</b>${isG()?'':`<div class="mut">bruto ${brl(+e.gan||0)}</div>`}</div></div>`}).join(''):(todas.length?'<div class="mut">Nenhum dia corresponde ao filtro.</div>':'<div class="mut">Nenhum registro neste mês.</div>')}</div>`;
   document.querySelectorAll('#dias-list .it').forEach(b=>{const abre=()=>{if(travado(b.dataset.k,b.dataset.m)){bloqueioAcao(b.dataset.k);return}openForm(b.dataset.k,b.dataset.m)};b.onclick=abre;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}}});
+}
+// prévia do que será exportado: período, totais e aviso quando não há registros (os botões de exportar ficam desativados)
+function relPrev(){
+  const box=$('#rprev');if(!box)return;
+  const tipo=relTipo==='m'?'m':qzSel,[y,m]=relMonth.split('-').map(Number),last=new Date(y,m,0).getDate();
+  const a=tipo==='q2'?16:1,b=tipo==='q1'?15:last,pd=n=>String(n).padStart(2,'0')+'/'+String(m).padStart(2,'0');
+  const R=relData(tipo,relMonth,{t:relEsc,id:relWho}),s=R.s,vazio=!R.dias.length;
+  document.querySelectorAll('[data-r]').forEach(x=>x.disabled=vazio);
+  const quem=relEsc==='g'?'Geral':(R.sub||'—');
+  box.innerHTML=`<div class="rp-t"><b>${pd(a)} a ${pd(b)}/${y}</b><span class="mut">${esc(quem)}</span></div>`+(vazio
+    ?'<div class="mut">Sem registros neste período. Escolha outro mês ou período.</div>'
+    :`<div class="rp-g"><div><span class="mut">Dias</span><b>${s.dias}</b></div><div><span class="mut">Entregues</span><b>${num(s.ent,0)}</b></div><div><span class="mut">Taxa</span><b>${pct(s.suc)}</b></div><div><span class="mut">${R.bruto?'Ganho bruto':'Líquido'}</span><b>${brl(R.bruto?s.ger:s.liq)}</b></div></div>`);
 }
 function fillRelMonths(){
   const ms=months(); if(!ms.includes(relMonth))ms.push(relMonth);
@@ -453,13 +489,20 @@ function fillWho(){
   if(!L.some(o=>o.id===relWho))relWho=L[0]?L[0].id:'';
   sel.value=relWho;w.hidden=false;
 }
-function syncEsc(){document.querySelectorAll('[data-rs]').forEach(b=>b.classList.toggle('on',b.dataset.rs===relEsc));fillWho()}
+function syncEsc(){document.querySelectorAll('[data-rs]').forEach(b=>b.classList.toggle('on',b.dataset.rs===relEsc));fillWho();relPrev()}
 document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{relEsc=b.dataset.rs;relWho='';syncEsc()});
-$('#rwho').onchange=e=>{relWho=e.target.value};
-$('#rmes').onchange=e=>{relMonth=e.target.value;garantirMes(relMonth)};
-$('#qz').onchange=e=>{qzSel=e.target.value};
-document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{relTipo=b.dataset.rt;syncRel_keep()});
+$('#rwho').onchange=e=>{relWho=e.target.value;relPrev()};
+$('#rmes').onchange=e=>{relMonth=e.target.value;relPrev();garantirMes(relMonth).then(()=>relPrev())};
+$('#qz').onchange=e=>{qzSel=e.target.value;relPrev()};
+document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{relTipo=b.dataset.rt;syncRel_keep();relPrev()});
 function syncRel_keep(){document.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b.dataset.rt===relTipo));$('#rqwrap').hidden=relTipo==='m'}
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>exportar(b.dataset.r));
 function fd(k){const d=new Date(k+'T12:00:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}
 
+
+// calendário da ficha no celular: toque abre o dia (no desktop quem trata é desktop.js)
+document.addEventListener('click',ev=>{
+  if(isDesk())return;
+  const di=ev.target.closest('.cal [data-dx-dia]');if(!di)return;
+  const k=di.dataset.dxDia,mot=di.dataset.m;if(travado(k,mot))bloqueioAcao(k);else openForm(k,mot);
+});

@@ -514,7 +514,7 @@ await T('fluxo completo: motorista pede liberação de dia retroativo, gestor li
   M.q('#frm').dispatchEvent(new M.w.Event('submit', { cancelable: true })); await sleep(100);
   assert.equal(M.js('Object.keys(entries).includes("2026-11-02")'), false, 'segue bloqueado até o gestor liberar');
   const G = await abrir('chefe@x.com'); await sleep(60);
-  assert.match(G.q('#v-res').textContent, /pedido\(s\) de liberação aguardando/);
+  assert.match(G.q('#v-res').textContent, /1 pedido de liberação aguardando/);
   G.q('#v-res [data-ped]').click(); await sleep(30);
   assert.match(G.q('#l-ped').textContent, /02\/11/); assert.match(G.q('#l-ped').textContent, /Esqueci de lançar/);
   [...G.q('#l-ped').querySelectorAll('button')].find((b) => b.textContent === 'Liberar').click(); await sleep(200);
