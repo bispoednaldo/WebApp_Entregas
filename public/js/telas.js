@@ -106,6 +106,18 @@ function avisosItens(list){
   const hj=new Date(hoje()+'T12:00:00'),ult={};
   Object.keys(docs).forEach(k=>Object.keys(docs[k]).forEach(m=>{if(!ult[m]||k>ult[m])ult[m]=k}));
   USERS.filter(u=>u.motorista&&u.ativo&&ult[u.id]).forEach(u=>{const d=Math.floor((hj-new Date(ult[u.id]+'T12:00:00'))/864e5);if(d>=3)out.push({tone:'warn',m:`${esc(u.nome)}: sem registro há ${d} dias`,t:`${esc(u.nome)} sem registro há ${d} dias`,d:`Último dia lançado: ${dbr(ult[u.id])}`,a:'Ver ficha',ak:`data-dx-mot="${esc(u.id)}"`})});
+  // queda de taxa: três últimos dias com registro, todos abaixo da meta do motorista
+  const dK=Object.keys(docs).sort().reverse();
+  Object.keys(mets).forEach(id=>{const mt=mets[id]||0;if(!(mt>0))return;
+    const ult3=dK.filter(k=>docs[k][id]&&(+docs[k][id].ent||0)+(+docs[k][id].fal||0)>0).slice(0,3);
+    if(ult3.length<3||Math.floor((hj-new Date(ult3[2]+'T12:00:00'))/864e5)>14)return;
+    if(ult3.every(k=>{const e=docs[k][id],tt=(+e.ent||0)+(+e.fal||0);return e.ent/tt*100<mt})){
+      const nm=motNome(id);out.push({tone:'bad',m:`${esc(nm)}: taxa abaixo da meta há 3 dias seguidos`,t:`${esc(nm)} abaixo da meta há 3 dias seguidos`,d:`Meta de ${pf(mt)}% · últimos registros: ${ult3.map(dbr).join(', ')}`,a:'Ver ficha',ak:`data-dx-mot="${esc(id)}"`})}});
+  // meta de ganhos do mês em risco (só no mês corrente, a partir do dia 8, projeção abaixo de 90% da meta)
+  { const h=hoje(),mAtual=(typeof isDesk==='function'&&isDesk()?dkMes:resMes)===h.slice(0,7);
+    if(mAtual&&+h.slice(8)>=8){const ultD=new Date(+h.slice(0,4),+h.slice(5,7),0).getDate();
+      porEmpresa(list,true).forEach(o=>{const mg=+o.metaGanho||0;if(!(mg>0)||!(o.ganho>0))return;const pr=o.ganho/(+h.slice(8))*ultD;
+        if(pr<mg*.9)out.push({tone:'warn',m:`${esc(o.nome)}: projeção de ${brl(pr)} para a meta de ${brl(mg)}`,t:`Meta de ${esc(o.nome)} em risco`,d:`Projeção do mês ${brl(pr)} (${pct(pr/mg)} da meta de ${brl(mg)})`,a:'Ver empresa',ak:`data-dx-emp="${esc(o.id)}"`})})}}
   const pa=(PEDIDOS||[]).filter(p=>p.status==='aberto');
   if(pa.length)out.unshift({tone:'warn',m:`${plu(pa.length,'pedido','pedidos')} de liberação aguardando <button type="button" class="wl" data-ped="1">Ver pedidos</button>`,t:`${plu(pa.length,'pedido','pedidos')} de liberação aguardando`,d:'Motoristas pedindo para editar dias fechados',a:'Ver pedidos',ak:'data-ped="1"'});
   const vence=(fech.liberacoes||[]).filter(l=>{const t=new Date(l.expira.replace(' ','T')+'Z')-Date.now();return t>0&&t<864e5});
@@ -471,7 +483,7 @@ function relPrev(){
   const quem=relEsc==='g'?'Geral':(R.sub||'—');
   box.innerHTML=`<div class="rp-t"><b>${pd(a)} a ${pd(b)}/${y}</b><span class="mut">${esc(quem)}</span></div>`+(vazio
     ?'<div class="mut">Sem registros neste período. Escolha outro mês ou período.</div>'
-    :`<div class="rp-g"><div><span class="mut">Dias</span><b>${s.dias}</b></div><div><span class="mut">Entregues</span><b>${num(s.ent,0)}</b></div><div><span class="mut">Taxa</span><b>${pct(s.suc)}</b></div><div><span class="mut">${R.bruto?'Ganho bruto':'Líquido'}</span><b>${brl(R.bruto?s.ger:s.liq)}</b></div></div>`);
+    :`<div class="rp-g"><div><span class="mut">Dias</span><b>${s.dias}</b></div><div><span class="mut">Entregues</span><b>${num(s.ent,0)}</b></div><div><span class="mut">Taxa</span><b>${pct(s.suc)}</b></div><div><span class="mut">${R.bruto?'Ganho bruto':'Líquido'}</span><b>${brl(R.bruto?s.ger:s.liq)}</b></div></div>`+(R.comp?`<div class="rp-c mut">${esc(compTxt(R.comp))}</div>`:''));
 }
 function fillRelMonths(){
   const ms=months(); if(!ms.includes(relMonth))ms.push(relMonth);
@@ -493,7 +505,7 @@ function fillWho(){
 function syncEsc(){document.querySelectorAll('[data-rs]').forEach(b=>b.classList.toggle('on',b.dataset.rs===relEsc));fillWho();relPrev()}
 document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{relEsc=b.dataset.rs;relWho='';syncEsc()});
 $('#rwho').onchange=e=>{relWho=e.target.value;relPrev()};
-$('#rmes').onchange=e=>{relMonth=e.target.value;relPrev();garantirMes(relMonth).then(()=>relPrev())};
+$('#rmes').onchange=e=>{relMonth=e.target.value;relPrev();Promise.all([garantirMes(relMonth),garantirMes(dMes(relMonth,-1))]).then(()=>relPrev())};
 $('#qz').onchange=e=>{qzSel=e.target.value;relPrev()};
 document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{relTipo=b.dataset.rt;syncRel_keep();relPrev()});
 function syncRel_keep(){document.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b.dataset.rt===relTipo));$('#rqwrap').hidden=relTipo==='m'}

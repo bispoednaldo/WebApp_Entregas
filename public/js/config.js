@@ -186,6 +186,22 @@ function drawPed(){
     ok.onclick=agir('liberar');no.onclick=agir('recusar');a.append(ok,no);r.append(t,a);box.append(r);
   });
 }
+// conferências antes de fechar o mês: o que ainda pode estar faltando ou fora do normal
+function fechCheck(m){
+  const out=[],ks=Object.keys(docs).filter(k=>k.startsWith(m)).sort(),h=hoje(),ultD=new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+  if(h.slice(0,7)===m&&+h.slice(8)<ultD)out.push({ok:false,t:'O mês ainda não terminou (hoje é dia '+(+h.slice(8))+' de '+ultD+'). Dias novos ainda podem ser lançados.'});
+  if(!ks.length){out.push({ok:false,t:'Nenhum dia registrado neste mês.'});return out}
+  const equipe=new Set(ks);
+  USERS.filter(u=>u.motorista&&u.ativo).forEach(u=>{const t=ks.filter(k=>docs[k][u.id]);if(!t.length)return;
+    const falta=[...equipe].filter(k=>!docs[k][u.id]&&k>=t[0]&&k<=t[t.length-1]);
+    if(falta.length>0&&falta.length<=10)out.push({ok:false,t:motNome(u.id)+': sem registro em '+plu(falta.length,'dia','dias')+' em que outros motoristas trabalharam ('+falta.slice(0,6).map(dbr).join(', ')+(falta.length>6?'…':'')+').'})});
+  const of=typeof dkOutliers==='function'?dkOutliers(inMonth(m)):{},ok=Object.keys(of).sort();
+  if(ok.length)out.push({ok:false,t:'Dias com insucessos acima do normal: '+ok.map(k=>dbr(k)+' ('+of[k].fal+')').join(', ')+'. Vale conferir se estão corretos.'});
+  const pa=(PEDIDOS||[]).filter(p=>p.status==='aberto').length;
+  if(pa)out.push({ok:false,t:plu(pa,'pedido','pedidos')+' de liberação aguardando resposta.'});
+  if(!out.length)out.push({ok:true,t:'Todos os dias conferidos: sem lacunas, sem insucessos fora do normal e sem pedidos pendentes.'});
+  return out;
+}
 function drawFech(){
   drawPed();
   const box=$('#l-fech');box.innerHTML='';
@@ -193,8 +209,13 @@ function drawFech(){
     const f=fech.fechados.includes(m),r=mk$('div',null,'row sp');r.style.cssText='padding:8px 0;border-top:1px solid var(--bd)';
     const l=mk$('div');const sl=mk$('div',null,'mut');if(f){sl.innerHTML=ic('lock','sm')+' ';sl.append('Fechado para os motoristas')}else sl.textContent='Aberto';l.append(mk$('b',cap(mname(m))),sl);
     const b=mk$('button',f?'Reabrir':'Fechar mês');b.type='button';if(!f)b.className='p';
-    b.onclick=async()=>{try{await api('PUT','/fechamento/'+m,{fechado:!f});await carregar(true);showCfg();cmsg(f?'Mês reaberto.':'Mês fechado.')}catch(e){cmsg(errMsg(e))}};
-    r.append(l,b);box.append(r);
+    const fecha=async()=>{try{await api('PUT','/fechamento/'+m,{fechado:!f});await carregar(true);showCfg();cmsg(f?'Mês reaberto.':'Mês fechado.')}catch(e){cmsg(errMsg(e))}};
+    const pn=mk$('div',null,'fchk');pn.hidden=true;
+    b.onclick=()=>{if(f){fecha();return}
+      if(!pn.hidden){pn.hidden=true;b.textContent='Fechar mês';return}
+      pn.innerHTML='';fechCheck(m).forEach(i=>{const d=mk$('div',null,'fci '+(i.ok?'ok':'warn'));d.append(mk$('span',i.ok?'Conferido':'Atenção','fcs'),mk$('span',i.t));pn.append(d)});
+      const go=mk$('button','Fechar mesmo assim');go.type='button';go.className='p';go.onclick=fecha;pn.append(go);pn.hidden=false;b.textContent='Cancelar'};
+    r.append(l,b);box.append(r,pn);
   });
   const sel=$('#lb_mot'),v=sel.value;
   sel.innerHTML='<option value="*">Todos os motoristas</option>'+(meta.motoristas||[]).map(x=>`<option value="${esc(x.id)}">${esc(motNome(x.id))}</option>`).join('');sel.value=v||'*';

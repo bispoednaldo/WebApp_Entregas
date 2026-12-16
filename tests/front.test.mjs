@@ -194,7 +194,9 @@ await T('fechamento de mês pela tela: motorista bloqueado até o gestor liberar
   const mes = G2.js('hoje().slice(0,7)'), hj = G2.js('hoje()'), idJ = J.js('eu.id'), nomeMes = G2.js('cap(mname(hoje().slice(0,7)))');
   G2.view('cfg'); G2.tab('ct', 'fech'); await sleep(30);
   const linha = () => [...G2.d.querySelectorAll('#l-fech .row')].find((r) => r.textContent.includes(nomeMes));
-  linha().querySelector('button').click(); await sleep(300);
+  linha().querySelector('button').click(); await sleep(30);
+  { const pn = linha().nextElementSibling; assert.ok(pn && pn.classList.contains('fchk') && !pn.hidden, 'conferência antes de fechar'); assert.ok(pn.querySelectorAll('.fci').length >= 1);
+    [...pn.querySelectorAll('button')].find((b) => /mesmo assim/.test(b.textContent)).click(); await sleep(300); }
   assert.match(linha().textContent, /Fechado/); assert.equal(linha().querySelector('button').textContent, 'Reabrir');
   const M = await abrir('joao@x.com'); M.view('dias'); await sleep(60);
   assert.match(M.q('#dias-list').textContent, /Mês fechado/); assert.ok(M.q('#dias-list .it use[href="#i-lock"]'));

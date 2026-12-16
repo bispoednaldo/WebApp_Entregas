@@ -167,7 +167,7 @@ function dkCal(rows,cur,metaSuc,mot){
     const k=pd(n),ds=rows.filter(r=>r[0]===k).map(r=>r[1]),fut=curMes&&k>hk,on=curMes&&k===hk;
     if(ds.length){
       const o=calc(ds),t=o.suc,cls=!(metaSuc>0)||isNaN(t)?'n':t*100>=metaSuc?'ok':'bad';
-      const inner=`<span class="cn">${n}</span><span><b class="cv">${num(o.ent,0)}</b><span class="ct">${pct(t)}</span></span>`,tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${brl(o.ger)}`+(OUT[k]?` · ${plu(OUT[k].fal,'insucesso','insucessos')}, acima do normal do mês`:'');
+      const inner=`<span class="cn">${n}</span><span><b class="cv">${num(o.ent,0)}</b><span class="ct">${pct(t)}</span></span>`,tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+(OUT[k]?` · ${plu(OUT[k].fal,'insucesso','insucessos')}, acima do normal do mês`:'');
       c+=mot?`<button type="button" class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" data-dx-dia="${k}" data-m="${esc(mot)}" title="${tt}" aria-label="${tt}">${inner}</button>`:`<div class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" title="${tt}">${inner}</div>`;
     }else c+=`<div class="cd z${fut?' fut':''}${on?' on':''}" title="${dbr(k)}: ${fut?'ainda sem registro':'sem registro'}"><span class="cn">${n}</span></div>`;
   }

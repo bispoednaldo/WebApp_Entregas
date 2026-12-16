@@ -173,3 +173,10 @@ npx wrangler d1 migrations apply entregas --remote
 ```
 
 A migração `0002_indice_rotas_empresa.sql` cria o índice usado pelas telas de Empresas.
+
+## Backup, alertas e testes
+
+- **Banco (D1):** o D1 mantém histórico para restauração por ponto no tempo (Time Travel, últimos 30 dias). Para voltar o banco a um instante anterior: `npx wrangler d1 time-travel restore entregas --timestamp=<AAAA-MM-DDThh:mm:ssZ>`. Não há agendador no Pages, então não existe backup automático em arquivo; para guardar uma cópia, use Configurações › Backup.
+- **Alertas:** aparecem dentro do app (Início do gestor): taxa abaixo da meta, sem registro há 3 dias, taxa abaixo da meta por 3 dias seguidos e meta de ganhos em risco. Envio por e-mail exigiria um Worker separado com Cron Trigger e não foi feito.
+- **Fechamento do mês:** "Fechar mês" mostra primeiro uma conferência (lacunas de registro, insucessos fora do normal, pedidos pendentes).
+- **Testes:** `node tests/*.test.mjs` (inclui `css_colisao`), `python3 tests/csp_navegador.py`, `python3 tests/desktop_navegador.py` e `python3 tests/visual.py` (regressão visual; use `--update` depois de conferir uma mudança de aparência).

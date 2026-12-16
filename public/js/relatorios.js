@@ -4,6 +4,9 @@ let dl=null; try{claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){
 const nb=t=>String(t).replace(/ /g,' ').replace(/—/g,'-');
 const pad2=n=>String(n).padStart(2,'0');
 const rmsg=t=>{const m=$('#rmsg');if(m)m.textContent=t};
+const sgn=(x,d,suf)=>isNaN(x)?'sem base':(x>=0?'+':'-')+pf(Math.abs(x)).replace(/,00$/,'')+suf;
+// texto da variação; ascii=true evita caracteres que a fonte do PDF não tem
+function compTxt(c,ascii){return 'vs '+c.rotulo+': ganho '+sgn(c.dG,0,'%')+', taxa '+sgn(c.dS,0,' pp')+', pacotes '+sgn(c.dE,0,'%')}
 function relData(tipo,mes,sc){
   sc=sc||{t:'g'};
   const [y,m]=mes.split('-').map(Number), last=new Date(y,m,0).getDate();
@@ -25,7 +28,16 @@ function relData(tipo,mes,sc){
   else if(motoristas().length===1){const m=motoristas()[0];if((m.nome||'').trim()||m.veic||m.placa){subL='Motorista';sub=infoMot(m,0)}}
   const slug=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24);
   const cats={},itens=[];rows.forEach(([k,e])=>despDe(e).forEach(d=>{cats[d.cat]=(cats[d.cat]||0)+(+d.val||0);itens.push({k,cat:d.cat,val:+d.val||0})}));
-  return {dias,s,rows,emps,empShow,mots,motShow,sc,bruto:sc.t==='e'||isG(),semDesp:isG(),sub,subL,tipo,cats:Object.entries(cats).sort((p,q)=>q[1]-p[1]),itens,
+  // comparação com o período anterior (quinzena anterior ou mês anterior), mesmo recorte de motorista/empresa
+  let comp=null;
+  if(!sc.noAnt){
+    const pm=dMes(mes,-1),t2=tipo==='q1'?'q2':tipo==='q2'?'q1':'m',m2=tipo==='q2'?mes:pm;
+    const A=relData(t2,m2,{...sc,noAnt:1});
+    if(A.dias.length&&dias.length){
+      const bruto0=sc.t==='e'||isG(),v=x=>bruto0?x.ger:x.liq,va=v(A.s),vn=v(s);
+      comp={rotulo:(t2==='m'?'mês anterior':t2==='q1'?'1ª quinzena':'2ª quinzena de '+mname(m2).split(' ')[0]),
+        dG:va>0?(vn-va)/va*100:NaN,dS:(isNaN(s.suc)||isNaN(A.s.suc))?NaN:(s.suc-A.s.suc)*100,dE:A.s.ent>0?(s.ent-A.s.ent)/A.s.ent*100:NaN}}}
+  return {dias,s,rows,comp,emps,empShow,mots,motShow,sc,bruto:sc.t==='e'||isG(),semDesp:isG(),sub,subL,tipo,cats:Object.entries(cats).sort((p,q)=>q[1]-p[1]),itens,
     titulo:tipo==='m'?'Relatório mensal':`Relatório quinzenal - ${tipo==='q1'?'1ª':'2ª'} quinzena`,
     periodo:`${pad2(a)}/${pad2(m)}/${y} a ${pad2(b)}/${pad2(m)}/${y}`,
     arquivo:`entregas-${tipo==='m'?'mensal':'quinzenal-'+tipo.slice(1)}-${mes}${sc.t==='g'?'':'-'+(sc.t==='m'?'motorista':'empresa')+'-'+(slug(escNome)||'x')}`};
@@ -41,7 +53,7 @@ function pdfRel(R){
   const AC=[238,77,45],DK=[31,41,55],GR=[107,114,128];
   doc.setFillColor(...AC);doc.rect(0,0,210,22,'F');
   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(R.titulo,12,10);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Período: '+R.periodo,12,17);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Período: '+R.periodo+(R.comp?'  |  '+compTxt(R.comp,true):''),12,17);
   doc.text('Gerado em '+new Date().toLocaleDateString('pt-BR'),198,17,{align:'right'});
   if(R.sub)doc.text(nb(R.subL+': '+R.sub).slice(0,70),198,10,{align:'right'});
   const w=(186-12)/5;
@@ -124,6 +136,7 @@ function xlsRel(R){
   const B=R.bruto, it=[B?['Ganho bruto',s.ger,CUR]:['Ganho líquido',s.liq,CUR],B?['Rotas',s.rotas,'0']:['Ganho bruto',s.ger,CUR],['Ganho dos pacotes',s.base,CUR],...(s.fixo?[['Valores fixos (por rota)',s.fixo,CUR]]:[]),['Bônus',s.bonus,CUR],...(R.semDesp?[]:[B?['Despesas','não atribuídas a empresas',null]:['Despesas',s.dep,CUR]]),
     ['Pacotes entregues',s.ent,'0'],['Insucessos',s.fal,'0'],['Taxa de sucesso',isNaN(s.suc)?null:s.suc,'0.00%'],['Dias trabalhados',s.dias,'0'],['Horas trabalhadas (decimal)',s.hr,'0.00'],['Paradas',s.par,'0'],
     ['Bruto por pacote',isNaN(s.ppp)?null:s.ppp,CUR],[(B?'Bruto':'Líquido')+' por hora',isNaN(s.rh)?null:s.rh,CUR],[(B?'Bruto':'Líquido')+' por parada',isNaN(s.rpar)?null:s.rpar,CUR],['Pacotes por hora',isNaN(s.pph)?null:Math.round(s.pph),'0'],[(B?'Bruto':'Líquido')+' médio por dia',s.dias?s.liq/s.dias:null,CUR]];
+  if(R.comp){it.push(['Ganho vs '+R.comp.rotulo+' (%)',isNaN(R.comp.dG)?null:R.comp.dG/100,'0.0%'],['Taxa vs '+R.comp.rotulo+' (pontos)',isNaN(R.comp.dS)?null:R.comp.dS,'0.00'],['Pacotes vs '+R.comp.rotulo+' (%)',isNaN(R.comp.dE)?null:R.comp.dE/100,'0.0%'])}
   const off=R.sub?1:0;
   const a1=[[R.titulo],['Período',R.periodo],['Gerado em',new Date().toLocaleDateString('pt-BR')],...(R.sub?[[R.subL,R.sub]]:[]),[],['Indicador','Valor'],...it.map(x=>[x[0],x[1]])];
   const catStart=a1.length+1;
@@ -211,7 +224,7 @@ function carregarLib(k){
   return libP[k]||(libP[k]=new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(!!ok());s.onerror=()=>{delete libP[k];res(false)};document.head.append(s)}));
 }
 async function exportar(kind){
-  await garantirMes(relMonth);
+  await garantirMes(relMonth);await garantirMes(dMes(relMonth,-1));
   const R=relData(relTipo==='m'?'m':qzSel,relMonth,{t:relEsc,id:relWho});
   if(!R.dias.length){rmsg('Sem registros neste período.');return}
   if(kind==='tsv'){copiarDados(R);return}
