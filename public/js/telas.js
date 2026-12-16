@@ -287,8 +287,7 @@ function renderRes(){
   }
   if(G)h+=evoHtml(cur,{rows,campo:'ger'});
   if(G){h+=rankingHtml(list,comp);if(!comp)h+=rankingHtml(list,comp,'emp')}
-  if(!G)h+=evoHtml(cur);
-  if(!G&&rows.length)h+=`<div class="card"><b style="display:block;margin-bottom:8px">${(x=>x[0].toUpperCase()+x.slice(1))(mname(cur))} dia a dia</b><div class="mut" style="margin-bottom:8px;font-size:12px">Pacotes e taxa de sucesso${metaSuc>0?' · verde = na meta':''} · toque para abrir o dia</div>${dkCal(rows,cur,metaSuc,eu.id)}</div>`;
+  if(!G&&rows.length)h+=`<div class="card"><b style="display:block;margin-bottom:8px">${(x=>x[0].toUpperCase()+x.slice(1))(mname(cur))} dia a dia</b><div class="mut" style="margin-bottom:8px;font-size:12px">Pacotes e taxa de sucesso${metaSuc>0?' · verde = na meta':''} · toque num dia para ver o ganho</div>${dkCal(rows,cur,metaSuc,eu.id)}</div>`;
   if(!comp){
     const E=empresas(), pe=pe0;
     if(!G&&pe.some(o=>o.rotas>0)&&(E.length>1||E.some(x=>+x.metaGanho||+x.metaSuc))){
@@ -340,8 +339,7 @@ function renderPf(kind){
   h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',val(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por pacote',val(s.ppp),'bruto')}${kc('Paradas',num(s.par,0),par)}${kc('Horas trabalhadas',fmtH(s.hr),s.dias?fmtH(s.hr/s.dias)+' por dia':'')}${kc('Dias com rota',String(s.dias),`${plu(s.rotas,'rota','rotas')}`)}${kc('Bônus',brl(bon),'automático + manual')}</div>`;
   if(!isM&&+em.metaGanho>0){const mg=+em.metaGanho;h+=`<div class="card"><div class="row sp"><b>Meta de ganhos do mês</b><b>${pct(s.ger/mg)}</b></div><div class="prog"><i style="width:${Math.min(100,Math.max(0,s.ger/mg*100))}%"></i></div><div class="mut">${brl(s.ger)} de ${brl(mg)} · faltam ${brl(Math.max(0,mg-s.ger))}</div></div>`}
   if(isM)h+=compEquipe(mes,S.id);
-  h+=evoHtml(mes,{rows,campo:'ger'});
-  if(rows.length)h+=`<div class="card"><b style="display:block;margin-bottom:8px">${(x=>x[0].toUpperCase()+x.slice(1))(mname(mes))} dia a dia</b><div class="mut" style="margin-bottom:8px;font-size:12px">Pacotes e taxa de sucesso${metaSuc>0?' · verde = na meta':''}${isM?' · toque para abrir o dia':''}</div>${dkCal(rows,mes,metaSuc,isM?S.id:'')}</div>`;
+  if(rows.length)h+=`<div class="card"><b style="display:block;margin-bottom:8px">${(x=>x[0].toUpperCase()+x.slice(1))(mname(mes))} dia a dia</b><div class="mut" style="margin-bottom:8px;font-size:12px">Pacotes e taxa de sucesso${metaSuc>0?' · verde = na meta':''} · toque num dia para ver o ganho</div>${dkCal(rows,mes,metaSuc,isM?S.id:'')}</div>`;
   if(isM){
     const pe=porEmpresa(list,false).filter(o=>o.rotas>0);
     if(pe.length)h+=`<div class="card"><b>Por empresa</b>${empContrib(pe,null,'do ganho bruto')}</div>`;
@@ -513,9 +511,3 @@ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>exportar(b.datase
 function fd(k){const d=new Date(k+'T12:00:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}
 
 
-// calendário da ficha no celular: toque abre o dia (no desktop quem trata é desktop.js)
-document.addEventListener('click',ev=>{
-  if(isDesk())return;
-  const di=ev.target.closest('.cal [data-dx-dia]');if(!di)return;
-  const k=di.dataset.dxDia,mot=di.dataset.m;if(travado(k,mot))bloqueioAcao(k);else openForm(k,mot);
-});

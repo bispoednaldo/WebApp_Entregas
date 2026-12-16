@@ -167,11 +167,13 @@ function dkCal(rows,cur,metaSuc,mot){
     const k=pd(n),ds=rows.filter(r=>r[0]===k).map(r=>r[1]),fut=curMes&&k>hk,on=curMes&&k===hk;
     if(ds.length){
       const o=calc(ds),t=o.suc,cls=!(metaSuc>0)||isNaN(t)?'n':t*100>=metaSuc?'ok':'bad';
-      const inner=`<span class="cn">${n}</span><span><b class="cv">${num(o.ent,0)}</b><span class="ct">${pct(t)}</span></span>`,tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+(OUT[k]?` · ${plu(OUT[k].fal,'insucesso','insucessos')}, acima do normal do mês`:'');
-      c+=mot?`<button type="button" class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" data-dx-dia="${k}" data-m="${esc(mot)}" title="${tt}" aria-label="${tt}">${inner}</button>`:`<div class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" title="${tt}">${inner}</div>`;
+      const inner=`<span class="cn">${n}</span><span><b class="cv">${num(o.ent,0)}</b><span class="ct">${pct(t)}</span></span>`,
+        tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+(OUT[k]?` · ${plu(OUT[k].fal,'insucesso','insucessos')}, acima do normal do mês`:'');
+      const liq=!isG()&&+o.liq!==+o.ger?`<span class="mut">Líquido ${brl(o.liq)}</span>`:'';
+      c+=`<button type="button" class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" data-cal="${k}" data-tip="${esc(`<b>${dbr(k)}</b><span>Ganho no dia</span><strong>${brl(o.ger)}</strong>${liq}<span class="mut">${plu(o.ent,'pacote','pacotes')} · taxa ${pct(t)}${OUT[k]?' · '+plu(OUT[k].fal,'insucesso','insucessos')+' (acima do normal)':''}</span>`)}" aria-label="${esc(tt)}">${inner}</button>`;
     }else c+=`<div class="cd z${fut?' fut':''}${on?' on':''}" title="${dbr(k)}: ${fut?'ainda sem registro':'sem registro'}"><span class="cn">${n}</span></div>`;
   }
-  return `<div class="cal" role="group" aria-label="Pacotes e taxa de sucesso por dia">${hd}${c}</div>`;
+  return `<div class="calw"><div class="cal" role="group" aria-label="Pacotes e taxa de sucesso por dia; toque num dia para ver o ganho">${hd}${c}</div><div class="caltip" role="status" hidden></div></div>`;
 }
 // régua: do menor ao maior valor do grupo; ponto vermelho = o item aberto, cinzas = os demais
 function dkRegua(l,vals,id,fm){
@@ -378,3 +380,20 @@ document.addEventListener('keydown',ev=>{
   else if(k==='ArrowLeft'||k==='ArrowRight'){const b=$(k==='ArrowLeft'?'#dm-prev':'#dm-next');if(b&&!b.disabled&&$('#dmes')&&!$('#dmes').hidden){ev.preventDefault();b.click()}}
   else if(/^[1-6]$/.test(k)){setView(V[+k-1])}
 });
+
+// calendário: toque/clique num dia com lançamento mostra o ganho do dia (não abre o lançamento)
+function calTip(btn){
+  const w=btn.closest('.calw');if(!w)return;const tip=w.querySelector('.caltip'),on=w.querySelector('.cd.sel');
+  w.querySelectorAll('.cd.sel').forEach(x=>x.classList.remove('sel'));
+  if(on===btn){tip.hidden=true;return}
+  btn.classList.add('sel');tip.innerHTML=btn.dataset.tip;tip.hidden=false;
+  const a=btn.getBoundingClientRect(),b=w.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(0,Math.min(b.width-tw,a.left-b.left+a.width/2-tw/2)).toFixed(0)+'px';
+  const acima=a.top-b.top-th-6;tip.style.top=(acima>=0?acima:a.bottom-b.top+6).toFixed(0)+'px';
+}
+document.addEventListener('click',ev=>{
+  const c=ev.target.closest('.cal [data-cal]');
+  if(c){calTip(c);return}
+  document.querySelectorAll('.caltip').forEach(t=>{if(!ev.target.closest('.caltip')){t.hidden=true;t.closest('.calw').querySelectorAll('.cd.sel').forEach(x=>x.classList.remove('sel'))}});
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')document.querySelectorAll('.caltip').forEach(t=>{t.hidden=true;t.closest('.calw').querySelectorAll('.cd.sel').forEach(x=>x.classList.remove('sel'))})});
