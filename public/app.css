@@ -167,7 +167,7 @@ dialog .dtt{font-size:20px;font-weight:800}
 .kg{display:grid;grid-template-columns:1fr 1fr;padding:0;overflow:hidden}
 .kg .kc{padding:14px;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
 .kg .kc:nth-child(2n){border-right:0}
-.kg .kc:nth-last-child(-n+2){border-bottom:0}
+.kg .kc:last-child,.kg .kc:nth-last-child(2):nth-child(odd){border-bottom:0}
 .kl{padding:4px 14px}
 .kl .r{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-top:1px solid var(--bd)}
 .kl .r:first-child{border-top:0}

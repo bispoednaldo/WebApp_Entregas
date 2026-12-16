@@ -442,7 +442,7 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
   // Motorista
   G4.view('mot'); await sleep(40);
   const t = G4.q('#v-mot').textContent;
-  for (const x of ['Motorista', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por hora', 'Ganho por pacote', 'Paradas', 'Horas trabalhadas', 'Bônus', 'dia a dia', 'Destaques do mês', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(t.includes(x), 'Motorista: falta ' + x);
+  for (const x of ['Motorista', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por hora', 'Ganho por pacote', 'Paradas', 'Horas trabalhadas', 'dia a dia', 'Destaques do mês', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(t.includes(x), 'Motorista: falta ' + x);
   assert.ok(G4.q('#v-mot #pf-sel').options.length >= 2); assert.ok(G4.q('#v-mot .msel')); assert.equal(G4.d.querySelectorAll('#v-mot [data-ev]').length, 0, 'sem alternância de evolução na ficha');
   assert.match(G4.q('#v-mot .hero').textContent, /vs mesmo período de|para comparar|Carregando comparativo/);
   assert.equal(/Observações|\bkm\b/i.test(t), false);
@@ -458,7 +458,7 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
   // Empresas
   G4.view('emp'); await sleep(40);
   const te = G4.q('#v-emp').textContent;
-  for (const x of ['Empresas', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por pacote', 'Paradas', 'Bônus', 'dia a dia', 'Ranking de motoristas', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(te.includes(x), 'Empresas: falta ' + x);
+  for (const x of ['Empresas', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por pacote', 'Paradas', 'dia a dia', 'Ranking de motoristas', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(te.includes(x), 'Empresas: falta ' + x);
   assert.ok(G4.q('#v-emp #pf-sel').options.length >= 1); assert.ok(G4.q('#v-emp .rk'));
   G4.q('#v-emp [data-rk=pac]').click(); assert.ok(G4.q('#v-emp [data-rk=pac]').classList.contains('on'));
   // top 5 com cores diferentes (sem vermelho); sub-blocos por motorista; destaques coloridos; clique no nome abre o Motorista
