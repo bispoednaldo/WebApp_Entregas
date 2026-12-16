@@ -56,12 +56,12 @@ function dkTendHtml(pred,quem,titulo){
 }
 
 // dias com insucesso acima do normal (média + 1,5 desvio, no mínimo 3 insucessos, com pelo menos 5 dias no mês)
-// calendário: dia com insucessos maiores ou iguais à média diária do mês (dias com registro), comparada já arredondada, como aparece no tooltip
+// calendário: dia com insucessos maiores que a média diária do mês (dias com registro); a média exata é comparada, o tooltip a mostra arredondada
 function dkAcimaMedia(rows){
   const P={};rows.forEach(([k,e])=>{P[k]=(P[k]||0)+calc([e]).fal});
   const ks=Object.keys(P);if(ks.length<2)return {out:{},mu:0};
   const mu=ks.reduce((t,k)=>t+P[k],0)/ks.length,out={};
-  ks.forEach(k=>{if(P[k]>0&&P[k]>=Math.round(mu))out[k]=P[k]});return {out,mu};
+  ks.forEach(k=>{if(P[k]>mu)out[k]=P[k]});return {out,mu};
 }
 function dkOutliers(rows){
   const P={};rows.forEach(([k,e])=>{const c=calc([e]);P[k]=(P[k]||0)+c.fal});
