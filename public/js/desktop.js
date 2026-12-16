@@ -74,7 +74,7 @@ function dkEvo(rows,cur,metaSuc,W=680,H=330){
   const V=[],add=(a,b,t)=>{const c=bk(a,b),n=c.ent+c.fal;V.push({a,b,t,v:c.ger,ent:c.ent,tx:n?c.ent/n:NaN})};
   const zoom=dia&&curMes&&evoZ!=='m'?+evoZ:0,z0=zoom?Math.max(1,Math.min(ult,+hojeK.slice(8))-zoom+1):1,z1=zoom?Math.min(ult,+hojeK.slice(8)):ult;
   if(dia){for(let n=z0;n<=z1;n++)add(n,n,String(n))}
-  else{let a=1;for(let n=1;n<=ult;n++){const dow=(new Date(+cur.slice(0,4),+cur.slice(5)-1,n).getDay()+6)%7;if(dow===6||n===ult){add(a,n,a===n?String(a):a+'–'+n);a=n+1}}}
+  else{let a=1;for(let n=1;n<=ult;n++){const dow=new Date(+cur.slice(0,4),+cur.slice(5)-1,n).getDay();if(dow===6||n===ult){add(a,n,a===n?String(a):a+'–'+n);a=n+1}}}
   const mx0=Math.max(1,...V.map(x=>x.v)),pas=[50,100,200,250,500,1000,2000,2500,5000,10000,20000].find(p=>mx0/p<=4)||50000,mx=Math.ceil(mx0/pas)*pas;
   const tv=V.map(x=>x.tx*100).filter(x=>!isNaN(x));if(metaSuc>0)tv.push(metaSuc);
   const need=100-(tv.length?Math.min(...tv):80),R0=[20,40,60,80,100].find(r=>r>=need+2)||100,lo=100-R0;

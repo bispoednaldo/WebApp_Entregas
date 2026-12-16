@@ -169,7 +169,7 @@ function faixaC(esc,data){
   const d=new Date(data+'T12:00:00'),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   if(esc==='dia')return [data,data];
   if(esc==='mes')return [iso(new Date(d.getFullYear(),d.getMonth(),1)),iso(new Date(d.getFullYear(),d.getMonth()+1,0))];
-  const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return [iso(a),iso(new Date(a.getFullYear(),a.getMonth(),a.getDate()+6))];
+  const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay());return [iso(a),iso(new Date(a.getFullYear(),a.getMonth(),a.getDate()+6))];
 }
 function lbHint(){const d=$('#lb_data').value;$('#lb_hint').textContent=d?(()=>{const[a,b]=faixaC($('#lb_esc').value,d);return a===b?'Libera o dia '+dbr(a)+'.':'Libera de '+dbr(a)+' a '+dbr(b)+'.'})():''}
 function drawPed(){

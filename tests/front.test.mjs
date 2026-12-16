@@ -592,6 +592,15 @@ await T('Usuários: empresas liberadas em lista suspensa; metas empilhadas', asy
   G6.view('cfg'); G6.tab('ct', 'emp'); await sleep(20); G6.q('#l-emp button').click(); await sleep(20); G6.tab('st', 'met'); await sleep(20);
   assert.equal(G6.q('#l-met .f2').style.gridTemplateColumns, '1fr', 'metas empilhadas');
 });
+await T('Meta de pacotes: semana de domingo a sábado e soma dos pacotes dos dias da semana', async () => {
+  const G = await abrir('joao@x.com'); await sleep(60);
+  assert.equal(G.js('hoje()'), '2026-12-01'); assert.equal(JSON.stringify(G.js('semAtual()')), JSON.stringify(['2026-11-29', '2026-12-05']), 'terça 01/12 → domingo 29/11 a sábado 05/12');
+  const esperado = G.js("['2026-12-01','2026-12-02'].reduce((t,k)=>t+calc([entries[k]]).ent,0)"); assert.ok(esperado > 0, 'há pacotes na semana');
+  G.js("(()=>{metaD={mes:0,pt:'sem',pv:100};drawMeta();return 1})()");
+  assert.match(G.q('#v-meta').textContent, new RegExp('Esta semana: ' + esperado + ' de 100 pacotes'), 'a semana soma os pacotes lançados');
+  G.js("(()=>{metaD={mes:0,pt:'mes',pv:100};drawMeta();return 1})()");
+  assert.match(G.q('#v-meta').textContent, /Este mês: \d+ de 100 pacotes/);
+});
 await T('valores em reais e percentuais sempre com duas casas nos campos', async () => {
   const G5 = await abrir('chefe@x.com'); G5.view('cfg'); await sleep(20); G5.tab('ct', 'emp'); await sleep(20);
   G5.q('#l-emp .it, #l-emp [data-eid], #l-emp button').click(); await sleep(20);

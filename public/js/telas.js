@@ -205,14 +205,14 @@ function despDonut(ce,s){
 }
 const EVOK='entregas_evo';
 let evoV=(()=>{try{return localStorage.getItem(EVOK)==='sem'?'sem':'dia'}catch(e){return 'dia'}})();
-// líquido por dia ou por semana (segunda a domingo) do mês exibido
+// líquido por dia ou por semana (domingo a sábado) do mês exibido
 function evoHtml(cur,o){
   o=o||{};const campo=o.campo||'liq',rot=campo==='liq'?'líquido':'ganho';
   const ult=new Date(+cur.slice(0,4),+cur.slice(5),0).getDate(),pd=n=>cur+'-'+String(n).padStart(2,'0');
   const rows=o.rows||inMonth(cur),liqDe=(a,b)=>calc(rows.filter(([k])=>k>=pd(a)&&k<=pd(b)).map(r=>r[1]))[campo];
   let V=[];
   if(evoV==='dia'){for(let n=1;n<=ult;n++)V.push({a:n,b:n,t:String(n),v:liqDe(n,n)})}
-  else{let a=1;for(let n=1;n<=ult;n++){const dow=(new Date(+cur.slice(0,4),+cur.slice(5)-1,n).getDay()+6)%7;if(dow===6||n===ult){V.push({a,b:n,t:a===n?String(a):a+'–'+n,v:liqDe(a,n)});a=n+1}}}
+  else{let a=1;for(let n=1;n<=ult;n++){const dow=new Date(+cur.slice(0,4),+cur.slice(5)-1,n).getDay();if(dow===6||n===ult){V.push({a,b:n,t:a===n?String(a):a+'–'+n,v:liqDe(a,n)});a=n+1}}}
   const mx=Math.max(1,...V.map(x=>x.v)),W=320,H=150,top=22,bot=22,ph=H-top-bot,st=(W-20)/V.length,dia=evoV==='dia',bw=dia?Math.max(3,st-3):Math.min(36,st-12);
   const k=n=>n>=1000?pf(n/1000)+' mil':pf(n),maxI=V.findIndex(x=>x.v===mx&&x.v>0);
   const hojeK=hoje(),bars=V.map((x,i)=>{const h=Math.max(2,x.v/mx*ph),cx=10+st*i+st/2,y=top+ph-h,on=hojeK>=pd(x.a)&&hojeK<=pd(x.b),fut=pd(x.a)>hojeK&&cur===hojeK.slice(0,7);
@@ -378,14 +378,14 @@ function renderPf(kind){
   });
   box.addEventListener('change',ev=>{if(ev.target.id==='pf-sel'){PF[kind].id=ev.target.value;renderPf(kind)}});
 });
-// semana atual (segunda a domingo) e tela Meta do motorista (valores só neste aparelho)
-function semAtual(){const d=new Date(hoje()+'T12:00:00'),w=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-w);const b=new Date(a);b.setDate(a.getDate()+6);
+// semana atual (domingo a sábado, como no calendário) e tela Meta do motorista (valores só neste aparelho)
+function semAtual(){const d=new Date(hoje()+'T12:00:00'),w=d.getDay(),a=new Date(d);a.setDate(d.getDate()-w);const b=new Date(a);b.setDate(a.getDate()+6);
   const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');return [f(a),f(b)]}
 let metaD=null;
 function drawMeta(){
   const box=$('#v-meta');if(!metaD)metaD=lerMeta();const M=metaD;box.innerHTML='';
   const cur=hoje().slice(0,7),sm=calc(inMonth(cur).map(r=>r[1])),[a,b]=semAtual();
-  const pacSem=Object.keys(entries).filter(k=>k>=a&&k<=b).reduce((t,k)=>t+(+entries[k].ent||0),0),pacMes=sm.ent;
+  const pacSem=Object.keys(entries).filter(k=>k>=a&&k<=b).reduce((t,k)=>t+calc([entries[k]]).ent,0),pacMes=sm.ent;
   const h2=mk$('h2','Minhas metas');h2.style.cssText='font-size:24px;font-weight:800;letter-spacing:-.01em;margin:0';box.append(h2,mk$('div','Só você vê e edita. Ficam salvas neste aparelho.','mut'));
   const bar=(v,m)=>{const d=mk$('div',null,'prog'),i=document.createElement('i');i.style.width=Math.min(100,Math.max(0,m>0?v/m*100:0))+'%';d.append(i);return d};
   const fld=(inp,pre,suf)=>{const d=mk$('div',null,'fld');if(pre)d.append(mk$('span',pre));d.append(inp);if(suf)d.append(mk$('span',suf));return d};

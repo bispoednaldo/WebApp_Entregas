@@ -94,12 +94,12 @@ const dbr = (s) => s.slice(8, 10) + '/' + s.slice(5, 7);
 const brl = (x) => 'R$ ' + (+x || 0).toFixed(2).replace('.', ',');
 const DIAS_CARGA = 90; // o app abre com os últimos 90 dias; o resto é buscado quando o gestor/motorista escolhe um mês antigo
 const corte = () => isoD(new Date(Date.now() - DIAS_CARGA * 864e5));
-// período liberado: dia; semana (segunda a domingo); mês inteiro
+// período liberado: dia; semana (domingo a sábado); mês inteiro
 function faixa(escopo, data) {
   const d = dUTC(data);
   if (escopo === 'dia') return [data, data];
   if (escopo === 'mes') return [isoD(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1))), isoD(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)))];
-  const a = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5);
+  const a = new Date(d.getTime() - d.getUTCDay() * 864e5);
   return [isoD(a), isoD(new Date(a.getTime() + 6 * 864e5))];
 }
 

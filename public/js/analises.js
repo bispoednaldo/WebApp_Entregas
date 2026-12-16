@@ -1,7 +1,7 @@
 /* Análises do painel desktop do gestor: dia da semana, quinzenas, rentabilidade por empresa, tendência de 4 semanas
    e dias com insucesso acima do normal. Só leem os dados já carregados (docs) e usam calc()/visao(). */
-const DK_SEM=['seg','ter','qua','qui','sex','sáb','dom'];
-const dkDow=k=>(new Date(k+'T12:00:00').getDay()+6)%7;
+const DK_SEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const dkDow=k=>new Date(k+'T12:00:00').getDay();
 
 // por dia da semana: média de ganho por dia trabalhado e taxa
 function dkSemDia(rows){

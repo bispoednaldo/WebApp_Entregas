@@ -96,7 +96,7 @@ Precisa do Node 22 ou mais novo. A pasta `tests/` não é usada pelo Cloudflare 
 
 - **Ganhos recalculados no servidor:** o cálculo de horas, bônus e ganho fica em `public/lib/calc.js`, o mesmo arquivo usado pelo app e pela API. O motorista não altera preço por pacote, valor fixo nem bônus manual; esses valores vêm da empresa (o gestor pode ajustar por dia).
 - **Histórico de edições:** *Configurações › Histórico* mostra quem alterou o quê e quando (dias, empresas, usuários, fechamento, liberações, backups). Cada dia também tem o seu histórico no formulário.
-- **Fechamento de mês:** *Configurações › Fechamento*. Com o mês fechado, o motorista não inclui, edita nem exclui dias dele. O gestor libera por dia, semana (segunda a domingo) ou mês, para um motorista ou todos. A liberação vale por 7 dias e pode ser revogada.
+- **Fechamento de mês:** *Configurações › Fechamento*. Com o mês fechado, o motorista não inclui, edita nem exclui dias dele. O gestor libera por dia, semana (domingo a sábado) ou mês, para um motorista ou todos. A liberação vale por 7 dias e pode ser revogada.
 - **Carga de 90 dias:** o app abre com os últimos 90 dias. Meses mais antigos são buscados quando escolhidos em *Dias* ou *Relatórios*. O backup baixado inclui tudo.
 - **Tema:** *Conta › Tema* (Claro, Escuro ou Automático), guardado no aparelho.
 - **CSP:** a política de conteúdo está em `public/_headers`. Se você incluir scripts de outros endereços no app, é preciso liberá-los ali.
@@ -126,7 +126,7 @@ As tabelas `auditoria`, `fechamentos` e `liberacoes` são criadas sozinhas pela 
 - **Início:** seletor de mês em largura total; motorista com cartão escuro (anel de meta, líquido, bruto − despesas), cartão "Hoje" e donut de despesas (só neste aparelho).
 - **Meta (motorista):** meta mensal em R$ e meta de pacotes (semanal/mensal), salvas apenas no aparelho.
 - **Gestor:** "Ganho no mês" com comparativo contra o mesmo período do mês anterior, cartão "Precisa de atenção" (claro #FFEB9C/#9C5700; escuro #3A2E0B/#F5C451), rankings de motoristas e de empresas em blocos separados.
-- **Evolução (motorista):** gráfico de barras do líquido do mês exibido, com botões Diário e Semanal (segunda a domingo), acima de "Por empresa".
+- **Evolução (motorista):** gráfico de barras do líquido do mês exibido, com botões Diário e Semanal (domingo a sábado), acima de "Por empresa".
 - **Comparativo:** os cartões "Ganho no mês" (gestor) e "Líquido no mês" (motorista) comparam com o mesmo período do mês anterior; o app carrega o mês anterior automaticamente.
 - **Registro do dia:** o campo Km foi substituído por **Paradas**; indicadores "por km" viraram "por parada" (valores antigos de km continuam guardados).
 - **Fonte:** Inter (variável, licença OFL) embutida em `public/fonts/` e carregada via `@font-face`, sem depender do Google Fonts (CSP `font-src 'self'`).

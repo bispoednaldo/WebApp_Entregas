@@ -119,9 +119,9 @@ await T('fechamento de mês: motorista bloqueado; gestor segue editando; libera�
   // dia
   let r = await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'dia', data: '2026-12-09' }); assert.equal(r.j.ini, '2026-12-09'); assert.equal(r.j.fim, '2026-12-09');
   assert.equal((await pw('2026-12-09', 7)).s, 200); assert.equal((await pw('2026-12-10')).j.erro, 'mes_fechado');
-  // semana (segunda a domingo): 09/12/2026 é quarta → 07/12 a 13/12
-  r = await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'semana', data: '2026-12-09' }); assert.equal(r.j.ini, '2026-12-07'); assert.equal(r.j.fim, '2026-12-13');
-  assert.equal((await pw('2026-12-13')).s, 200); assert.equal((await pw('2026-12-14')).j.erro, 'mes_fechado'); assert.equal((await pw('2026-12-06')).j.erro, 'mes_fechado');
+  // semana (domingo a sábado): 09/12/2026 é quarta → 06/12 a 12/12
+  r = await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: idCar, escopo: 'semana', data: '2026-12-09' }); assert.equal(r.j.ini, '2026-12-06'); assert.equal(r.j.fim, '2026-12-12');
+  assert.equal((await pw('2026-12-12')).s, 200); assert.equal((await pw('2026-12-13')).j.erro, 'mes_fechado'); assert.equal((await pw('2026-12-05')).j.erro, 'mes_fechado');
   const idSem = r.j.id;
   // mês inteiro, para todos
   r = await call('chefe@x.com', 'POST', '/api/liberacoes', { mot: '*', escopo: 'mes', data: '2026-12-20' }); assert.equal(r.j.ini, '2026-12-01'); assert.equal(r.j.fim, '2026-12-31');
