@@ -312,7 +312,7 @@ function equipeMot(mes){
 function compEquipe(mes,id){
   const T=equipeMot(mes),ids=Object.keys(T).filter(x=>T[x].ent+T[x].fal>0);
   if(!T[id]||!ids.includes(id)||ids.length<2)return '';
-  const MT=[['Taxa de sucesso',o=>(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,pct],['Pacotes por dia',o=>o.dias?o.ent/o.dias:NaN,v=>num(v,1)],['Ganho por hora',o=>o.hr?o.ganho/o.hr:NaN,brl]];
+  const MT=[['Taxa de sucesso',o=>(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,pct],['Pacotes por dia',o=>o.dias?o.ent/o.dias:NaN,v=>num(v,0)],['Ganho por hora',o=>o.hr?o.ganho/o.hr:NaN,brl]];
   const R=MT.map(([l,f,fm])=>{
     const vals=ids.map(x=>f(T[x])).filter(v=>!isNaN(v)),v=f(T[id]);if(isNaN(v))return '';
     const med=vals.reduce((a,b)=>a+b,0)/vals.length,pos=vals.filter(x=>x>v).length+1,dp=med>0?(v-med)/med*100:NaN;
