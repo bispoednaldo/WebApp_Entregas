@@ -130,11 +130,11 @@ function dkRes(box,m,comp){
   const kSuc=(metaSuc>0?`meta ${pf(metaSuc)}%`:'meta não definida'),vl=x=>isNaN(x)?'—':brl(x);
   const hero=`<div class="hero dkh"><div class="hl2">${comp?'Ganho bruto · '+esc(em.nome):'Ganho no mês'}</div><div class="hv">${brl(s.ger)}</div>${compHero(m,s,comp)}${projHtml(s.ger,m,comp?(+em.metaGanho||0):0)}${comp&&bon?`<div class="hl2">bônus ${brl(bon)}</div>`:''}</div>`;
   const K=[dkKb('','Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`),dkKb(sucCls,'Taxa de sucesso',pct(s.suc),kSuc)];
-  if(comp)K.push(dkKb('','Ganho por pacote',vl(s.ppp),'bruto'),dkKb('','Pacotes por hora',isNaN(s.pph)?'—':num(s.pph,0),`${fmtH(s.hr)} trabalhadas`),dkKb('','Paradas',num(s.par,0),s.par?`${brl(s.ger/s.par)} brutos por parada`:''),dkKb('','Dias com rota',String(s.dias),`${plu(s.rotas,'rota','rotas')}`));
+  if(comp)K.push(dkKb('','Ganho por pacote',vl(s.ppp),'bruto'),dkKb('','Pacotes por hora',isNaN(s.pph)?'—':num(s.pph,0),`${fmtH(s.hr)} trabalhadas`),dkKb('','Paradas',num(s.par,0),s.par?`${brl(s.ger/s.par)} brutos por parada`:''));
   else K.push(dkKb('','Ganho por hora',vl(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`),dkKb('','Ganho por parada',vl(s.rpar),`${num(s.par,0)} paradas no mês`));
-  box.innerHTML=`<div class="hy1">${hero}<section class="kbar" style="--n:${K.length>4?3:4}" aria-label="Indicadores do mês">${K.join('')}</section></div>
+  box.innerHTML=`<div class="hy1">${hero}<section class="kbar" style="--n:${K.length===5?5:K.length>4?3:4}" aria-label="Indicadores do mês">${K.join('')}</section></div>
     <div class="hy2"><div class="col">${comp?'':dkAvisos(list)}${dkDestaques(rows)}</div>${dkEvo(rows,m,metaSuc)}</div>
-    <div class="hy3 dkrk${comp?' one':''}">${rankingHtml(list,comp)}${comp?'':rankingHtml(list,comp,'emp')}</div>`;
+    <div class="hy3 dkrk${comp||porEmpresa(list,true).filter(o=>o.rotas>0).length<2?' one':''}">${rankingHtml(list,comp)}${comp||porEmpresa(list,true).filter(o=>o.rotas>0).length<2?'':rankingHtml(list,comp,'emp')}</div>`;
   box.insertAdjacentHTML('beforeend',`<div class="an2">${dkSemDiaHtml(rows,metaSuc)}${dkQuinzHtml(rows,m)}</div>${comp?'':dkRentabHtml(rows)+dkTendHtml({},null)}`);
   dkFitEvo(box,H=>dkEvo(rows,m,metaSuc,680,H));
 }
@@ -150,8 +150,8 @@ function dkKbF(s,metaSuc,metaG){
   const sucCls=isNaN(s.suc)||!(metaSuc>0)?'':(s.suc*100>=metaSuc?'pos':'neg'),vl=x=>isNaN(x)?'—':brl(x);
   const K=[dkKb('','Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`),dkKb(sucCls,'Taxa de sucesso',pct(s.suc),(metaSuc>0?`meta ${pf(metaSuc)}%`:'meta não definida')),
     dkKb('','Ganho por hora',vl(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`),dkKb('','Ganho por parada',vl(s.rpar),`${num(s.par,0)} paradas no mês`),
-    dkKb('','Horas trabalhadas',fmtH(s.hr),s.dias?`${fmtH(s.hr/s.dias)} por dia`:''),dkKb('','Dias com rota',String(s.dias),`${plu(s.rotas,'rota','rotas')}`)];
-  if(metaG>0)K.pop(),K.splice(1,0,dkKb(s.ger>=metaG?'pos':'','Meta de ganho',pct(s.ger/metaG),`faltam ${brl(Math.max(0,metaG-s.ger))} de ${brl(metaG)}`));
+    dkKb('','Horas trabalhadas',fmtH(s.hr),s.dias?`${fmtH(s.hr/s.dias)} por dia`:'')];
+  if(metaG>0)K.splice(1,0,dkKb(s.ger>=metaG?'pos':'','Meta de ganho',pct(s.ger/metaG),`faltam ${brl(Math.max(0,metaG-s.ger))} de ${brl(metaG)}`));
   return `<section class="kbar" style="--n:3" aria-label="Indicadores do mês">${K.join('')}</section>`;
 }
 const dkTxCell=(o,mt)=>{const t=dkTx(o);return `<span class="tx ${isNaN(t)||!(mt>0)?'':t*100>=mt?'pos':'neg'}">${pct(t)}</span>`};

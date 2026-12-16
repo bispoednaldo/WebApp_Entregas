@@ -172,13 +172,16 @@ function rankingHtml(list,comp,kind){
 }
 // contribuição de cada empresa para a receita (líquido: as despesas são do motorista, então a parte de cada empresa é proporcional ao ganho)
 function empContrib(pe,liq,liqTxt){
-  const tot=pe.reduce((t,o)=>t+(+o.ganho||0),0);
+  const tot=pe.reduce((t,o)=>t+(+o.ganho||0),0),uni=pe.length===1;
   return pe.map(o=>{
     const sh=tot>0?(+o.ganho||0)/tot:0,tx=(o.ent+o.fal)?o.ent/(o.ent+o.fal):NaN,ok=o.metaSuc&&!isNaN(tx)?tx*100>=o.metaSuc:null,mg=+o.metaGanho||0;
-    return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div>
+    // com uma só empresa, participação (100%), pacotes, rotas e taxa já estão nos indicadores acima: fica só o que é exclusivo (bônus e meta)
+    const det=uni?[o.bon+o.bex?`bônus ${brl(o.bon+o.bex)}`:'',mg?`${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''].filter(Boolean).join(' · ')
+      :`${num(o.ent,0)} entregues · ${plu(o.rotas,'rota','rotas')} · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}`;
+    return `<div style="margin-top:12px"><div class="row sp"><b>${esc(o.nome)}</b><span>${brl(o.ganho)}</span></div>${uni?'':`
       <div class="ebar" role="img" aria-label="${esc(o.nome)}: ${pf(sh*100)}% ${liqTxt}"><i style="width:${Math.min(100,Math.max(0,sh*100))}%"></i></div>
-      <div class="mut"><b style="color:var(--tx)">${pf(sh*100)}%</b> ${liqTxt}${liq!=null?' · '+brl(liq*sh):''}</div>
-      <div class="mut">${num(o.ent,0)} entregues · ${plu(o.rotas,'rota','rotas')} · taxa <span class="${ok===null?'':ok?'pos':'neg'}">${pct(tx)}</span>${o.bon+o.bex?` · bônus ${brl(o.bon+o.bex)}`:''}${mg?` · ${pf((+o.ganho||0)/mg*100)}% da meta de ${brl(mg)}`:''}</div></div>`}).join('');
+      <div class="mut"><b style="color:var(--tx)">${pf(sh*100)}%</b> ${liqTxt}${liq!=null?' · '+brl(liq*sh):''}</div>`}${det?`
+      <div class="mut">${det}</div>`:''}</div>`}).join('');
 }
 const PALD=['var(--cat0)','var(--cat1)','var(--cat2)','var(--cat3)','var(--cat4)','var(--cat5)','var(--cat6)'];
 const metaK=()=>'entregas_meta_'+(eu&&eu.id);
@@ -279,14 +282,14 @@ function renderRes(){
   const metaSucTxt=metaSuc>0?pf(metaSuc):'—';
   const sucCls=isNaN(s.suc)||!(metaSuc>0)?'':sucOk?'pos':'neg';
   const kSuc=`meta ${metaSucTxt}%${sucTxt}`;
-  if(comp)h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por pacote',isNaN(s.ppp)?'—':brl(s.ppp),'bruto')}${kc('Pacotes por hora',isNaN(s.pph)?'—':num(s.pph,0),`${fmtH(s.hr)} trabalhadas`)}${kc('Paradas',num(s.par,0),s.par?`${brl(s.ger/s.par)} brutos por parada`:'')}${kc('Dias com rota',String(s.dias),`${plu(s.rotas,'rota','rotas')}`)}</div>`;
+  if(comp)h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por pacote',isNaN(s.ppp)?'—':brl(s.ppp),'bruto')}${kc('Pacotes por hora',isNaN(s.pph)?'—':num(s.pph,0),`${fmtH(s.hr)} trabalhadas`)}${kc('Paradas',num(s.par,0),s.par?`${brl(s.ger/s.par)} brutos por parada`:'')}</div>`;
   else if(G)h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',isNaN(s.rh)?'—':brl(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por parada',isNaN(s.rpar)?'—':brl(s.rpar),`${num(s.par,0)} paradas no mês`)}</div>`;
   else{
     const R=(l,sub,v,cls='')=>`<div class="r"><div><div style="font-weight:600">${l}</div><div class="mut">${sub}</div></div><b class="${cls}">${v}</b></div>`;
     h+=`<div class="card kl">${R('Pacotes entregues',`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`,num(s.ent,0))}${R('Taxa de sucesso',kSuc,pct(s.suc),sucCls)}${R('Líquido por hora',`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`,isNaN(s.rh)?'—':brl(s.rh))}${R('Líquido por parada',`${num(s.par,0)} paradas no mês`,isNaN(s.rpar)?'—':brl(s.rpar))}${R('Horas trabalhadas',`${s.dias?fmtH(s.hr/s.dias):'—'} por dia`,fmtH(s.hr))}</div>`;
   }
   if(G)h+=evoHtml(cur,{rows,campo:'ger'});
-  if(G){h+=rankingHtml(list,comp);if(!comp)h+=rankingHtml(list,comp,'emp')}
+  if(G){h+=rankingHtml(list,comp);if(!comp&&porEmpresa(list,true).filter(o=>o.rotas>0).length>1)h+=rankingHtml(list,comp,'emp')}
   if(!G&&rows.length)h+=`<div class="card"><b style="display:block;margin-bottom:8px">${(x=>x[0].toUpperCase()+x.slice(1))(mname(cur))} dia a dia</b><div class="mut" style="margin-bottom:8px;font-size:12px">Pacotes e taxa de sucesso${metaSuc>0?' · verde = na meta':''} · toque num dia para ver o ganho</div>${dkCal(rows,cur,metaSuc,eu.id)}</div>`;
   if(!comp){
     const E=empresas(), pe=pe0;
@@ -336,7 +339,7 @@ function renderPf(kind){
   { const est=estadoMes(mes);if(est){box.innerHTML=h+est;return} }
   h+=`<div class="hero"><div class="hl2">Ganho no mês · ${esc(nome)}</div><div class="hv">${brl(s.ger)}</div>${compHero(mes,s,pred,'ger')}${projHtml(s.ger,mes,isM?0:(+em.metaGanho||0))}</div>`;
   const par=s.par?`${brl(s.ger/s.par)} por parada`:'';
-  h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',val(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por pacote',val(s.ppp),'bruto')}${kc('Paradas',num(s.par,0),par)}${kc('Horas trabalhadas',fmtH(s.hr),s.dias?fmtH(s.hr/s.dias)+' por dia':'')}${kc('Dias com rota',String(s.dias),`${plu(s.rotas,'rota','rotas')}`)}${kc('Bônus',brl(bon),'automático + manual')}</div>`;
+  h+=`<div class="card kg">${kc('Pacotes entregues',num(s.ent,0),`${num(s.pd,1)}/dia · ${plu(s.fal,'insucesso','insucessos')}`)}${kc('Taxa de sucesso',pct(s.suc),kSuc,sucCls)}${kc('Ganho por hora',val(s.rh),`${isNaN(s.pph)?'—':num(s.pph,0)} pacotes/h`)}${kc('Ganho por pacote',val(s.ppp),'bruto')}${kc('Paradas',num(s.par,0),par)}${kc('Horas trabalhadas',fmtH(s.hr),s.dias?fmtH(s.hr/s.dias)+' por dia':'')}${kc('Bônus',brl(bon),'automático + manual')}</div>`;
   if(!isM&&+em.metaGanho>0){const mg=+em.metaGanho;h+=`<div class="card"><div class="row sp"><b>Meta de ganhos do mês</b><b>${pct(s.ger/mg)}</b></div><div class="prog"><i style="width:${Math.min(100,Math.max(0,s.ger/mg*100))}%"></i></div><div class="mut">${brl(s.ger)} de ${brl(mg)} · faltam ${brl(Math.max(0,mg-s.ger))}</div></div>`}
   if(isM)h+=compEquipe(mes,S.id);
   if(rows.length)h+=`<div class="card"><b style="display:block;margin-bottom:8px">${(x=>x[0].toUpperCase()+x.slice(1))(mname(mes))} dia a dia</b><div class="mut" style="margin-bottom:8px;font-size:12px">Pacotes e taxa de sucesso${metaSuc>0?' · verde = na meta':''} · toque num dia para ver o ganho</div>${dkCal(rows,mes,metaSuc,isM?S.id:'')}</div>`;

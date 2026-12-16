@@ -56,7 +56,7 @@ with sync_playwright() as p:
     pg.click('#v-res [data-rk=pac]');pg.wait_for_timeout(150);assert pg.is_visible('#v-res .dkrk') and pg.locator('#v-res .dkrk [data-rk=pac].on').count()==1,'ranking por pacotes sem sair do layout desktop'
     assert pg.locator('#v-res .hy1').count()==1,'continua no layout desktop depois de clicar no ranking'
     pg.click('#dpills [data-dx-comp=e1]');pg.wait_for_timeout(200)
-    assert pg.locator('#dpills [data-dx-comp=e1].on').count()==1 and pg.locator('#v-res .dka').count()==0 and pg.locator('#v-res .kbar .kb').count()==6 and pg.locator('#v-res .dkrk .card').count()==1,'filtro por empresa'
+    assert pg.locator('#dpills [data-dx-comp=e1].on').count()==1 and pg.locator('#v-res .dka').count()==0 and pg.locator('#v-res .kbar .kb').count()==5 and pg.locator('#v-res .dkrk .card').count()==1,'filtro por empresa'
     pg.click('#dpills [data-dx-comp=""]');pg.wait_for_timeout(150)
     pg.click('#v-res [data-dx-mot]');pg.wait_for_timeout(200);assert pg.is_visible('#v-mot'),'"Ver ficha" abre o motorista'
     pg.click('#side [data-v=res]');pg.wait_for_timeout(150)

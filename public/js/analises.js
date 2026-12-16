@@ -30,7 +30,7 @@ function dkQuinzHtml(rows,m){
 // rentabilidade por empresa
 function dkRentabHtml(rows){
   const E=empresas().map(em=>{const L=rows.map(([k,e])=>visao(e,{emp:em.id})).filter(Boolean);return L.length?{em,c:calc(L)}:null}).filter(Boolean);
-  if(E.length<1)return '';
+  if(E.length<2)return ''; // com uma só empresa os mesmos números já estão nos indicadores do topo
   const f=v=>isNaN(v)?'—':brl(v);
   return `<section class="pn"><header class="ph"><h3>Rentabilidade por empresa</h3><span class="mut sm">O que cada empresa paga pelo tempo e pela rota</span></header><div class="tw"><table class="dt"><thead><tr><th class="l">Empresa</th><th class="r">Ganho por hora</th><th class="r">Ganho por parada</th><th class="r">Pacotes por hora</th><th class="r">Taxa</th></tr></thead><tbody>${E.map(({em,c})=>`<tr><td class="l"><b>${esc(em.nome)}</b></td><td class="r">${f(c.rh)}</td><td class="r">${f(c.rpar)}</td><td class="r">${isNaN(c.pph)?'—':num(c.pph,0)}</td><td class="r">${dkTxCell(c,+em.metaSuc||0)}</td></tr>`).join('')}</tbody></table></div></section>`;
 }

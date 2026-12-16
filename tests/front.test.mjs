@@ -442,7 +442,7 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
   // Motorista
   G4.view('mot'); await sleep(40);
   const t = G4.q('#v-mot').textContent;
-  for (const x of ['Motorista', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por hora', 'Ganho por pacote', 'Paradas', 'Horas trabalhadas', 'Dias com rota', 'Bônus', 'dia a dia', 'Destaques do mês', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(t.includes(x), 'Motorista: falta ' + x);
+  for (const x of ['Motorista', 'Ganho no mês', 'Pacotes entregues', 'Taxa de sucesso', 'Ganho por hora', 'Ganho por pacote', 'Paradas', 'Horas trabalhadas', 'Bônus', 'dia a dia', 'Destaques do mês', 'Maior taxa de sucesso em um dia', 'Maior volume entregue em um dia', 'Menor volume de insucesso em um dia']) assert.ok(t.includes(x), 'Motorista: falta ' + x);
   assert.ok(G4.q('#v-mot #pf-sel').options.length >= 2); assert.ok(G4.q('#v-mot .msel')); assert.equal(G4.d.querySelectorAll('#v-mot [data-ev]').length, 0, 'sem alternância de evolução na ficha');
   assert.match(G4.q('#v-mot .hero').textContent, /vs mesmo período de|para comparar|Carregando comparativo/);
   assert.equal(/Observações|\bkm\b/i.test(t), false);
@@ -476,7 +476,7 @@ await T('gestor: Dias e Relatórios em Mais; seções Motorista e Empresas', asy
     await sleep(30); assert.equal(G4.q('#v-emp #pf-dm'), null, 'tocar de novo no mesmo nome oculta');
     G4.d.querySelector('#v-emp [data-rkm]').click(); await sleep(30); G4.q('#v-emp [data-dmx]').click(); await sleep(30); assert.equal(G4.q('#v-emp #pf-dm'), null, 'Fechar oculta');
     const idm = nomes[0].dataset.rkm; G4.js("abrirMot('" + idm + "')"); await sleep(40);
-    assert.equal(G4.q('#v-mot').hidden, false); assert.equal(G4.q('#v-mot #pf-sel').value, idm); assert.ok(G4.q('#v-mot .dst.g')); assert.ok(G4.q('#v-mot .ebar'), 'barra por empresa'); assert.match(G4.q('#v-mot').textContent, /% do ganho bruto/); }
+    assert.equal(G4.q('#v-mot').hidden, false); assert.equal(G4.q('#v-mot #pf-sel').value, idm); assert.ok(G4.q('#v-mot .dst.g')); assert.ok(!G4.q('#v-mot .ebar'), 'empresa única: sem barra de 100% repetida'); }
   G4.view('res'); await sleep(20); assert.equal(G4.q('#v-mot').hidden, true);
   // motorista não tem as seções do gestor
   const J3 = await abrir('joao@x.com'); assert.equal(J3.q('#nav [data-v=mot]').hidden, true); assert.equal(J3.q('#nav [data-v=emp]').hidden, true);

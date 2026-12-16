@@ -320,3 +320,4 @@ button.cd:hover{filter:brightness(.97)}
 .fchk{padding:10px 0 12px;display:flex;flex-direction:column;gap:8px}.fci{display:flex;gap:10px;align-items:baseline;font-size:14px}.fcs{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}.fci.ok .fcs{background:var(--okbg);color:var(--okt)}.fci.warn .fcs{background:var(--warnbg);color:var(--warnbd)}.fchk .p{align-self:flex-start}
 .rp-c{margin-top:8px;font-size:12px}
 .calw{position:relative}.caltip{position:absolute;z-index:5;display:flex;flex-direction:column;gap:2px;min-width:150px;padding:10px 14px;border-radius:12px;background:var(--tx);color:var(--bg);box-shadow:0 6px 20px #0003;font-size:13px;pointer-events:none}.caltip[hidden]{display:none}.caltip strong{font-size:20px;font-weight:800}.caltip .mut{color:inherit;opacity:.75;font-size:12px}.cd.sel{box-shadow:0 0 0 2px var(--tx)}
+.kg .kc:last-child:nth-child(odd){grid-column:1/-1;border-right:0}
