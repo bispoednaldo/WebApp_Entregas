@@ -168,9 +168,9 @@ function dkCal(rows,cur,metaSuc,mot){
     if(ds.length){
       const o=calc(ds),t=o.suc,cls=!(metaSuc>0)||isNaN(t)?'n':t*100>=metaSuc?'ok':'bad';
       const inner=`<span class="cn">${n}</span><span><b class="cv">${num(o.ent,0)}</b><span class="ct">${pct(t)}</span></span>`,
-        tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+` · ${plu(o.fal,'insucesso','insucessos')} (média do mês ${pf(MU)}/dia)`+(OUT[k]?', acima do normal':'');
+        tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+` · ${plu(o.fal,'insucesso','insucessos')} (média do mês ${num(MU,0)}/dia)`+(OUT[k]?', acima do normal':'');
       const liq=!isG()&&+o.liq!==+o.ger?`<span class="mut">Líquido ${brl(o.liq)}</span>`:'';
-      c+=`<button type="button" class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" data-cal="${k}" data-tip="${esc(`<b>${dbr(k)}</b><span>Ganho no dia</span><strong>${brl(o.ger)}</strong>${liq}<span class="mut">${plu(o.ent,'pacote','pacotes')} · taxa ${pct(t)}</span><span class="mut">${plu(o.fal,'insucesso','insucessos')} no dia · média do mês ${pf(MU)}/dia${OUT[k]?' (dia acima do normal)':''}</span>`)}" aria-label="${esc(tt)}">${inner}</button>`;
+      c+=`<button type="button" class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" data-cal="${k}" data-tip="${esc(`<b>${dbr(k)}</b><span>Ganho no dia</span><strong>${brl(o.ger)}</strong>${liq}<span class="mut">${plu(o.ent,'pacote','pacotes')} · taxa ${pct(t)}</span><span class="mut">${plu(o.fal,'insucesso','insucessos')} no dia${OUT[k]?' (dia acima do normal)':''}</span><span class="mut">Média do mês ${num(MU,0)}/dia</span>`)}" aria-label="${esc(tt)}">${inner}</button>`;
     }else c+=`<div class="cd z${fut?' fut':''}${on?' on':''}" title="${dbr(k)}: ${fut?'ainda sem registro':'sem registro'}"><span class="cn">${n}</span></div>`;
   }
   return `<div class="calw"><div class="cal" role="group" aria-label="Pacotes e taxa de sucesso por dia; toque num dia para ver o ganho">${hd}${c}</div><div class="caltip" role="status" hidden></div></div>`;
