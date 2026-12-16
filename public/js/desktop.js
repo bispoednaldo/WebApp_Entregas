@@ -162,15 +162,15 @@ function dkCal(rows,cur,metaSuc,mot){
   const ult=new Date(+cur.slice(0,4),+cur.slice(5),0).getDate(),pd=n=>cur+'-'+String(n).padStart(2,'0'),hk=hoje(),curMes=cur===hk.slice(0,7);
   const off=(new Date(+cur.slice(0,4),+cur.slice(5)-1,1).getDay());
   const hd=['dom','seg','ter','qua','qui','sex','sáb'].map(d=>`<div class="cw">${d}</div>`).join('');
-  let c='<div></div>'.repeat(off);const OUT=dkOutliers(rows);
+  let c='<div></div>'.repeat(off);const OUT=dkOutliers(rows),FD={};rows.forEach(([k,e])=>{FD[k]=(FD[k]||0)+calc([e]).fal});const MU=Object.keys(FD).length?Object.values(FD).reduce((a,b)=>a+b,0)/Object.keys(FD).length:0;
   for(let n=1;n<=ult;n++){
     const k=pd(n),ds=rows.filter(r=>r[0]===k).map(r=>r[1]),fut=curMes&&k>hk,on=curMes&&k===hk;
     if(ds.length){
       const o=calc(ds),t=o.suc,cls=!(metaSuc>0)||isNaN(t)?'n':t*100>=metaSuc?'ok':'bad';
       const inner=`<span class="cn">${n}</span><span><b class="cv">${num(o.ent,0)}</b><span class="ct">${pct(t)}</span></span>`,
-        tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+(OUT[k]?` · ${plu(OUT[k].fal,'insucesso','insucessos')}, acima do normal do mês`:'');
+        tt=`${dbr(k)}: ${num(o.ent,0)} pacotes · taxa ${pct(t)} · ${isG()?brl(o.ger):'líquido '+brl(o.liq)}`+` · ${plu(o.fal,'insucesso','insucessos')} (média do mês ${pf(MU)}/dia)`+(OUT[k]?', acima do normal':'');
       const liq=!isG()&&+o.liq!==+o.ger?`<span class="mut">Líquido ${brl(o.liq)}</span>`:'';
-      c+=`<button type="button" class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" data-cal="${k}" data-tip="${esc(`<b>${dbr(k)}</b><span>Ganho no dia</span><strong>${brl(o.ger)}</strong>${liq}<span class="mut">${plu(o.ent,'pacote','pacotes')} · taxa ${pct(t)}${OUT[k]?' · '+plu(OUT[k].fal,'insucesso','insucessos')+' (acima do normal)':''}</span>`)}" aria-label="${esc(tt)}">${inner}</button>`;
+      c+=`<button type="button" class="cd ${cls}${on?' on':''}${OUT[k]?' out':''}" data-cal="${k}" data-tip="${esc(`<b>${dbr(k)}</b><span>Ganho no dia</span><strong>${brl(o.ger)}</strong>${liq}<span class="mut">${plu(o.ent,'pacote','pacotes')} · taxa ${pct(t)}</span><span class="mut">${plu(o.fal,'insucesso','insucessos')} no dia · média do mês ${pf(MU)}/dia${OUT[k]?' (dia acima do normal)':''}</span>`)}" aria-label="${esc(tt)}">${inner}</button>`;
     }else c+=`<div class="cd z${fut?' fut':''}${on?' on':''}" title="${dbr(k)}: ${fut?'ainda sem registro':'sem registro'}"><span class="cn">${n}</span></div>`;
   }
   return `<div class="calw"><div class="cal" role="group" aria-label="Pacotes e taxa de sucesso por dia; toque num dia para ver o ganho">${hd}${c}</div><div class="caltip" role="status" hidden></div></div>`;
