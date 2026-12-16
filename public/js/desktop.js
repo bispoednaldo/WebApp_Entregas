@@ -160,8 +160,8 @@ const DKSEG=['var(--rk0)','var(--rk1)','var(--rk2)','var(--rk3)','var(--rk4)'];
 // calendário: um quadrado por dia com pacotes e taxa; verde = taxa na meta, vermelho = abaixo; tracejado = ainda não chegou
 function dkCal(rows,cur,metaSuc,mot){
   const ult=new Date(+cur.slice(0,4),+cur.slice(5),0).getDate(),pd=n=>cur+'-'+String(n).padStart(2,'0'),hk=hoje(),curMes=cur===hk.slice(0,7);
-  const off=(new Date(+cur.slice(0,4),+cur.slice(5)-1,1).getDay()+6)%7;
-  const hd=['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="cw">${d}</div>`).join('');
+  const off=(new Date(+cur.slice(0,4),+cur.slice(5)-1,1).getDay());
+  const hd=['dom','seg','ter','qua','qui','sex','sáb'].map(d=>`<div class="cw">${d}</div>`).join('');
   let c='<div></div>'.repeat(off);const OUT=dkOutliers(rows);
   for(let n=1;n<=ult;n++){
     const k=pd(n),ds=rows.filter(r=>r[0]===k).map(r=>r[1]),fut=curMes&&k>hk,on=curMes&&k===hk;
