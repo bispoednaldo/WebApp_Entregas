@@ -1,5 +1,5 @@
 {
-  "name": "entregas-gerencial-testes",
+  "name": "space-logistics-testes",
   "private": true,
   "type": "module",
   "description": "Testes do Entregas Gerencial (rodam localmente; o Cloudflare Pages ignora esta pasta).",
