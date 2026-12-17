@@ -39,11 +39,11 @@ Em `wrangler.toml`, `GESTOR_INICIAL` deve ser **o seu e-mail** (o primeiro acess
 
 - **Pelo Git (recomendado):** *Workers & Pages › Create › Pages › Connect to Git*. Comando de build vazio e pasta de saída `public`. O Pages lê o `wrangler.toml` (banco D1 e variáveis) e a pasta `functions/` (a API). Cada push publica sozinho.
   Se aparecer "Wrangler configuration ... not valid", confira se o `wrangler.toml` tem a linha `pages_build_output_dir = "public"`.
-- **Pelo computador:** `npx wrangler login`, `npx wrangler pages project create space-logistics --production-branch main` e `npx wrangler pages deploy`.
+- **Pelo computador:** `npx wrangler login`, `npx wrangler pages project create entregas-gerencial --production-branch main` e `npx wrangler pages deploy`.
 
 ### 3. Zero Trust (Access) — só para autenticar
 1. Painel Cloudflare › **Zero Trust › Settings › Authentication**: deixe ativo o método **One-time PIN**.
-2. **Access › Applications › Add an application › Self-hosted**. Domínio: o endereço do Pages (`space-logistics.pages.dev`). Para proteger também as versões de teste, adicione `*.space-logistics.pages.dev`. Se usar domínio próprio, adicione-o também.
+2. **Access › Applications › Add an application › Self-hosted**. Domínio: o endereço do Pages (`NOME.pages.dev`). Para proteger também as versões de teste, adicione `*.NOME.pages.dev`. Se usar domínio próprio, adicione-o também.
 3. Política: **Action = Allow**, regra **Include = Everyone**: qualquer pessoa consegue *entrar com o e-mail dela*, e o app decide quem tem acesso pela lista de usuários. Não cadastre ninguém na equipe do Zero Trust.
 4. Em **Session duration** escolha algo longo (1 mês) para o motorista não entrar toda hora no celular.
 5. Copie a **Application Audience (AUD) Tag** da aplicação. O **Team domain** é `SUA-EQUIPE.cloudflareaccess.com`.
